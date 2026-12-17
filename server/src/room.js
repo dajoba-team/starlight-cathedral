@@ -2,12 +2,13 @@
 // WebSocket Hibernation을 쓰므로 조용할 땐 잠들고(요금 없음) 메시지가 오면 깬다. 잠들면 메모리가 사라지니
 // 접속자 정보는 소켓마다 serializeAttachment(최대 2KB)에 둔다. 타이머(setTimeout)는 잠들지 못하게 하므로 쓰지 않는다.
 //
-// 받는 것: join {sid, scarf, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / outfit {scarf} / chat {text} / "ping"
+// 받는 것: join {sid, bid, scarf, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / outfit {scarf} / chat {text} / "ping"
 // 보내는 것: welcome {id, nick, chat, players} / join {p} / leave {id} / move / state / outfit / seat {id, i} 또는 {ok:false, i} / full
 //   chat {id, text} 또는 {ok:false, why: fast|word|link}. 광장에 있는 사람끼리만 전하고 어디에도 저장하지 않는다
 //   p: 0 광장, 1 성당   to: 걸어갈 길의 꺾이는 점 [x, z, x, z…]   v: 방향키로 걸을 때 속도 [vx, vz]
 import { DurableObject } from 'cloudflare:workers';
 import { badChat } from './words.js';
+import { visitKey, visitJoin, visitLeave } from './visits.js';
 
 const SCARF = new Set(['red', 'green', 'gold']), POSES = new Set(['stand', 'sit', 'pray', 'light']);   // index.html과 같게
 const WALK = [{ x0:-11, x1:12.5, z0:-11.4, z1:13.5 }, { x0:-9.7, x1:9.7, z0:-14.4, z1:23.6 }], SEATS = 28;   // PLACES의 walk, 장의자 자리 수
@@ -44,7 +45,7 @@ export class Room extends DurableObject {
     const [client, server] = Object.values(new WebSocketPair());
     if (this.live().length >= this.cap + 3){ server.accept(); server.close(4001, 'full'); }   // 정원 검사는 입장(join)할 때. 여기서는 빈 접속이 쌓이는 것만 막는다
     else {
-      this.ctx.acceptWebSocket(server); server.serializeAttachment({ joined:false, rl:[0, 0], seen:Date.now() });
+      this.ctx.acceptWebSocket(server); server.serializeAttachment({ joined:false, room:Number(new URL(req.url).searchParams.get('room')) || 1, rl:[0, 0], seen:Date.now() });
       if (await this.ctx.storage.getAlarm() == null) await this.ctx.storage.setAlarm(Date.now() + this.sweepMs);
     }
     return new Response(null, { status:101, webSocket:client });
@@ -57,7 +58,7 @@ export class Room extends DurableObject {
   }
   drop(ws, code, why){
     const a = ws.deserializeAttachment(); if (!a || a.gone) return;
-    ws.serializeAttachment({ ...a, gone:true }); if (a.joined) this.tell({ t:'leave', id:a.id }, ws);   // 자리는 leave로 함께 풀린다
+    ws.serializeAttachment({ ...a, gone:true }); if (a.joined){ this.tell({ t:'leave', id:a.id }, ws); if (a.vk) this.ctx.waitUntil(visitLeave(this.env, a.vk).catch(() => {})); }   // 자리는 leave로 함께 풀린다
     if (code) try { ws.close(code, why); } catch {}
   }
   webSocketClose(ws){ this.drop(ws); try { ws.close(1000, 'bye'); } catch {} }   // 답장을 보내야 상대 쪽 닫기가 끝난다
@@ -105,5 +106,11 @@ export class Room extends DurableObject {
     nick = [Math.floor(no/NICK[1]), no % NICK[1]];
     Object.assign(a, { joined:true, sid, id:crypto.randomUUID().slice(0, 8), nick, scarf:SCARF.has(m.scarf) ? m.scarf : 'red', pose:'stand', seat:null });
     ws.serializeAttachment(a); ws.send(JSON.stringify({ t:'welcome', id:a.id, nick, chat:this.chat, players:now.map(pub) })); this.tell({ t:'join', p:pub(a) }, ws);
+    const bid = typeof m.bid === 'string' && /^[0-9a-f]{24}$/.test(m.bid) ? m.bid : sid;
+    if (bid) this.ctx.waitUntil(this.visit(ws, bid, { room:a.room, nick, here:now.length + 1 }).catch(e => console.error('visit', e && e.message)));   // 알림이 늦거나 실패해도 입장에는 영향이 없다
+  }
+  async visit(ws, bid, info){
+    const vk = await visitKey(this.env, bid), a = ws.deserializeAttachment(); if (a && !a.gone) ws.serializeAttachment({ ...a, vk });   // 브라우저 값은 남기지 않고 그날의 해시만 둔다
+    await visitJoin(this.env, vk, info);
   }
 }

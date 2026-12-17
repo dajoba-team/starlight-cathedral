@@ -3,7 +3,7 @@ name = "starlight-server"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 
-# 매일 00:05 한국 시간: 지난 횟수 기록 삭제, 보관 기간이 끝났으면 카드 삭제
+# 매일 00:05 한국 시간: 어제 통계를 슬랙으로, 지난 횟수 기록 삭제, 보관 기간이 끝났으면 카드 삭제
 [triggers]
 crons = ["5 15 * * *"]
 

@@ -266,7 +266,7 @@ const STR = {
   en:{ title:'Starlight Cathedral', tab:'Starlight Cathedral · An online Christmas cathedral', loading:'On the way to Starlight Cathedral…', privacy:'Privacy',
     merry:'Merry Christmas', merryNoel:'The Christmas bells are ringing', merryHour:h => `The bells ring for ${h % 12 || 12} ${h % 24 < 12 ? 'a.m.' : 'p.m.'} in Seoul`, merryEve:'Tonight is Christmas Eve', merryDay:'Today is Christmas',
     photo:'Take a photo', photoHint:'Drag to turn. Pinch or scroll to zoom.', shoot:'Take photo', photoDone:'Your photo is ready', photoSave:'Save', photoAgain:'Retake', photoTip:'If saving does not work, press and hold the photo.', photoHold:'Press and hold the photo to save it.', photoFail:'The photo could not be made. Please try again.',
-    adText:'Looking for a job in Korea? Start with Dajoba.', adGo:'Visit Dajoba', adPray:'Find a good job in the new year · Dajoba', makers:'Made by', madeBy:'Starlight Cathedral was made by the Dajoba team.', adQr:'QR code to Dajoba',
+    adText:'Looking for a job in Korea? Start with Dajoba.', adGo:'Visit Dajoba', adPray:'New year, new job · Dajoba', makers:'Made by', madeBy:'Starlight Cathedral was made by the Dajoba team.', adQr:'QR code to Dajoba',
     soundOn:'Play carols', soundNote:'You can turn it off in the menu.', hymn:'Play organ hymns',
     scarfQ:'Scarf color', scarfs:{ red:'Red', green:'Green', gold:'Gold' }, roomQ:'Which room?', room:n => `Room ${n}`, seats:(n, cap) => n >= cap ? 'Full' : `${n} of ${cap}`, checking:'Checking', again2:'Refresh', roomsFull:'All three rooms are full. Look around on your own, and others will appear when a place opens.', roomsFail:'We could not connect you with others. You can look around on your own, and they will appear once connected.', enterGo:'Enter', aloneGo:'Look around alone', ask:'Contact', langQ:'Language',
     nickA:['Quiet', 'Cozy', 'Twinkling', 'Warm', 'Gentle', 'Kind', 'Clear', 'Snowy', 'Calm', 'Easygoing', 'Shy', 'Bright', 'Wintry', 'Frosty', 'Early', 'Merry', 'Little', 'Blue', 'Sleepy', 'Singing'],
@@ -1590,7 +1590,7 @@ function netConnect(){
   clearTimeout(net.retry); if (net.ws || !net.on) return; let ws;
   try { ws = new WebSocket(`${API.replace(/^http/, 'ws')}/ws?room=${net.room}`); } catch { netRetry(); return; }
   net.ws = ws; const slow = setTimeout(() => { if (net.ws === ws && !net.id) netClosed(ws, 0); }, 12000);
-  ws.onopen = () => { const m = myMove(); ws.send(JSON.stringify({ ...m, t:'join', sid:net.sid, scarf:me.look.scarf })); net.ping = 0; net.pong = 0; net.pingAt = real(); };
+  ws.onopen = () => { const m = myMove(); ws.send(JSON.stringify({ ...m, t:'join', sid:net.sid, bid:bid(), scarf:me.look.scarf })); net.ping = 0; net.pong = 0; net.pingAt = real(); };
   ws.onmessage = e => { if (net.ws === ws) netMessage(e.data); }; ws.onclose = e => { clearTimeout(slow); netClosed(ws, e.code); };
 }
 function netReset(){ net.ws = net.id = net.sent = net.seat = null; net.chat = false; hideBubble(me); net.pose = 'stand'; for (let i = others.length; i--;) if (others[i].net) dropRemote(others[i]); }

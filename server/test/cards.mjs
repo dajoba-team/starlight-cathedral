@@ -11,7 +11,7 @@ const hooks = []; const hook = http.createServer((q, r) => { let s = ''; q.on('d
 execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'starlight-cards', '--local', '--persist-to', dir], { stdio:'ignore', env:{ ...process.env, CI:'1' } });
 let proc;
 async function up(vars = {}){
-  const all = { SIGN_KEY:'test-key', DEV:'1', SLACK_WEBHOOK:'http://127.0.0.1:8801/', ADMIN_KEY:'test-admin-key', ...vars };
+  const all = { SIGN_KEY:'test-key', DEV:'1', SLACK_WEBHOOK:'http://127.0.0.1:8801/', ADMIN_KEY:'test-admin-key', VISIT_GAP_SEC:'3', ...vars };
   proc = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', dir, '--test-scheduled', ...Object.entries(all).flatMap(([k, v]) => ['--var', `${k}:${v}`])], { stdio:'ignore', detached:true });
   for (let i = 0; i < 80; i++){ await new Promise(r => setTimeout(r, 400)); try { if ((await fetch(BASE)).ok) return; } catch {} } throw new Error('서버가 뜨지 않음');
 }
@@ -75,6 +75,13 @@ try {
   ok((await ad("?v=x'%20OR%201=1", { cookie })).s === 200 && (await ad('?v=constructor', { cookie })).s === 200, '이상한 값도 안전'); ok(/Max-Age=0/.test((await ad('', { cookie, body:'' })).c), '나가기');
   for (let i = 0; i < 9; i++) await ad('', { body:'key=bad' }); ok((await ad('', { body:'key=test-admin-key' })).s === 429, '한 곳에서 하루 10번 틀리면 막음');
 
+  console.log('방문 알림');
+  const hx = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''), zz = ms => new Promise(r => setTimeout(r, ms)), vis = () => hooks.filter(t => t.startsWith(':wave:'));
+  const go = async (bid, room = 1) => { const ws = new WebSocket(`ws://127.0.0.1:${PORT}/ws?room=${room}`, { headers:{ origin:ORIGIN } }); await new Promise(r => { ws.onopen = r; }); ws.send(JSON.stringify({ t:'join', sid:hx(), bid, scarf:'red', p:0, x:1, z:8, ry:3 })); await zz(500); return ws; };
+  const v1 = hx(), w1 = await go(v1, 2); ok(vis().length === 1 && /^:wave: \*[가-힣 ]+\* 님이 2번 방에 들어왔어요 \(지금 이 방에 1명, 오늘 1번째 방문\)$/.test(vis()[0]), '새 방문 알림: ' + vis()[0]); ok(!hooks.join().includes(v1), '알림에 브라우저 값 없음');
+  w1.close(); await zz(300); const w2 = await go(v1, 1); ok(vis().length === 1, '바로 다시 오거나 방을 옮기면 알리지 않음'); const w3 = await go(hx(), 1); ok(vis().length === 2 && vis()[1].includes('지금 이 방에 2명, 오늘 2번째'), '다른 사람은 알림');
+  w2.close(); await zz(3400); const w4 = await go(v1, 3); ok(vis().length === 3 && vis()[2].includes('3번 방'), '한참 뒤에 다시 오면 새 방문'); w3.close(); w4.close(); await zz(300);
+
   console.log('횟수 제한');
   const me = bid(); let last; for (let i = 0; i < 21; i++) last = await call('/card', card({ bid:me })); ok(last.s === 429, '브라우저당 하루 20장');
   ok((await call('/card', card({ bid:me, msg:'병신' }))).s === 422, '거절된 카드는 이유를 먼저 알려 줌');
@@ -89,6 +96,9 @@ try {
   await up({ ADMIN_KEY:'123456' }); ok((await ad('', { body:'key=123456' })).s === 429, '모두 합쳐 하루 100번 틀리면 막음'); await down();
 
   console.log('25일이 된 뒤'); await up({ UNLOCK_AT:'1000' }); ok((await call('/card/' + x.id)).j.card.msg === '비밀 편지', '잠긴 카드가 열림'); await down();
+  console.log('하루 통계'); const D = (o => new Date(Date.now() + 9*3600e3 + o).toISOString().slice(0, 10)), sql = c => execFileSync('npx', ['wrangler', 'd1', 'execute', 'starlight-cards', '--local', '--persist-to', dir, '--command', c], { stdio:'ignore', env:{ ...process.env, CI:'1' } });
+  sql(`UPDATE stat SET day = '${D(-864e5)}'; UPDATE candle SET day = '${D(-864e5)}'; UPDATE card SET at = at - 86400000`); await up(); hooks.length = 0; await fetch(BASE + '/__scheduled?cron=5+15+*+*+*'); await new Promise(r => setTimeout(r, 600)); const rep1 = hooks[0] || '';
+  console.log(rep1.replace(/^/gm, '       ')); ok(hooks.length === 1 && rep1.includes('방문 3회* (브라우저 기준 2명)') && rep1.includes('1번 1 · 2번 1 · 3번 1') && /트리에 공개 1\d장\) · 켜진 초 41개 · 카드 신고 \d건/.test(rep1), '어제 통계 한 건'); ok((await call('/card/' + x.id)).s === 200, '통계를 보내도 카드는 그대로'); await down();
   console.log('보관 기간이 끝난 뒤'); await up({ CLOSE_AT:'1000' });
   ok((await call('/card/' + x.id)).s === 410 && (await call('/card', card())).s === 410 && (await call('/tree')).s === 410, '카드는 닫힘'); ok((await call('/candle')).s === 200, '초는 그대로');
   await fetch(BASE + '/__scheduled?cron=5+15+*+*+*'); await down(); await up(); ok((await call('/card/' + x.id)).s === 404 && (await call('/tree')).j.items.length === 0, '매일 정리가 카드를 지움'); await down();

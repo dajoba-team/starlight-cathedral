@@ -6,6 +6,7 @@
 // POST /report         { id } 또는 { no }
 // GET·POST /candle     오늘(서울) 켜진 초 합계 / 하나 켜기
 import { badCard } from './words.js';
+import { count } from './visits.js';
 
 const ART = new Set(['church', 'crib', 'tree', 'star', 'angel', 'candle']);   // index.html ART와 같게
 const MAX = { to:20, msg:300, from:20 }, MAX_BODY = 4096, PAGE = 12;
@@ -13,10 +14,10 @@ const DAY_LIMIT = { card:20, report:10, candle:30 };                  // 브라�
 const IP_LIMIT = { card:200, report:100, candle:1000 };               // 같은 IP가 하루에(학교·성당처럼 와이파이를 같이 쓰는 곳 때문에 넉넉히)
 const unlockAt = env => +env.UNLOCK_AT || Date.UTC(2026, 11, 24, 10);   // 세계에서 가장 먼저 25일이 되는 시각. 그 전에는 글과 이름을 보내지 않는다
 const closeAt = env => +env.CLOSE_AT || Date.UTC(2027, 0, 31, 15);      // 서울 1월 31일이 끝나는 시각
-const seoulDay = (t = Date.now()) => new Date(t + 9*3600e3).toISOString().slice(0, 10);
+export const seoulDay = (t = Date.now()) => new Date(t + 9*3600e3).toISOString().slice(0, 10);
 
 const enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-async function sign(env, what){
+export async function sign(env, what){
   if (!env.SIGN_KEY) throw new Error('SIGN_KEY missing');
   const k = await crypto.subtle.importKey('raw', enc.encode(env.SIGN_KEY), { name:'HMAC', hash:'SHA-256' }, false, ['sign']);
   return hex(await crypto.subtle.sign('HMAC', k, enc.encode(what))).slice(0, 32);
@@ -35,7 +36,8 @@ async function over(env, req, what, bid){
   if (await bump(env, `${what}:b:${await sign(env, `lim:${day}:${b}`)}`, day) > DAY_LIMIT[what]) return true;
   return await bump(env, `${what}:i:${await sign(env, `lim:${day}:${ip}`)}`, day) > IP_LIMIT[what];
 }
-async function slack(env, t){ if (env.SLACK_WEBHOOK) await fetch(env.SLACK_WEBHOOK, { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify({ text:t }) }); }
+// SLACK_VISIT을 넣으면 방문 알림과 통계는 그 채널로, 신고는 원래 채널로 간다
+export async function slack(env, t, kind){ const to = (kind === 'visit' && env.SLACK_VISIT) || env.SLACK_WEBHOOK; if (to) await fetch(to, { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify({ text:t }) }); }
 
 const shape = (env, r) => r.xmas && Date.now() < unlockAt(env) ? { art:r.art, locked:true } : { art:r.art, to:r.to_name, msg:r.msg, from:r.from_name, xmas:!!r.xmas };
 
@@ -87,6 +89,7 @@ export async function api(req, env, ctx, url){
     if (!r) return [404, { error:'missing' }];
     if (await over(env, req, 'report', b.bid)) return [429, { error:'limit' }];
     const { reports } = await env.DB.prepare('UPDATE card SET reports = reports + 1 WHERE no = ?1 RETURNING reports').bind(r.no).first();
+    ctx.waitUntil(count(env, 'reports').catch(() => {}));
     // 카드 내용은 슬랙에 보내지 않는다(보관 기간이 끝나도 슬랙에 남는다). 같은 카드로 알림이 쏟아지지 않게 1, 3, 10번째만
     if ([1, 3, 10].includes(reports)){ const link = `${url.origin}/op?no=${r.no}&s=${await sign(env, 'op:' + r.no)}`; ctx.waitUntil(slack(env, `:triangular_flag_on_post: 카드 신고 ${reports}건\n내용 보고 내리기: ${link}`).catch(() => {})); if (env.DEV === '1') return [200, { ok:true, op:link }]; }
     return [200, { ok:true }];

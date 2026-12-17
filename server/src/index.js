@@ -1,5 +1,6 @@
 // 별빛 성당 서버의 입구
 import { api, operator, cleanup } from './cards.js';
+import { dayReport } from './visits.js';
 export { Room } from './room.js';
 
 const PROD_ORIGIN = 'https://starlight.dajoba.kr';
@@ -26,5 +27,5 @@ export default {
     try { r = await api(req, env, ctx, url); } catch (e) { console.error('api', url.pathname, e && e.message); r = [503, { error:'busy' }]; }   // D1 한도 초과 포함
     return Response.json(r[1], { status:r[0], headers:cors });
   },
-  async scheduled(event, env){ await cleanup(env); },
+  async scheduled(event, env){ await dayReport(env).catch(e => console.error('report', e && e.message)); await cleanup(env); }   // 카드를 지우기 전에 어제 통계부터,
 };
