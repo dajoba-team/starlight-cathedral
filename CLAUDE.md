@@ -8,7 +8,7 @@
 
 ## 현재 상태
 
-3단계까지 만듦. 카드는 아직 쓴 브라우저에만 저장되고(`cards.save/load`), 초 개수도 이 기기 것만 센다. 4-1단계에서 서버로 바꾼다. 아래 구조·규칙 중 아직 없는 기능은 앞으로 만들 코드가 지킬 기준이다. 단계를 끝낼 때마다 이 절을 고친다.
+4-1단계까지 만듦(서버는 로컬에서만 돌고 아직 배포하지 않음). 카드·트리·초 합계는 `server/`를 거친다. 다른 사람은 아직 안 보인다. 아래 구조·규칙 중 아직 없는 기능은 앞으로 만들 코드가 지킬 기준이다. 단계를 끝낼 때마다 이 절을 고친다.
 
 | 단계 | 내용 | 상태 |
 |---|---|---|
@@ -16,7 +16,7 @@
 | 1 | 광장·성당 내부, 캐릭터, 걷기, 카메라, 장애물 | 완료 |
 | 2 | 앉기·기도 모드, 초 켜기, 카드 쓰기와 펼침 연출(서버 없이) | 완료 |
 | 3 | 봇, `?bench`, 저사양 모드, 방 정원 확정 | 완료 |
-| 4-1 | 카드 서버: 저장·링크·삭제·신고·0시 열림, 촛불 합계 | |
+| 4-1 | 카드 서버: 저장·링크·삭제·신고·0시 열림, 촛불 합계 | 완료(배포 전) |
 | 4-2 | 멀티플레이: 방, 동기화, 자리 잠금, 재접속, 혼자 둘러보기 | |
 | 5 | 로딩·첫 화면, 목도리·방 고르기, 한국어·영어, 채팅, 음악, 사진, 다잡아 연결 | |
 | 6 | 로고·OG 이미지, 홈 화면 앱, 처리방침, 24~25일 연출, 부하 테스트, 배포 | |
@@ -41,6 +41,7 @@
 | 창 | `openPanel`/`closePanel`(한 번에 하나, 열려 있으면 `uiOpen`), `el()`로 요소 만들기(글자는 `text`) |
 | 카드 | `PAINT`(그림 6종, 캔버스 800×600), `openWriter`→`previewCard`→`sentCard`, `receiveCard`(`?card=`), `cleanCard`(받은 값 검사), `cardImage`(그림 저장), `openTree`→`viewCard`(트리에 걸린 카드 목록, `cards.list`) |
 | 그림 품질 | `QUALITY` 3단계(해상도, 눈 양, 불빛 크기, 그림자), `setQuality`, `watchPace`(느리면 한 단계씩 내림, 하루 기억). 주소 `?lite=0\|1\|2`로 고정 |
+| 서버 호출 | `API`(주소), `ask(경로, 내용)`(실패하면 `{error}`를 던짐), `cards`(save/load/list/del/report), `loadCandles`, `noCard`(못 열 때 안내), `openManage`(`#manage=카드.표`), `confirmBox` |
 | 봇·측정 | `setBots(수, 장소)`, `updateBot`, `startBench`(`BENCH` 단계 목록). 주소 `?bots=19`, `?bench`. 개발용 화면이라 글자를 문구표에 두지 않는다 |
 | 디버그 | `__gameDebug`: 위 작업 방식의 것 + `at(장소, x, z)`, `goto(x, z)`, `gate()`, `scarf(색)`, `add(색, x, z)`, `clear()`, `zoom(n)`, `view(yaw, pitch)`, `walk(세기, 위상)`, `sit(자리)`, `skip(밀리초)`(기도 시간 앞당기기), `candle()`, `tree()`, `write()`, `bots(수, 장소)`, `lite(단계)`, `bench()`, `cost()`(한 장면을 그리는 시간 ms). 주소 `?place=nave`, `?scarf=gold` |
 
@@ -71,7 +72,7 @@
 - 화면 문구는 한곳의 문구표(`STR.ko`, `STR.en`)에만 둔다. 코드 중간에 글자를 직접 쓰지 않는다(나중에 언어 추가)
 - localStorage 키는 `cathedral-`로 시작
 
-**서버**(`server/`, 4단계에서 만듦): Cloudflare Worker + Durable Objects, JS, wrangler, Node 24
+**서버**(`server/`, 실행·시험·배포 방법은 [server/README.md](server/README.md)): Cloudflare Worker + Durable Objects, JS, wrangler, Node 24
 - 방 하나 = `Room` DO 하나. 무료 플랜이라 `new_sqlite_classes`와 WebSocket Hibernation
 - D1에는 카드, 촛불 합계, 횟수 제한만. 위치·채팅 본문은 저장하지 않고 중계만
 - 주소는 새 Cloudflare 계정의 `workers.dev`(`dajoba.kr`은 Cloudflare에 없어 Worker에 바로 붙일 수 없음)
@@ -156,6 +157,7 @@
 
 ## 작업 방식
 
+- 서버를 고치면 `npm run test:words`와 `npm run test:cards`를 돌린다. 개발용 주소는 `DEV=1`일 때만 허용되므로 배포 서버에 `DEV`를 넣지 않는다
 - 문서, UI 글자, 커밋 메시지는 한국어
 - 외형·포즈를 바꾸면 반드시 렌더링해서 눈으로 확인한다
 - 디버그 훅 `window.__gameDebug`: `pose`, `look`, `state`, `step(초)`, `fps`, `bots`, 4단계부터 `net`
