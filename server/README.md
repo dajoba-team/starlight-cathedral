@@ -13,7 +13,7 @@ npm run dev
 ```
 
 - 처음 한 번 `server/.dev.vars`에 `SIGN_KEY=아무 긴 값`과 `DEV=1`을 적는다(저장소에 올리지 않음)
-- 시험: `npm run test:words`(금칙어), `npm run test:cards`(카드), `npm run test:room`(방). 뒤의 둘은 시험용 서버를 스스로 띄웠다가 끈다
+- 시험: `npm run test:words`(금칙어), `npm run test:cards`(카드), `npm run test:room`(방), `npm run test:load`(60명 부하, 30초). 뒤의 셋은 시험용 서버를 스스로 띄웠다가 끈다
 
 ## 배포할 때 (사용자 확인 후)
 

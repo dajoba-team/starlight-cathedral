@@ -8,7 +8,8 @@
     "db": "wrangler d1 migrations apply starlight-cards --local",
     "test:words": "node test/words.mjs",
     "test:cards": "node test/cards.mjs",
-    "test:room": "node test/room.mjs"
+    "test:room": "node test/room.mjs",
+    "test:load": "node test/load.mjs"
   },
   "devDependencies": { "wrangler": "4.151.2" }
 }
