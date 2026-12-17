@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>별빛 성당 · 크리스마스 카드와 기도의 공간</title>
+<title>별빛 성당 · 온라인 크리스마스 성당</title>
 <meta name="description" content="눈 내리는 광장의 트리에서 카드를 보내고, 성당 안에서 조용히 기도해요. 설치와 가입 없이 바로 들어와요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="별빛 성당">
-<meta property="og:title" content="별빛 성당 · 크리스마스 카드와 기도의 공간">
+<meta property="og:title" content="별빛 성당 · 온라인 크리스마스 성당">
 <meta property="og:description" content="눈 내리는 광장의 트리에서 카드를 보내고, 성당 안에서 조용히 기도해요.">
 <meta property="og:url" content="https://starlight.dajoba.kr/">
 <meta property="og:image" content="https://starlight.dajoba.kr/og-image.jpg">
@@ -237,7 +237,7 @@ const params = new URLSearchParams(location.search);
 
 /* ---------- 문구표: 화면 글자는 여기에만 둔다 ---------- */
 const STR = {
-  ko:{ title:'별빛 성당', tab:'별빛 성당 · 크리스마스 카드와 기도의 공간', loading:'별빛 성당으로 가는 길…', privacy:'개인정보 안내',
+  ko:{ title:'별빛 성당', tab:'별빛 성당 · 온라인 크리스마스 성당', loading:'별빛 성당으로 가는 길…', privacy:'개인정보 안내',
     merry:'메리 크리스마스', merryNoel:'별빛 성당에 성탄의 종이 울려요', merryHour:h => `${h % 24 < 12 ? '오전' : '오후'} ${h % 12 || 12}시, 종이 울려요`, merryEve:'오늘 밤은 크리스마스이브예요', merryDay:'오늘은 크리스마스예요',
     photo:'사진 찍기', photoHint:'끌어서 방향을, 두 손가락이나 휠로 크기를 맞춰요.', shoot:'찍기', photoDone:'사진이 나왔어요', photoSave:'저장하기', photoAgain:'다시 찍기', photoTip:'저장이 안 되면 사진을 길게 눌러 저장해 주세요.', photoHold:'사진을 길게 눌러 저장해 주세요.', photoFail:'사진을 만들지 못했어요. 다시 찍어 주세요.',
     adText:'한국에서 일자리를 찾고 있나요? 다잡아에서 시작해요.', adGo:'다잡아 보기', adPray:'새해에는 좋은 일자리를 잡으세요 · 다잡아', makers:'만든 사람들', madeBy:'별빛 성당은 다잡아 팀이 만들었어요.', adQr:'다잡아로 가는 QR 코드',
@@ -263,7 +263,7 @@ const STR = {
     sendWord:'카드에 쓸 수 없는 말이 있어요. 고쳐서 다시 보내 주세요.', sendLink:'링크나 인터넷 주소는 넣을 수 없어요.', sendLimit:'오늘 보낼 수 있는 카드 20장을 모두 보냈어요. 내일 다시 써 주세요.',
     keepSub:'나중에 카드를 지우려면 관리 링크를 따로 보관해 주세요. 받는 사람에게는 보내지 마세요.', keep:'관리 링크 복사', keepLink:'관리 링크', mine:'내가 보낸 카드', del:'카드 지우기', delAsk:'이 카드를 지울까요?', delSub:'받은 사람도 더는 볼 수 없고, 되돌릴 수 없어요.', delYes:'지우기', cancel:'그만두기', delDone:'카드를 지웠어요', delFail:'지우지 못했어요. 잠시 뒤 다시 해 주세요.',
     report:'신고하기', reportAsk:'이 카드를 신고할까요?', reportSub:'운영자가 내용을 확인하고, 문제가 있으면 카드를 내려요.', reportYes:'신고', reportDone:'신고를 받았어요. 확인할게요.', reportFail:'신고하지 못했어요. 잠시 뒤 다시 해 주세요.' },
-  en:{ title:'Starlight Cathedral', tab:'Starlight Cathedral · Christmas cards and quiet prayer', loading:'On the way to Starlight Cathedral…', privacy:'Privacy',
+  en:{ title:'Starlight Cathedral', tab:'Starlight Cathedral · An online Christmas cathedral', loading:'On the way to Starlight Cathedral…', privacy:'Privacy',
     merry:'Merry Christmas', merryNoel:'The Christmas bells are ringing', merryHour:h => `The bells ring for ${h % 12 || 12} ${h % 24 < 12 ? 'a.m.' : 'p.m.'} in Seoul`, merryEve:'Tonight is Christmas Eve', merryDay:'Today is Christmas',
     photo:'Take a photo', photoHint:'Drag to turn. Pinch or scroll to zoom.', shoot:'Take photo', photoDone:'Your photo is ready', photoSave:'Save', photoAgain:'Retake', photoTip:'If saving does not work, press and hold the photo.', photoHold:'Press and hold the photo to save it.', photoFail:'The photo could not be made. Please try again.',
     adText:'Looking for a job in Korea? Start with Dajoba.', adGo:'Visit Dajoba', adPray:'Find a good job in the new year · Dajoba', makers:'Made by', madeBy:'Starlight Cathedral was made by the Dajoba team.', adQr:'QR code to Dajoba',
