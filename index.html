@@ -1883,22 +1883,31 @@ chatIn.addEventListener('input', () => { if (!composing && [...chatIn.value].len
 chatIn.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing) chatIn.blur(); });
 canvas.addEventListener('pointerdown', () => chatIn.blur());
 window.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && !chatEl.hidden && (document.activeElement === document.body || !document.activeElement)){ e.preventDefault(); chatIn.focus(); } });
-// 폰 자판이 올라오면 그 위로
-if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, () => chatEl.style.setProperty('--kb', (document.activeElement === chatIn ? Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop) : 0) + 'px')));
-// 아이폰은 자판이 올라올 때 화면을 통째로 밀어 올리고, 자판이 내려가도 되돌리지 않을 때가 있다(채팅, 카드 쓰기 모두). 자판이 없으면 제자리로
+// 폰 자판. 아이폰은 입력 칸이 자판에 가려질 것 같으면 화면을 통째로 밀어 올리고, 자판이 내려가도 되돌리지 않을 때가 있다
+// 1) 밀리지 않게: 채팅 칸을 누르는 순간 화면 가운데로 먼저 올려 두고, 자판이 다 올라오면 바로 위에 붙인다
+// 2) 그래도 밀렸으면(카드 쓰기 포함) 자판이 내려간 뒤 제자리로 돌린다
 const pageEl = document.documentElement, vv = window.visualViewport, isField = e => !!e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(radio|checkbox|button)$/.test(e.type);
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const kbHeight = () => vv ? Math.max(0, host.clientHeight - vv.height - vv.offsetTop) : 0, setKb = h => chatEl.style.setProperty('--kb', Math.round(h) + 'px');
+let kbWait = 0;
+function placeChat(){ if (document.activeElement !== chatIn) setKb(0); else if (kbHeight() > 90 || !kbWait) setKb(kbHeight()); }
+chatIn.addEventListener('focus', () => {
+  if (!isIOS || !vv || kbHeight() > 90) return;
+  clearTimeout(kbWait); kbWait = setTimeout(() => { kbWait = 0; placeChat(); }, 900); setKb(host.clientHeight*0.5);   // 자판이 따로 있는 아이패드는 0.9초 뒤 제자리로
+});
+if (vv) ['resize', 'scroll'].forEach(t => vv.addEventListener(t, placeChat));
+let settling = 0;
 function settle(force){
-  // 글을 쓰는 중이면 자판이 정말 내려갔을 때만. innerHeight는 아이폰에서 자판과 함께 줄기도 해서 clientHeight와 견준다
-  if (isField(document.activeElement) && (!vv || pageEl.clientHeight - vv.height > 90)) return;
-  if (vv && vv.scale > 1.01) return;
+  // 글을 쓰는 중이면 자판이 정말 내려갔을 때만
+  if (settling || (isField(document.activeElement) && (!vv || host.clientHeight - vv.height > 90)) || (vv && vv.scale > 1.01)) return;
   if (!force && !(window.scrollY || document.body.scrollTop || (vv && vv.offsetTop > 1))) return;
-  // 브라우저가 이미 0이라고 여기면 scrollTo(0, 0)만으로는 안 움직인다: 1만큼 움직였다가 되돌린다
-  pageEl.style.height = 'calc(100% + 1px)'; window.scrollTo(0, 1); window.scrollTo(0, 0); pageEl.style.height = ''; document.body.scrollTop = 0;
-  chatEl.style.setProperty('--kb', '0px');
+  // 브라우저가 이미 0이라고 여기면 scrollTo(0, 0)만으로는 안 움직인다. 1만큼 움직인 것이 화면에 반영된 뒤에 되돌린다
+  pageEl.style.height = 'calc(100% + 2px)'; window.scrollTo(0, 1); setKb(0);
+  settling = setTimeout(() => { window.scrollTo(0, 0); document.body.scrollTop = 0; pageEl.style.height = ''; settling = 0; }, 60);
 }
 // 자판이 내려가는 동안(약 0.3초)은 값이 늦게 바뀌어서 몇 번 나눠 본다
 const settleSoon = force => [0, 120, 350, 700].forEach(t => setTimeout(settle, t, force && t >= 350));
-document.addEventListener('focusout', e => { if (isField(e.target)) settleSoon(true); });
+document.addEventListener('focusout', e => { if (e.target === chatIn){ clearTimeout(kbWait); kbWait = 0; setKb(0); } if (isField(e.target)) settleSoon(isIOS); });
 if (vv) vv.addEventListener('resize', () => settleSoon(false));
 function chatText(){ chatIn.placeholder = tr('chatHint'); chatIn.setAttribute('aria-label', tr('chatLabel')); chatEl.lastElementChild.textContent = tr('chatSend'); }
 chatText();
