@@ -11,7 +11,7 @@ const hooks = []; const hook = http.createServer((q, r) => { let s = ''; q.on('d
 execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'starlight-cards', '--local', '--persist-to', dir], { stdio:'ignore', env:{ ...process.env, CI:'1' } });
 let proc;
 async function up(vars = {}){
-  const all = { SIGN_KEY:'test-key', DEV:'1', SLACK_WEBHOOK:'http://127.0.0.1:8801/', ...vars };
+  const all = { SIGN_KEY:'test-key', DEV:'1', SLACK_WEBHOOK:'http://127.0.0.1:8801/', ADMIN_KEY:'test-admin-key', ...vars };
   proc = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', dir, '--test-scheduled', ...Object.entries(all).flatMap(([k, v]) => ['--var', `${k}:${v}`])], { stdio:'ignore', detached:true });
   for (let i = 0; i < 80; i++){ await new Promise(r => setTimeout(r, 400)); try { if ((await fetch(BASE)).ok) return; } catch {} } throw new Error('서버가 뜨지 않음');
 }
@@ -61,6 +61,20 @@ try {
   await form('hide'); ok(!(await call('/tree')).j.items.some(i => i.no === no) && (await call('/card/' + pub[13].id)).s === 404, '내리면 트리와 링크 모두 안 보임'); await form('show'); ok((await call('/card/' + pub[13].id)).s === 200, '다시 보이기');
   const evil = (await call('/card', card({ msg:'<script>alert(1)</script>' }))).j, er = await call('/report', { id:evil.id, bid:bid() }); ok(!(await (await fetch(er.j.op)).text()).includes('<script>alert'), '운영자 화면에서 태그가 실행되지 않음');
 
+  console.log('운영자 카드 목록');
+  const ad = async (path = '', { cookie, body } = {}) => { const r = await fetch(BASE + '/op' + path, { method:body === undefined ? 'GET' : 'POST', redirect:'manual', headers:{ ...(cookie && { cookie }), 'content-type':'application/x-www-form-urlencoded' }, body }); return { s:r.status, t:await r.text(), c:r.headers.get('set-cookie') || '', to:r.headers.get('location') }; };
+  const lone = (await call('/card', card({ msg:'둘만의 편지' }))).j; ok(lone.id && !(await ad()).t.includes('공개 12') && (await ad()).t.includes('type="password"'), '비밀번호 없이는 목록이 안 보임');
+  const wrong = await ad('', { body:'key=test-admin-kex' }); ok(wrong.s === 403 && !wrong.c, '틀린 비밀번호 거절');
+  const inn = await ad('', { body:'key=test-admin-key' }), cookie = inn.c.split(';')[0]; ok(inn.s === 303 && /HttpOnly; Secure; SameSite=Strict/.test(inn.c), '들어가기');
+  ok((await ad('', { cookie:cookie.replace(/.$/, c => c === '0' ? '1' : '0') })).t.includes('type="password"') && (await ad('', { cookie:cookie.replace(/op=\d/, 'op=9') })).t.includes('type="password"'), '고친 로그인 표 거절');
+  const lr = await ad('', { cookie }), lt = await ad('?v=tree', { cookie }); ok(lr.t.includes('공개 13') && lr.t.includes('신고 2건') && !lr.t.includes('공개 12'), '신고된 카드'); ok(lt.t.includes('공개 12') && lt.t.includes('공개 0'), '트리에 걸린 카드');
+  ok(![lr, lt, await ad('?v=hidden', { cookie })].some(r => r.t.includes('둘만의 편지') || r.t.includes(lone.id)), '링크로만 보낸 카드는 목록에 없음'); ok(!lr.t.includes('<script>'), '목록에서 태그가 실행되지 않음');
+  const nos = [...Array(60).keys()].slice(1), seen = await Promise.all(nos.map(i => ad('?no=' + i, { cookie }))); ok(!seen.some(r => r.t.includes('둘만의 편지')), '번호를 바꿔 가며 열어도 개인 편지는 안 보임'); ok(!(await ad('?no=' + no)).t.includes('공개 13'), '들어가지 않으면 카드도 안 보임');
+  await ad('?no=' + no, { cookie, body:'do=hide' }); ok((await ad('?v=hidden', { cookie })).t.includes('공개 13') && !(await call('/tree')).j.items.some(i => i.no === no), '목록에서 내리기'); await ad('?no=' + no, { cookie, body:'do=show' });
+  const mine = nos.filter((i, k) => seen[k].s === 403)[0]; ok(mine && (await ad('?no=' + mine, { cookie, body:'do=hide' })).s === 403 && (await call('/card/' + lone.id)).s === 200, '개인 편지는 번호로 내릴 수도 없음');
+  ok((await ad("?v=x'%20OR%201=1", { cookie })).s === 200 && (await ad('?v=constructor', { cookie })).s === 200, '이상한 값도 안전'); ok(/Max-Age=0/.test((await ad('', { cookie, body:'' })).c), '나가기');
+  for (let i = 0; i < 9; i++) await ad('', { body:'key=bad' }); ok((await ad('', { body:'key=test-admin-key' })).s === 429, '한 곳에서 하루 10번 틀리면 막음');
+
   console.log('횟수 제한');
   const me = bid(); let last; for (let i = 0; i < 21; i++) last = await call('/card', card({ bid:me })); ok(last.s === 429, '브라우저당 하루 20장');
   ok((await call('/card', card({ bid:me, msg:'병신' }))).s === 422, '거절된 카드는 이유를 먼저 알려 줌');
@@ -71,10 +85,13 @@ try {
   await Promise.all(Array.from({ length:10 }, () => call('/candle', { bid:bid() }))); ok((await call('/candle')).j.n === 41, '동시에 켜도 빠짐없음');
   await down();
 
+  execFileSync('npx', ['wrangler', 'd1', 'execute', 'starlight-cards', '--local', '--persist-to', dir, '--command', "UPDATE limits SET n = 0 WHERE k LIKE 'login:i:%'; UPDATE limits SET n = 100 WHERE k LIKE 'login:all:%'"], { stdio:'ignore', env:{ ...process.env, CI:'1' } });
+  await up({ ADMIN_KEY:'123456' }); ok((await ad('', { body:'key=123456' })).s === 429, '모두 합쳐 하루 100번 틀리면 막음'); await down();
+
   console.log('25일이 된 뒤'); await up({ UNLOCK_AT:'1000' }); ok((await call('/card/' + x.id)).j.card.msg === '비밀 편지', '잠긴 카드가 열림'); await down();
   console.log('보관 기간이 끝난 뒤'); await up({ CLOSE_AT:'1000' });
   ok((await call('/card/' + x.id)).s === 410 && (await call('/card', card())).s === 410 && (await call('/tree')).s === 410, '카드는 닫힘'); ok((await call('/candle')).s === 200, '초는 그대로');
   await fetch(BASE + '/__scheduled?cron=5+15+*+*+*'); await down(); await up(); ok((await call('/card/' + x.id)).s === 404 && (await call('/tree')).j.items.length === 0, '매일 정리가 카드를 지움'); await down();
-  console.log('배포 설정'); await up({ DEV:'0' }); ok((await call('/tree')).s === 403, '배포한 서버는 개발 주소 거절'); ok((await call('/tree', null, 'https://starlight.dajoba.kr')).s === 200, '실제 주소는 허용');
+  console.log('배포 설정'); await up({ DEV:'0', ADMIN_KEY:'12345' }); ok((await fetch(BASE + '/op')).status === 403, '짧은 비밀번호로는 목록을 안 엶'); ok((await call('/tree')).s === 403, '배포한 서버는 개발 주소 거절'); ok((await call('/tree', null, 'https://starlight.dajoba.kr')).s === 200, '실제 주소는 허용');
 } catch (e){ failed++; console.error(e); } finally { await down(); hook.close(); rmSync(dir, { recursive:true, force:true }); }
 console.log(failed ? `실패 ${failed}/${n}` : `모두 통과 ${n}`); process.exit(failed ? 1 : 0);
