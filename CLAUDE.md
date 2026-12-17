@@ -8,7 +8,7 @@
 
 ## 현재 상태
 
-5-4단계까지 만듦(서버는 로컬에서만 돌고 아직 배포하지 않음). 카드·트리·초 합계는 `server/`를 거친다. 첫 화면에서 목도리와 방을 고르고 들어간다. 주소 `?room=2`는 첫 화면을 건너뛰는 시험용. 아래 구조·규칙 중 아직 없는 기능은 앞으로 만들 코드가 지킬 기준이다. 단계를 끝낼 때마다 이 절을 고친다.
+6단계에서 배포만 남음(서버는 로컬에서만 돌고 아직 배포하지 않음). 카드·트리·초 합계는 `server/`를 거친다. 첫 화면에서 목도리와 방을 고르고 들어간다. 주소 `?room=2`는 첫 화면을 건너뛰는 시험용. 아래 구조·규칙 중 아직 없는 기능은 앞으로 만들 코드가 지킬 기준이다. 단계를 끝낼 때마다 이 절을 고친다.
 
 | 단계 | 내용 | 상태 |
 |---|---|---|
@@ -22,7 +22,7 @@
 | 5-2 | 채팅(광장에서만), 무작위 이름 | 완료 |
 | 5-3 | 음악·소리 켜고 끄기 | 완료 |
 | 5-4 | 사진 저장, 다잡아 연결 | 완료 |
-| 6 | 로고·OG 이미지, 홈 화면 앱, 처리방침, 24~25일 연출, 부하 테스트, 배포 | |
+| 6 | 로고·OG 이미지, 홈 화면 앱, 처리방침, 24~25일 연출, 부하 테스트, 배포 | 배포만 남음 |
 | 7 | 다른 언어, 공개 트리, 후원, 귀여운 캐릭터 | |
 
 한 단계를 끝내면 화면으로 확인한 결과를 보여 주고, 사용자 확인을 받은 뒤 다음으로 간다.
@@ -50,6 +50,7 @@
 | 사진 | `mode`가 `photo`: `startPhoto`→`shoot`→`showPicture`, `endPhoto`. 광장에서만. 이름표·말풍선은 담지 않는다. `savePicture`(폰은 공유 창, PC는 내려받기), 카톡·인스타 안(`IN_APP`)은 길게 눌러 저장. 카드 그림도 같은 길로 저장 |
 | 다잡아 | `DAJOBA`(주소), `QR`(주소를 바꾸면 QR도 새로), `dajobaLink`, `dajobaAd`(받은 카드 아래 배너, PC만 QR). 기도 중 화면에는 넣지 않는다 |
 | 음악 | `SONGS`(악보 8곡: 선율 `m`, 화음 `c`), `LISTS`(장소별 곡), `score`(악보를 음 목록으로), `makeBand`(소리 만들기, `to(장소)`로 줄였다가 바꿈), `updateMusic`(켤지 끌지 매 프레임 판단), `wakeSound`/`unmuteIOS`, `setSound`. 저장 키 `cathedral-sound`, `cathedral-hymn` |
+| 24~25일 연출 | `showAt(시각)`(지금 하는 연출과 지난 초), `updateShow`(종·빛·글자), `gold`(내려오는 금빛), `merry`, `P.bell`·`starGlow`·`lights`, 소리는 `band.toll/lower/cue`. 시험: 주소 `?xmas=0`(0시 8초 전), `?xmas=21`, 디버그 `xmas(시, 지난 초)`. 앉거나 기도할 때는 글자를 띄우지 않고 종은 성가를 켠 경우만 작게 |
 | 봇·측정 | `setBots(수, 장소)`, `updateBot`, `startBench`(`BENCH` 단계 목록). 주소 `?bots=19`, `?bench`. 개발용 화면이라 글자를 문구표에 두지 않는다 |
 | 디버그 | `__gameDebug`: 위 작업 방식의 것 + `at(장소, x, z)`, `goto(x, z)`, `gate()`, `scarf(색)`, `add(색, x, z)`, `clear()`, `zoom(n)`, `view(yaw, pitch)`, `walk(세기, 위상)`, `sit(자리)`, `skip(밀리초)`(기도 시간 앞당기기), `candle()`, `tree()`, `write()`, `bots(수, 장소)`, `lite(단계)`, `bench()`, `cost()`(한 장면을 그리는 시간 ms). 주소 `?place=nave`, `?scarf=gold` |
 
@@ -79,6 +80,9 @@
 - 모델·텍스처·음악은 전부 코드로 생성. 외부 에셋 금지. 웹폰트는 Google Fonts의 OFL 폰트만
 - 화면 문구는 한곳의 문구표(`STR.ko`, `STR.en`)에만 둔다. 코드 중간에 글자를 직접 쓰지 않는다(나중에 언어 추가)
 - localStorage 키는 `cathedral-`로 시작
+
+- 딸린 파일: `privacy.html`(처리방침, 한국어·영어), `favicon.svg`(로고 원본. PNG 아이콘은 이것을 그려 만듦), `og-image.jpg`(1200×630), `manifest.webmanifest`. 새 파일을 더하면 `netlify.toml`의 복사 목록에도 넣는다(문서와 서버 코드가 주소로 열리지 않게 골라 올림)
+- 저장하는 정보, 보관 기간, 쓰는 회사가 바뀌면 `privacy.html`도 같이 고친다
 
 **서버**(`server/`, 실행·시험·배포 방법은 [server/README.md](server/README.md)): Cloudflare Worker + Durable Objects, JS, wrangler, Node 24
 - 방 하나 = `Room` DO 하나. 무료 플랜이라 `new_sqlite_classes`와 WebSocket Hibernation
@@ -166,7 +170,7 @@
 
 ## 작업 방식
 
-- 서버를 고치면 `npm run test:words`, `test:cards`, `test:room`을 돌린다. 개발용 주소는 `DEV=1`일 때만 허용되므로 배포 서버에 `DEV`를 넣지 않는다
+- 서버를 고치면 `npm run test:words`, `test:cards`, `test:room`을 돌린다(접속 처리나 메시지를 바꾸면 `test:load`도). 개발용 주소는 `DEV=1`일 때만 허용되므로 배포 서버에 `DEV`를 넣지 않는다
 - 문서, UI 글자, 커밋 메시지는 한국어
 - 외형·포즈를 바꾸면 반드시 렌더링해서 눈으로 확인한다
 - 디버그 훅 `window.__gameDebug`: `pose`, `look`, `state`, `step(초)`, `fps`, `bots`, 4단계부터 `net`
