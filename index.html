@@ -149,6 +149,7 @@ const STR = {
     treeTitle:'트리에 걸린 마음들', treeSub:'누군가 건네는 따뜻한 인사를 천천히 읽어 보세요.', treeNone:'아직 걸린 카드가 없어요. 첫 카드를 걸어 보세요.', treeFail:'카드를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', treeLocked:'25일 0시에 열려요', more:'더 보기', back:'목록으로', preview:'미리보기', needMsg:'메시지를 적어 주세요.',
     edit:'고치기', send:'카드 보내기', sendFail:'카드를 만들지 못했어요. 잠시 뒤 다시 해 주세요.', sentTitle:'카드가 준비됐어요', sentSub:'링크를 받은 사람만 카드를 열 수 있어요.', copy:'링크 복사', copied:'복사했어요', copyFail:'링크를 길게 눌러 복사해 주세요.', share:'공유하기', shareText:'별빛 성당에서 크리스마스 카드가 왔어요', saveImg:'이미지 저장', again:'카드 또 쓰기', link:'카드 링크',
     dear:n => `${n}에게`, sign:n => `${n} 드림`, reply:'나도 답장 카드 보내기', tour:'성당 둘러보기', arrive:'카드가 도착했어요', locked:'이 카드는 12월 25일 0시에 열려요', dday:n => n > 1 ? `${n}일 남았어요` : '하루도 안 남았어요', lost:'카드를 찾지 못했어요', lostSub:'링크가 끝까지 복사됐는지 확인해 주세요. 보낸 사람이 지운 카드일 수도 있어요.',
+    alone:'지금은 혼자 둘러보고 있어요. 연결되면 다른 사람도 보여요.', roomFull:'방이 꽉 차서 혼자 둘러보고 있어요.', seatTaken:'다른 분이 먼저 앉았어요. 옆자리에 앉아 주세요.',
     busy:'지금은 카드를 열 수 없어요', busySub:'카드는 그대로 있어요. 잠시 뒤 다시 열어 주세요.', retry:'다시 열기', closed:'카드를 보관하는 기간이 끝났어요', closedSub:'별빛 성당의 카드는 2027년 1월 31일까지만 보관했어요.',
     sendWord:'카드에 쓸 수 없는 말이 있어요. 고쳐서 다시 보내 주세요.', sendLink:'링크나 인터넷 주소는 넣을 수 없어요.', sendLimit:'오늘 보낼 수 있는 카드 20장을 모두 보냈어요. 내일 다시 써 주세요.',
     keepSub:'나중에 카드를 지우려면 관리 링크를 따로 보관해 주세요. 받는 사람에게는 보내지 마세요.', keep:'관리 링크 복사', keepLink:'관리 링크', mine:'내가 보낸 카드', del:'카드 지우기', delAsk:'이 카드를 지울까요?', delSub:'받은 사람도 더는 볼 수 없고, 되돌릴 수 없어요.', delYes:'지우기', cancel:'그만두기', delDone:'카드를 지웠어요', delFail:'지우지 못했어요. 잠시 뒤 다시 해 주세요.',
@@ -165,6 +166,7 @@ const STR = {
     treeTitle:'Wishes on the tree', treeSub:'Take your time with these warm words from others.', treeNone:'No cards yet. Hang the first one.', treeFail:'The cards could not be loaded. Please try again in a moment.', treeLocked:'Opens on the 25th', more:'Show more', back:'Back to the cards', preview:'Preview', needMsg:'Please write a message.',
     edit:'Edit', send:'Send card', sendFail:'The card could not be made. Please try again in a moment.', sentTitle:'Your card is ready', sentSub:'Only people with the link can open it.', copy:'Copy link', copied:'Copied', copyFail:'Press and hold the link to copy it.', share:'Share', shareText:'A Christmas card has arrived from Starlight Cathedral', saveImg:'Save image', again:'Write another', link:'Card link',
     dear:n => `Dear ${n},`, sign:n => `From ${n}`, reply:'Send a card back', tour:'Look around', arrive:'A card has arrived', locked:'This card opens at midnight on December 25', dday:n => n > 1 ? `${n} days to go` : 'Less than a day to go', lost:'We could not find this card', lostSub:'Please check that the whole link was copied. The sender may also have deleted it.',
+    alone:'You are looking around on your own for now. Others will appear once connected.', roomFull:'This room is full, so you are looking around on your own.', seatTaken:'Someone sat here first. Please choose another seat.',
     busy:'We cannot open the card right now', busySub:'Your card is safe. Please try again in a moment.', retry:'Try again', closed:'Cards are no longer kept', closedSub:'Starlight Cathedral kept cards until January 31, 2027.',
     sendWord:'Some words cannot be used in a card. Please edit it and send again.', sendLink:'Links and web addresses cannot be included.', sendLimit:'You have sent all 20 cards for today. Please write again tomorrow.',
     keepSub:'To delete this card later, keep the private link. Do not send it to the person receiving the card.', keep:'Copy private link', keepLink:'Private link', mine:'A card you sent', del:'Delete card', delAsk:'Delete this card?', delSub:'The person you sent it to will no longer see it. This cannot be undone.', delYes:'Delete', cancel:'Cancel', delDone:'The card was deleted', delFail:'It could not be deleted. Please try again in a moment.',
@@ -856,6 +858,8 @@ function placeMe(name, [x, z, ry]){
   renderer.shadowMap.needsUpdate = true; marker.material.opacity = 0; if (name === 'nave') setTimeout(loadCandles);
   camSnap = true; yaw = 0; pitch = P.cam.pitch;
 }
+// 모두 같은 자리에서 시작하므로 조금씩 비켜 세운다
+function aside(at, [x, z, ry]){ if (net.on) for (let i = 0; i < 20; i++){ const a = Math.random()*PI*2, d = Math.random()*1.3, X = x + Math.sin(a)*d, Z = z + Math.cos(a)*d; if (walkable(X, Z, at)) return [X, Z, ry]; } return [x, z, ry]; }
 function go(name){ if (!fade) fade = { t:0, to:name, done:false }; path = null; arrive = null; }
 
 /* ---------- 걷기 ---------- */
@@ -906,7 +910,8 @@ function findPath(tx, tz){
   while (i < pts.length){ let k = pts.length - 1; while (k > i && !clearLine(...a, ...pts[k])) k--; out.push(new V3(pts[k][0], 0, pts[k][1])); a = pts[k]; i = k + 1; }
   return out;
 }
-function walkTo(x, z, gate, then){ path = findPath(x, z); arrive = path ? then || null : null; pathGate = !!(gate && path); if (path){ const e = path[path.length - 1]; marker.position.set(e.x, 0.035, e.z); marker.material.opacity = 0.95; marker.scale.setScalar(1); } }
+let pathNo = 0;   // 길이 바뀔 때마다 1씩: 새 길을 다른 사람에게 한 번만 알린다
+function walkTo(x, z, gate, then){ path = findPath(x, z); pathNo++; arrive = path ? then || null : null; pathGate = !!(gate && path); if (path){ const e = path[path.length - 1]; marker.position.set(e.x, 0.035, e.z); marker.material.opacity = 0.95; marker.scale.setScalar(1); } }
 const goGate = () => { const g = PLACES[place].gate; gateArmed = true; walkTo(g.x, g.z, true); };
 const angLerp = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))*t;
 
@@ -942,7 +947,7 @@ function update(dt){
   if (marker.material.opacity > 0){ marker.material.opacity = Math.max(0, marker.material.opacity - dt*0.9); marker.scale.setScalar(1 + (1 - marker.material.opacity)*0.5); }
   if (fade){
     fade.t += dt;
-    if (!fade.done && fade.t >= FADE){ const from = place; placeMe(fade.to, fade.to === 'plaza' && from === 'nave' ? PLACES.plaza.back : PLACES[fade.to].spawn); fade.done = true; }
+    if (!fade.done && fade.t >= FADE){ const from = place; placeMe(fade.to, aside(fade.to, fade.to === 'plaza' && from === 'nave' ? PLACES.plaza.back : PLACES[fade.to].spawn)); fade.done = true; }
     fadeEl.style.opacity = clamp(fade.t < FADE ? fade.t/FADE : 1 - (fade.t - FADE - 0.1)/FADE, 0, 1);
     if (fade.t > FADE*2 + 0.1){ fade = null; fadeEl.style.opacity = 0; const f = afterGo; afterGo = null; if (f) f(); }
   }
@@ -970,9 +975,9 @@ function update(dt){
   me.moveAmp += ((moved > 0 ? 1 : 0) - me.moveAmp)*(1 - Math.exp(-10*dt));
   me.walkPhase += dt*12.5*me.moveAmp;
   me.pose = mode === 'walk' ? 'stand' : mode; ring.visible = mode !== 'pray';
-  updateQuiet(dt);
+  updateQuiet(dt); netTick(dt);
   animateAvatar(me, dt);
-  others.forEach(av => { if (av.bot) updateBot(av, dt); if (av.holder.visible = av.place === place) animateAvatar(av, dt); });
+  others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); if (av.holder.visible = av.place === place) animateAvatar(av, dt); });
   updateCamera(dt);
   updateSpots();
 }
@@ -1002,9 +1007,9 @@ function updateSpots(){
 }
 
 /* ========== 앉기·기도 ========== */
-const taken = new Set();   // 다른 사람이 앉은 자리 번호(4단계에서 서버가 채운다)
+const taken = new Set();   // 다른 사람이 앉은 자리 번호(방 서버나 봇이 채운다)
 function freeSeat(x, z){ let b = null, bd = 1e9; PLACES.nave.seats.forEach((s, i) => { if (taken.has(i)) return; const d = Math.hypot(s.x - x, s.z - z); if (d < bd){ bd = d; b = s; } }); return b; }
-function goSeat(s){ walkTo(s.x, s.front, false, () => { if (distTo(s.x, s.front) < 0.5) sitDown(s); }); }
+function goSeat(s){ walkTo(s.x, s.front, false, () => { if (distTo(s.x, s.front) > 0.5) return; if (taken.has(PLACES.nave.seats.indexOf(s))) toast(tr('seatTaken')); else sitDown(s); }); }
 function sitDown(s){ seat = s; mode = 'sit'; path = null; openPray(); }
 function standUp(){ if (!seat) return; const s = seat; resetMode(); me.holder.position.set(s.x, 0, s.front); }
 function resetMode(){
@@ -1392,6 +1397,114 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => { const d = DIRS[e.code]; if (d) keys[d] = false; });
 window.addEventListener('blur', () => Object.keys(keys).forEach(k => { keys[k] = false; }));
 
+/* ========== 함께 보기: 같은 방(server/src/room.js)에 있는 사람들 ==========
+   누른 곳까지 걷는 길은 처음에 통째로 한 번만 보내고, 받는 쪽이 같은 속도로 그 길을 따라 그린다. 방향키로 걸을 때는 방향이 바뀔 때와 1초마다 속도를 보낸다 */
+const net = { on:false, ws:null, id:null, room:clamp(parseInt(params.get('room'), 10) || 1, 1, 3), sid:makeId(), tries:0, retry:0, ping:0, pong:0, pingAt:0, rtt:0.2, sent:null, gap:0, seat:null, pose:'stand', px:0, pz:0, vx:0, vz:0, told:false, out:0 };
+const AT = ['plaza', 'nave'], PING = 25, real = () => performance.now()/1000, wrapAng = a => Math.atan2(Math.sin(a), Math.cos(a));
+const netSend = m => { if (net.id && net.ws.readyState === 1){ net.ws.send(JSON.stringify(m)); net.out++; } };
+const alone = key => { if (!net.told){ net.told = true; toast(tr(key)); } };
+function netStart(){ if (net.on || !API) return; net.on = true; if (mode === 'walk' && !path) placeMe(place, aside(place, [me.holder.position.x, me.holder.position.z, me.holder.rotation.y])); netConnect(); }
+function netConnect(){
+  clearTimeout(net.retry); if (net.ws || !net.on) return; let ws;
+  try { ws = new WebSocket(`${API.replace(/^http/, 'ws')}/ws?room=${net.room}`); } catch { netRetry(); return; }
+  net.ws = ws; const slow = setTimeout(() => { if (net.ws === ws && !net.id) netClosed(ws, 0); }, 12000);
+  ws.onopen = () => { const m = myMove(); ws.send(JSON.stringify({ ...m, t:'join', sid:net.sid, scarf:me.look.scarf })); net.ping = 0; net.pong = 0; net.pingAt = real(); };
+  ws.onmessage = e => { if (net.ws === ws) netMessage(e.data); }; ws.onclose = e => { clearTimeout(slow); netClosed(ws, e.code); };
+}
+function netReset(){ net.ws = net.id = net.sent = net.seat = null; net.pose = 'stand'; for (let i = others.length; i--;) if (others[i].net) dropRemote(others[i]); }
+function netClosed(ws, code){
+  if (ws !== net.ws) return; netReset(); ws.onclose = null; try { ws.close(); } catch {}
+  if (code === 4004) net.on = false;   // 같은 화면이 다른 접속으로 바뀜
+  else if (code === 4001){ net.told = false; alone('roomFull'); net.tries = Math.max(net.tries, 5); netRetry(); } else { if (net.tries >= 2) alone('alone'); netRetry(); }
+}
+// 1, 2, 4 … 30초로 늘려 가며 다시 잇는다. 숨겨진 화면은 ping을 못 보내 유령이 되므로 돌아왔을 때 잇는다
+function netRetry(){ if (!net.on || document.hidden) return; const s = Math.min(30, 2**net.tries++)*(0.5 + Math.random()); clearTimeout(net.retry); net.retry = setTimeout(netConnect, s*1000); }
+function netNow(){ if (document.hidden || !net.on) return; if (!net.ws){ net.tries = 0; netConnect(); } else net.ping = PING; }
+window.addEventListener('online', netNow);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) netNow(); else if (net.id && !seat){ netSend(myMove(true)); net.sent = null; } });   // 화면을 벗어나면 걷기도 멈춘다
+window.addEventListener('pagehide', () => { const ws = net.ws; if (!ws) return; ws.onclose = null; try { ws.close(1000, 'bye'); } catch {} netReset(); });
+window.addEventListener('pageshow', e => { if (e.persisted) netNow(); });
+
+const r2 = v => Math.round(v*100)/100;
+function myMove(still){
+  const p = me.holder.position, m = { t:'move', p:AT.indexOf(place), x:r2(p.x), z:r2(p.z), ry:r2(wrapAng(me.holder.rotation.y)) };
+  if (still) return m;
+  if (path && path.length) m.to = path.slice(0, 16).flatMap(q => [r2(q.x), r2(q.z)]); else if (Math.hypot(net.vx, net.vz) > 0.3) m.v = [r2(net.vx), r2(net.vz)];
+  return m;
+}
+function netTick(dt){
+  if (!net.ws) return; net.ping += dt;
+  if (net.ping >= PING && net.ws.readyState === 1){ net.ping = 0; net.ws.send('ping'); net.pingAt = real(); if (!net.pong) net.pong = real() + 10; }
+  if (net.pong && real() > net.pong){ net.pong = 0; netClosed(net.ws, 0); return; }   // 답이 없으면 끊긴 줄
+  const p = me.holder.position, s = net.sent;
+  if (dt > 0){ const far = Math.hypot(p.x - net.px, p.z - net.pz) > 1, k = 1 - Math.exp(-20*dt); net.vx = far ? 0 : net.vx + ((p.x - net.px)/dt - net.vx)*k; net.vz = far ? 0 : net.vz + ((p.z - net.pz)/dt - net.vz)*k; } net.px = p.x; net.pz = p.z;
+  if (!net.id) return; net.gap += dt;
+  const want = seat ? PLACES.nave.seats.indexOf(seat) : null, pose = mode === 'walk' ? 'stand' : mode;
+  if (!seat && net.seat === null && net.gap >= 0.12){
+    const kind = path && path.length ? 'path' + pathNo : me.moveAmp > 0.3 && Math.hypot(net.vx, net.vz) > 0.3 ? 'keys' : 'still', dir = Math.atan2(net.vx, net.vz);
+    if (!s || s.place !== place || s.kind !== kind || (kind === 'keys' && (net.gap > 1 || Math.abs(wrapAng(dir - s.dir)) > 0.22)) || (kind === 'still' && (Math.hypot(p.x - s.x, p.z - s.z) > 0.03 || (net.gap > 0.3 && Math.abs(wrapAng(me.holder.rotation.y - s.ry)) > 0.1)))){
+      netSend(myMove(kind === 'still')); net.sent = { place, kind, dir, x:p.x, z:p.z, ry:me.holder.rotation.y }; net.gap = 0;
+    }
+  }
+  if (want !== net.seat){ if (want !== null && (!net.sent || net.sent.place !== place))netSend(myMove(true)); netSend(want === null ? { t:'unseat' } : { t:'seat', i:want }); net.seat = want; net.pose = want === null ? 'stand' : 'sit'; net.sent = null; }
+  if (pose !== net.pose){ netSend({ t:'state', pose }); net.pose = pose; }
+}
+
+/* 다른 사람: 남에게 받은 값이라 모두 다시 검사한다 */
+const byId = id => others.find(av => av.net && av.net.id === id), okAt = (at, x, z) => { const w = PLACES[at].walk; return Number.isFinite(x) && Number.isFinite(z) && x > w.x0 - 0.5 && x < w.x1 + 0.5 && z > w.z0 - 0.5 && z < w.z1 + 0.5; };
+const retake = () => { taken.clear(); others.forEach(av => { const i = av.net ? av.net.seat : av.bot && av.bot.seat; if (i != null) taken.add(i); }); };
+function netMessage(raw){
+  if (raw === 'pong'){ net.pong = 0; net.rtt += (clamp(real() - net.pingAt, 0, 2) - net.rtt)*0.4; return; }
+  let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
+  const av = typeof m.id === 'string' ? byId(m.id) : null;
+  if (m.t === 'welcome'){ net.id = String(m.id); net.tries = 0; net.told = false; net.rtt = clamp(real() - net.pingAt, 0.02, 1); net.sent = null; net.seat = null; net.pose = 'stand'; net.gap = 1; (Array.isArray(m.players) ? m.players : []).slice(0, 60).forEach(addRemote); }
+  else if (m.t === 'join') addRemote(m.p);
+  else if (m.t === 'leave'){ if (av) dropRemote(av); }
+  else if (m.t === 'move'){ if (av) remoteMove(av, m); }
+  else if (m.t === 'seat'){
+    if (m.ok === false){ if (seat && PLACES.nave.seats.indexOf(seat) === m.i){ net.seat = null; net.pose = 'stand'; if (uiOpen) closePanel(); standUp(); toast(tr('seatTaken')); } }
+    else if (av) remoteSeat(av, m.i);
+  }
+  else if (m.t === 'state' && av) remotePose(av, m.pose);
+}
+function addRemote(p){
+  if (!p || typeof p.id !== 'string' || byId(p.id) || others.length >= 60) return;
+  const av = createAvatar({ scarf:p.scarf }); av.net = { id:p.id, x:0, z:0, ry:0, at:0, path:null, v:null, seat:null }; others.push(av);
+  remoteMove(av, p); remoteSeat(av, p.seat); if (p.pose === 'pray' || p.pose === 'light') av.pose = p.pose; const g = remoteGoal(av); av.holder.position.set(g.x, 0, g.z); av.holder.rotation.y = g.ry;
+}
+function dropRemote(av){ removeAvatar(av); others.splice(others.indexOf(av), 1); retake(); }
+function remoteMove(av, m){
+  const at = AT[m.p], n = av.net; if (!at || !okAt(at, m.x, m.z)) return;
+  n.x = m.x; n.z = m.z; if (Number.isFinite(m.ry)) n.ry = wrapAng(m.ry); n.at = real() - net.rtt/2 - (Number.isFinite(m.age) ? clamp(m.age, 0, 6e5)/1000 : 0); n.path = n.v = null;
+  if (Array.isArray(m.to) && m.to.length <= 32){ const q = []; for (let i = 0; i + 1 < m.to.length; i += 2) if (okAt(at, m.to[i], m.to[i + 1])) q.push([m.to[i], m.to[i + 1]]); n.path = q.length ? q : null; }
+  else if (Array.isArray(m.v) && m.v.length === 2 && m.v.every(Number.isFinite) && Math.hypot(...m.v) <= 3.1) n.v = m.v;
+  if (av.place !== at){ av.place = at; av.holder.position.set(n.x, 0, n.z); }
+}
+function remoteSeat(av, i){ av.net.seat = Number.isInteger(i) && PLACES.nave.seats[i] ? i : null; av.pose = av.net.seat === null ? 'stand' : 'sit'; if (av.net.seat !== null) av.net.path = av.net.v = null; retake(); }
+function remotePose(av, pose){
+  if (!['stand', 'sit', 'pray', 'light'].includes(pose) || pose === av.pose) return; av.pose = pose;
+  if (pose === 'light') setTimeout(() => { if (!net.id) return; litAll++; if (!lighting) showCandles(); }, 900);   // 옆 사람이 켠 초도 바로 늘어난다(합계는 다음에 서버 값으로 맞춘다)
+}
+// 지금쯤 있을 곳: 마지막으로 알려 준 자리에서 지난 시간만큼 길을 따라간다
+const _g = { x:0, z:0, ry:0, go:false };
+function remoteGoal(av){
+  const n = av.net; let left = WALK*Math.max(0, real() - n.at); _g.x = n.x; _g.z = n.z; _g.ry = n.ry; _g.go = false;
+  if (n.seat !== null){ const s = PLACES.nave.seats[n.seat]; _g.x = s.x; _g.z = s.z; _g.ry = s.rot; }
+  else if (n.path){
+    for (const [x, z] of n.path){ const dx = x - _g.x, dz = z - _g.z, d = Math.hypot(dx, dz); if (d > 0.01) _g.ry = Math.atan2(dx, dz); if (left < d){ _g.x += dx*left/d; _g.z += dz*left/d; _g.go = true; break; } left -= d; _g.x = x; _g.z = z; }
+  } else if (n.v){
+    const t = Math.min(1.6, left/WALK); _g.ry = Math.atan2(n.v[0], n.v[1]); _g.go = t < 1.6;
+    for (let k = 0; k < t; k += 0.1){ const d = Math.min(0.1, t - k), x = _g.x + n.v[0]*d, z = _g.z + n.v[1]*d; if (!walkable(x, z, av.place)) break; _g.x = x; _g.z = z; }   // 벽 속으로 짐작하지 않는다
+  }
+  return _g;
+}
+function updateRemote(av, dt){
+  const h = av.holder.position, g = remoteGoal(av), dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz), k = 1 - Math.exp(-11*dt);
+  if (d > 3){ h.x = g.x; h.z = g.z; } else { h.x += dx*k; h.z += dz*k; }
+  av.holder.rotation.y = angLerp(av.holder.rotation.y, g.ry, k);
+  const go = av.net.seat === null && (g.go || d > 0.12); av.moveAmp += ((go ? 1 : 0) - av.moveAmp)*(1 - Math.exp(-10*dt)); av.walkPhase += dt*12.5*av.moveAmp;
+}
+
 /* ---------- 화면 크기 ---------- */
 let viewW = 1, viewH = 1;
 function resize(){
@@ -1504,7 +1617,7 @@ for (let i = 0; i < 20; i++) update(1/30);
 requestAnimationFrame(frame);
 requestAnimationFrame(() => requestAnimationFrame(() => { document.getElementById('loading').classList.add('off'); setTimeout(shownOk, 900); }));
 if (params.has('bench')) shown.then(startBench);
-else { const n = clamp(parseInt(params.get('bots'), 10) || 0, 0, 40); if (n){ setBots(n); perfEl.hidden = false; } }
+else { const n = clamp(parseInt(params.get('bots'), 10) || 0, 0, 40); if (n){ setBots(n); perfEl.hidden = false; } else shown.then(netStart); }   // 5단계에서 첫 화면의 방 고르기 뒤로 옮긴다
 
 /* ---------- 디버그 훅 ---------- */
 if (/^#manage=/.test(location.hash)) openManage(); else if (params.get('card')) receiveCard(params.get('card'));
@@ -1529,6 +1642,7 @@ window.__gameDebug = {
   bots(n, at){ setBots(n, at); return this.step(0.05); }, lite(n){ setQuality(n); return this.step(0.05); }, bench:() => (bench ? { i:bench.i, done:bench.done, out:bench.out } : startBench()),
   // 한 장면을 계산하고 그리는 데 걸리는 시간(ms). 화면 갱신 속도와 상관없이 잰다
   cost(n = 60){ const gl = renderer.getContext(), px = new Uint8Array(4), t0 = performance.now(); let cpu = 0; for (let i = 0; i < n; i++){ const a = performance.now(); update(1/60); renderer.render(scene, camera); cpu += performance.now() - a; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return { total:+((performance.now() - t0)/n).toFixed(2), cpu:+(cpu/n).toFixed(2), calls:renderer.info.render.calls }; },
+  net:() => ({ id:net.id, room:net.room, rtt:+net.rtt.toFixed(3), out:net.out, tries:net.tries, others:others.filter(a => a.net).map(a => ({ id:a.net.id, place:a.place, x:+a.holder.position.x.toFixed(2), z:+a.holder.position.z.toFixed(2), pose:a.pose, seat:a.net.seat, scarf:a.look.scarf, amp:+a.moveAmp.toFixed(2) })) }), cut:() => { if (net.ws) net.ws.close(); },   // cut: 끊긴 상황 흉내
   walkable:(x, z) => walkable(x, z), gate:() => goGate(), pause(v){ paused = v; },
   fps:(ms = 2000) => new Promise(r => { let n = 0; const t0 = performance.now(); (function f(t){ n++; if (t - t0 < ms) requestAnimationFrame(f); else r(+(n*1000/(t - t0)).toFixed(1)); })(t0); }),
 };
