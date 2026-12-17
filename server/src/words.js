@@ -19,3 +19,13 @@ export function badCard(s){
   const ko = t.replace(/[^\s가-힣ㄱ-ㅎㅏ-ㅣ!.~]/g, ''), bare = ko.replace(/[!.~]/g, '');   // 사이에 끼운 숫자·기호는 빼고 본다
   return KO.some(r => r.test(ko) || r.test(bare)) ? 'word' : null;
 }
+
+/* 채팅은 모르는 사람끼리 나누는 짧은 말이라 조금 더 막는다 */
+const CHAT = [
+  /^\s*(좀\s*)?(꺼져|닥쳐)(라|줘|요)?[\s!.~]*$/, /(이|저|그|야)\s*새끼(?!\s*(손|발|고양|강아|양|곰|오리))/, /또라이|찐따|염병|메갈|흑형|떡치|성인방/,
+  /가슴\s*(좀\s*)?만[져지]|엉덩이\s*(좀\s*)?만[져지]|따먹(고\s*싶|을래|자)|벗어\s*(봐|줘)/, /(^|\s)병\s신(\s|$|아)/, /(^|\s)개\s새\s?끼/,
+];
+export function badChat(s){
+  const bad = badCard(s); if (bad) return bad; const t = s.normalize('NFKC'), ko = t.replace(/[^\s가-힣ㄱ-ㅎㅏ-ㅣ!.~]/g, '');
+  return CHAT.some(r => r.test(ko)) || /\b(nudes?|boobs?|dickhead|asshole|retard(ed)?|kys)\b/i.test(t) ? 'word' : null;
+}

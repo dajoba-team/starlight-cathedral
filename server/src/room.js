@@ -2,14 +2,17 @@
 // WebSocket Hibernation을 쓰므로 조용할 땐 잠들고(요금 없음) 메시지가 오면 깬다. 잠들면 메모리가 사라지니
 // 접속자 정보는 소켓마다 serializeAttachment(최대 2KB)에 둔다. 타이머(setTimeout)는 잠들지 못하게 하므로 쓰지 않는다.
 //
-// 받는 것: join {sid, scarf, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / outfit {scarf} / "ping"
-// 보내는 것: welcome {id, players} / join {p} / leave {id} / move / state / outfit / seat {id, i} 또는 {ok:false, i} / full
+// 받는 것: join {sid, scarf, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / outfit {scarf} / chat {text} / "ping"
+// 보내는 것: welcome {id, nick, chat, players} / join {p} / leave {id} / move / state / outfit / seat {id, i} 또는 {ok:false, i} / full
+//   chat {id, text} 또는 {ok:false, why: fast|word|link}. 광장에 있는 사람끼리만 전하고 어디에도 저장하지 않는다
 //   p: 0 광장, 1 성당   to: 걸어갈 길의 꺾이는 점 [x, z, x, z…]   v: 방향키로 걸을 때 속도 [vx, vz]
 import { DurableObject } from 'cloudflare:workers';
+import { badChat } from './words.js';
 
 const SCARF = new Set(['red', 'green', 'gold']), POSES = new Set(['stand', 'sit', 'pray', 'light']);   // index.html과 같게
 const WALK = [{ x0:-11, x1:12.5, z0:-11.4, z1:13.5 }, { x0:-9.7, x1:9.7, z0:-13.4, z1:23.6 }], SEATS = 28;   // PLACES의 walk, 장의자 자리 수
 const NICK = [20, 20];                              // 이름 낱말 수(꾸밈말, 이름말). 낱말은 index.html 문구표에
+const CHAT_LEN = 60, CHAT_GAP = 1000;
 const MAX_MSG = 2048, MAX_PER_SEC = 30, MAX_PATH = 16;
 const num = v => typeof v === 'number' && Number.isFinite(v), r2 = v => Math.round(v*100)/100;
 const inside = (p, x, z) => { const w = WALK[p]; return num(x) && num(z) && x >= w.x0 - 0.3 && x <= w.x1 + 0.3 && z >= w.z0 - 0.3 && z <= w.z1 + 0.3; };
@@ -28,13 +31,13 @@ const pub = a => ({ id:a.id, nick:a.nick, scarf:a.scarf, pose:a.pose, seat:a.sea
 
 export class Room extends DurableObject {
   constructor(ctx, env){
-    super(ctx, env); this.cap = +env.ROOM_CAP || 20;
+    super(ctx, env); this.chat = env.CHAT !== 'off'; this.cap = +env.ROOM_CAP || 20;
     this.idleMs = (+env.IDLE_SEC || 60)*1000; this.sweepMs = Math.min(30000, this.idleMs/2);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));   // 방을 깨우지 않고 답한다
   }
   // 아직 내보내지 않은 소켓. joined면 입장까지 마친 사람만
   live(joined){ return this.ctx.getWebSockets().filter(ws => { const a = ws.deserializeAttachment(); return a && !a.gone && (!joined || a.joined); }); }
-  tell(msg, except){ const s = JSON.stringify(msg); this.live(true).forEach(ws => { if (ws !== except) try { ws.send(s); } catch {} }); }
+  tell(msg, except, p){ const s = JSON.stringify(msg); this.live(true).forEach(ws => { if (ws !== except && (p === undefined || ws.deserializeAttachment().p === p)) try { ws.send(s); } catch {} }); }
 
   async fetch(req){
     if (new URL(req.url).pathname === '/count') return Response.json({ n:this.live(true).length });
@@ -79,6 +82,13 @@ export class Room extends DurableObject {
     }
     else if (m.t === 'unseat'){ if (a.seat !== null){ a.seat = null; a.pose = 'stand'; this.tell({ t:'seat', id:a.id, i:null }, ws); } }
     else if (m.t === 'outfit'){ if (SCARF.has(m.scarf) && m.scarf !== a.scarf){ a.scarf = m.scarf; this.tell({ t:'outfit', id:a.id, scarf:a.scarf }, ws); } }
+    else if (m.t === 'chat'){
+      if (!this.chat || a.p !== 0 || typeof m.text !== 'string') return;
+      const text = [...m.text.replace(/[\p{Cc}\p{Zl}\p{Zp}\u200b\u202a-\u202e\u2060-\u2069\ufeff]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, CHAT_LEN).join(''); if (!text) return;
+      const now = Date.now(), why = now - (a.chatAt || 0) < CHAT_GAP ? 'fast' : badChat(text);
+      if (why) return ws.send(JSON.stringify({ t:'chat', ok:false, why }));
+      a.chatAt = now; this.tell({ t:'chat', id:a.id, text }, ws, 0);
+    }
     else if (m.t === 'state'){
       if (!POSES.has(m.pose) || m.pose === a.pose || (m.pose === 'sit' || m.pose === 'pray') !== (a.seat !== null) || (m.pose === 'light' && a.p !== 1)) return;
       a.pose = m.pose; this.tell({ t:'state', id:a.id, pose:a.pose }, ws);
@@ -90,8 +100,10 @@ export class Room extends DurableObject {
     const now = this.live(true).map(w => w.deserializeAttachment());
     if (now.length >= this.cap){ this.drop(ws, 4001, 'full'); return; }
     if (!putMove(a, m)) return this.drop(ws, 1007, 'bad join');
-    let nick; do nick = [rand(NICK[0]), rand(NICK[1])]; while (now.some(o => o.nick[0] === nick[0] && o.nick[1] === nick[1]));
+    const all = NICK[0]*NICK[1]; let no = sid ? parseInt(sid.slice(0, 8), 16) % all : rand(all), nick;   // 같은 화면이면 끊겼다 와도, 방을 옮겨도 같은 이름에서 시작한다
+    while (now.some(o => o.nick.join() === (nick = [Math.floor(no/NICK[1]), no % NICK[1]]).join())) no = (no + 1) % all;
+    nick = [Math.floor(no/NICK[1]), no % NICK[1]];
     Object.assign(a, { joined:true, sid, id:crypto.randomUUID().slice(0, 8), nick, scarf:SCARF.has(m.scarf) ? m.scarf : 'red', pose:'stand', seat:null });
-    ws.serializeAttachment(a); ws.send(JSON.stringify({ t:'welcome', id:a.id, nick, players:now.map(pub) })); this.tell({ t:'join', p:pub(a) }, ws);
+    ws.serializeAttachment(a); ws.send(JSON.stringify({ t:'welcome', id:a.id, nick, chat:this.chat, players:now.map(pub) })); this.tell({ t:'join', p:pub(a) }, ws);
   }
 }

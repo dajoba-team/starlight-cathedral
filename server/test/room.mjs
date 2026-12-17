@@ -5,11 +5,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const dir = mkdtempSync(join(tmpdir(), 'starlight-')), PORT = 8800, BASE = `127.0.0.1:${PORT}`, ORIGIN = 'http://localhost:5183';
 let failed = 0, n = 0; const ok = (c, m) => { n++; if (!c) failed++; console.log((c ? '  ok   ' : '  FAIL ') + m); }, sleep = ms => new Promise(r => setTimeout(r, ms));
-const proc = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', dir, '--var', 'SIGN_KEY:t', '--var', 'DEV:1', '--var', 'ROOM_CAP:4', '--var', 'IDLE_SEC:4'], { stdio:'ignore', detached:true });
+const serve = (port, ...vars) => spawn('npx', ['wrangler', 'dev', '--port', port, '--persist-to', join(dir, String(port)), ...['SIGN_KEY:t', 'DEV:1', 'ROOM_CAP:4', 'IDLE_SEC:4', ...vars].flatMap(v => ['--var', v])], { stdio:'ignore', detached:true });
+const up = async port => { for (let i = 0; ; i++){ await sleep(400); try { if ((await fetch('http://127.0.0.1:' + port)).ok) return; } catch {} if (i > 80) throw new Error('서버가 뜨지 않음'); } };
+const procs = [serve(PORT)];
 const sid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
 const all = [];
-function client(room = 1, origin = ORIGIN){
-  const ws = new WebSocket(`ws://${BASE}/ws?room=${room}`, { headers:{ origin } }), box = [], c = { ws, box, code:null, send:m => ws.send(typeof m === 'string' ? m : JSON.stringify(m)),
+function client(room = 1, origin = ORIGIN, base = BASE){
+  const ws = new WebSocket(`ws://${base}/ws?room=${room}`, { headers:{ origin } }), box = [], c = { ws, box, code:null, send:m => ws.send(typeof m === 'string' ? m : JSON.stringify(m)),
     async next(t, ms = 1500){ const end = Date.now() + ms; while (Date.now() < end){ const i = box.findIndex(m => m.t === t); if (i >= 0) return box.splice(i, 1)[0]; await sleep(10); } return null; },
     async shut(ms = 2000){ const end = Date.now() + ms; while (Date.now() < end && c.code === null) await sleep(10); return c.code; } };
   ws.onmessage = e => box.push(e.data === 'pong' ? { t:'pong' } : JSON.parse(e.data)); ws.onclose = e => { c.code = e.code; }; ws.onerror = () => { c.err = true; };
@@ -18,7 +20,7 @@ function client(room = 1, origin = ORIGIN){
 const J = o => ({ t:'join', sid:sid(), scarf:'gold', p:0, x:1, z:8, ry:3, ...o });
 async function enter(o, room){ const c = client(room); await c.open; c.send(J(o)); c.me = await c.next('welcome'); return c; }
 try {
-  for (let i = 0; ; i++){ await sleep(400); try { if ((await fetch('http://' + BASE)).ok) break; } catch {} if (i > 80) throw new Error('서버가 뜨지 않음'); }
+  await up(PORT);
   console.log('입장'); ok(!await client(1, 'https://evil.example').open, '다른 사이트 거절'); ok(!await client(4).open && !await client(0).open, '없는 방 거절');
   const a = await enter(), b = await enter({ scarf:'pole' }); ok(a.me && a.me.players.length === 0, '첫 입장'); ok(b.me.players.length === 1 && b.me.players[0].scarf === 'gold', '먼저 온 사람이 보임');
   const jb = await a.next('join'); ok(jb.p.id === b.me.id && jb.p.scarf === 'red', '새 사람 알림, 없는 목도리는 빨강'); ok(!JSON.stringify([jb, b.me]).includes('sid'), 'sid가 새지 않음'); ok(a.me.nick.join() !== b.me.nick.join(), '이름 안 겹침');
@@ -31,6 +33,12 @@ try {
 
   for (const scarf of ['pole', null, 'gold', 'green']) a.send({ t:'outfit', scarf }); const of = await b.next('outfit'); ok(of.id === a.me.id && of.scarf === 'green' && !await b.next('outfit', 300), '옷 바꾸기: 없는 색과 같은 색은 무시');
 
+  console.log('채팅'); a.send({ t:'chat', text:'  안녕\n하세요\u202e  ' }); const ch = await b.next('chat'); ok(a.me.chat === true && ch.id === a.me.id && ch.text === '안녕 하세요', '광장 사람에게 전달, 줄바꿈과 숨은 글자 정리');
+  a.send({ t:'chat', text:'또' }); ok((await a.next('chat')).why === 'fast' && !await b.next('chat', 200), '1초에 하나'); await sleep(1100);
+  a.send({ t:'chat', text:'이 새끼야' }); ok((await a.next('chat')).why === 'word', '나쁜 말 거절'); a.send({ t:'chat', text:'abc.com 와' }); ok((await a.next('chat')).why === 'link', '링크 거절');
+  a.send({ t:'chat', text:'🎄'.repeat(80) }); ok([...(await b.next('chat')).text].length === 60, '60자까지'); a.send({ t:'chat', text:{} }); a.send({ t:'chat', text:'   ' });
+  c.send({ t:'move', p:1, x:0, z:5, ry:3 }); await sleep(1200); c.box.length = 0; a.send({ t:'chat', text:'밖이에요' }); ok(await b.next('chat') && !await c.next('chat', 300), '성당 안에는 안 들림'); b.box.length = 0; c.send({ t:'chat', text:'안이에요' }); ok(!await b.next('chat', 300), '성당 안에서는 못 보냄');
+
   console.log('자리'); a.send({ t:'seat', i:3 }); ok(!await b.next('seat', 300), '광장에서는 못 앉음');
   [a, b].forEach(x => x.send({ t:'move', p:1, x:0, z:5, ry:3 })); a.send({ t:'state', pose:'pray' }); ok(!await b.next('state', 300), '앉지 않고 기도 자세 안 됨');
   a.send({ t:'seat', i:3 }); ok((await b.next('seat')).i === 3, '앉기'); b.box.length = 0; b.send({ t:'seat', i:3 }); ok((await b.next('seat')).ok === false, '이미 앉은 자리 거절'); a.send({ t:'seat', i:28 }); a.send({ t:'seat', i:'1' });
@@ -39,7 +47,7 @@ try {
   [a, c].forEach(x => { x.box.length = 0; }); a.send({ t:'move', p:1, x:0, z:5, ry:3 }); a.send({ t:'seat', i:9 }); c.send({ t:'move', p:1, x:0, z:5, ry:3 }); await sleep(100); c.send({ t:'seat', i:9 }); await sleep(400); ok(c.box.some(m => m.t === 'seat' && m.ok === false) && !a.box.some(m => m.t === 'seat'), '동시에 앉으면 한 명만');
 
   console.log('정원과 다시 들어오기'); const s = sid(), d = await enter({ sid:s, p:1, x:0, z:5 }); const e = client(); await e.open; e.send(J()); ok(await e.shut() === 4001, '5번째는 꽉 참');
-  d.send({ t:'seat', i:20 }); await a.next('seat'); const d2 = await enter({ sid:s, p:1, x:0, z:5 }); ok(d2.me && await d.shut() === 4004, '같은 사람이 다시 오면 옛 접속을 치움'); d2.box.length = 0; d2.send({ t:'seat', i:20 }); ok(!await d2.next('seat', 300), '앉았던 자리에 다시 앉음');
+  d.send({ t:'seat', i:20 }); await a.next('seat'); const d2 = await enter({ sid:s, p:1, x:0, z:5 }); ok(d2.me.nick.join() === d.me.nick.join(), '다시 와도 같은 이름'); ok(d2.me && await d.shut() === 4004, '같은 사람이 다시 오면 옛 접속을 치움'); d2.box.length = 0; d2.send({ t:'seat', i:20 }); ok(!await d2.next('seat', 300), '앉았던 자리에 다시 앉음');
   const oth = await enter({}, 2); ok(oth.me.players.length === 0, '다른 방은 따로');
 
   console.log('막아야 하는 것'); for (const [w, code, why] of [['{oops', 1007, '깨진 JSON'], ['null', 1007, 'null'], ['"x"'.padEnd(3000), 1009, '큰 메시지']]){ const x = client(2); await x.open; x.send(w); ok(await x.shut() === code, why + '이면 끊음'); }
@@ -48,5 +56,6 @@ try {
   console.log('나가기와 유령'); a.box.length = 0; b.ws.close(); ok((await a.next('leave')).id === b.me.id, '나가면 알림'); ok(await b.shut(1000) !== null, '닫기가 바로 끝남'); a.send({ t:'unseat' }); a.send({ t:'seat', i:3 }); ok(!(await a.next('seat', 300)), '나간 사람의 자리가 풀림');
   const t0 = Date.now(); while (Date.now() - t0 < 8500){ a.send('ping'); await sleep(1000); } ok(a.code === null && a.box.some(m => m.t === 'pong'), 'ping을 보내면 남아 있음'); ok(c.code === 4003 && d2.code === 4003, '조용한 접속은 내보냄');
   ok((await (await fetch(`http://${BASE}/rooms`, { headers:{ origin:ORIGIN } })).json()).rooms.join() === '1,0,0', '방이 비워짐');
-} catch (e){ failed++; console.error(e); } finally { all.forEach(c => { try { c.ws.close(); } catch {} }); try { process.kill(-proc.pid, 'SIGTERM'); } catch {} await sleep(800); rmSync(dir, { recursive:true, force:true }); }
+  console.log('채팅 끄기'); procs.push(serve(8801, 'CHAT:off')); await up(8801); const q = []; for (let i = 0; i < 2; i++){ const x = client(1, ORIGIN, '127.0.0.1:8801'); await x.open; x.send(J()); x.me = await x.next('welcome'); q.push(x); } q[0].send({ t:'chat', text:'안녕' }); ok(q[0].me.chat === false && !await q[1].next('chat', 400), '서버에서 끄면 아무도 못 보냄');
+} catch (e){ failed++; console.error(e); } finally { all.forEach(c => { try { c.ws.close(); } catch {} }); procs.forEach(p => { try { process.kill(-p.pid, 'SIGTERM'); } catch {} }); await sleep(800); rmSync(dir, { recursive:true, force:true }); }
 console.log(failed ? `실패 ${failed}/${n}` : `모두 통과 ${n}`); process.exit(failed ? 1 : 0);

@@ -10,6 +10,7 @@ crons = ["5 15 * * *"]
 [vars]
 ROOM_CAP = "20"    # 방 정원(광장+성당)
 MAX_ROOMS = "3"
+CHAT = "on"        # "off"로 바꿔 배포하면 채팅 전체가 꺼진다
 
 [[durable_objects.bindings]]
 name = "ROOMS"
