@@ -110,6 +110,7 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 .bench{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);box-sizing:border-box;width:min(350px,calc(100vw - 24px));max-height:calc(100% - 24px);overflow:auto;padding:14px 16px;border-radius:12px;background:rgba(19,26,56,.92);font-size:15px;line-height:1.6;white-space:pre-line;word-break:keep-all}
 .bench pre{margin:8px 0;font:13px/1.65 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto}
 .bench .row{gap:8px;margin-top:12px}.bench .btn{padding:8px 6px;font-size:15px}
+.keep{margin-top:16px;padding-top:16px;border-top:1px solid rgba(246,239,224,.18)}.sheet .keep p{font-size:14px;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -140,26 +141,34 @@ const STR = {
     pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', sit:'앉아서 기도하기', light:'초 켜기',
     prayTitle:'기도하기', prayTime:'얼마나 머무를까요?', min:n => `${n}분`, free:'자유롭게', intent:'기도 지향 (선택)', intentHint:'누구를 위해, 무엇을 위해', intentNote:'이 기기에만 저장되고 어디에도 보내지 않아요.', reading:'짧은 글 함께 보기', prayStart:'기도 시작', standUp:'일어나기',
     left:t => `${t} 남음`, passed:t => `${t}째`, finish:'마치기', peace:'평화를 빕니다', peaceSub:'오늘 품은 마음이 오래 따뜻하기를.', stay:'조금 더 앉아 있기', toCard:'카드 쓰러 가기', toPlaza:'광장으로 돌아가기',
-    lit:n => `초를 켰어요. 오늘 이 기기에서 켠 초 ${n}개`,
+    lit:n => n ? `초를 켰어요. 오늘 함께 켠 초 ${n.toLocaleString('ko')}개` : '초를 켰어요.',
     lines:['눈을 감고, 천천히 숨을 쉬어 봅니다.', '올 한 해, 여기까지 온 나에게 고맙다고 말해 줍니다.', '떠오르는 얼굴이 있다면 그 사람의 이름을 가만히 불러 봅니다.', '그 사람의 겨울이 춥지 않기를.', '고마웠지만 말하지 못한 일을 하나 떠올립니다.', '늦었지만, 마음으로 먼저 전합니다.', '힘들었던 날도 지나왔습니다. 그것으로 충분합니다.', '멀리 있는 이들이 따뜻한 곳에서 잠들기를.', '오늘 혼자인 이에게 작은 불빛 하나가 닿기를.', '내일은 조금 더 다정한 사람이 되고 싶습니다.', '바라는 것을 하나, 마음속에 적어 봅니다.', '이 고요함을 주머니에 넣어 가져갑니다.'],
     writeTitle:'크리스마스 카드', design:'카드 그림', designs:{ church:'눈 내린 성당', crib:'아기 예수 구유', tree:'트리', star:'별', angel:'천사', candle:'촛불' },
     to:'받는 사람 (선택)', msg:'메시지', msgHint:'전하고 싶은 마음을 적어 주세요', from:'보내는 사람 (선택)', xmas:'12월 25일 0시에 열리게 하기', xmasNote:'받는 사람의 기기 시각으로 25일이 되면 열려요.',
     hang:'트리에도 걸기', hangNote:'켜면 모르는 사람도 누구나 이 카드를 읽을 수 있어요. 메시지와 함께 받는 사람, 보내는 사람 이름도 그대로 공개돼요.', hangXmas:'25일 0시 전에는 그림만 보이고, 그 뒤에 글과 이름이 공개돼요.', hangAsk:'보내면 이 카드가 트리에 걸려 글과 이름이 모두에게 공개돼요.', hangDone:'트리에도 걸었어요.', hangSent:'링크가 없어도 누구나 읽을 수 있어요.',
-    treeTitle:'트리에 걸린 마음들', treeSub:'누군가 건네는 따뜻한 인사를 천천히 읽어 보세요.', treeNone:'아직 걸린 카드가 없어요. 첫 카드를 걸어 보세요.', treeTrial:'아직 시험 중이라 이 브라우저에서 건 카드만 보여요.', treeFail:'카드를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', treeLocked:'25일 0시에 열려요', more:'더 보기', back:'목록으로', preview:'미리보기', needMsg:'메시지를 적어 주세요.',
-    edit:'고치기', send:'카드 보내기', sendFail:'카드를 만들지 못했어요. 잠시 뒤 다시 해 주세요.', sentTitle:'카드가 준비됐어요', sentSub:'링크를 받은 사람만 카드를 열 수 있어요.', trial:'아직 시험 중이라 이 링크는 지금 쓰는 브라우저에서만 열려요.', copy:'링크 복사', copied:'복사했어요', copyFail:'링크를 길게 눌러 복사해 주세요.', share:'공유하기', shareText:'별빛 성당에서 크리스마스 카드가 왔어요', saveImg:'이미지 저장', again:'카드 또 쓰기', link:'카드 링크',
-    dear:n => `${n}에게`, sign:n => `${n} 드림`, reply:'나도 답장 카드 보내기', tour:'성당 둘러보기', arrive:'카드가 도착했어요', locked:'이 카드는 12월 25일 0시에 열려요', dday:n => n > 1 ? `${n}일 남았어요` : '하루도 안 남았어요', lost:'카드를 찾지 못했어요', lostSub:'링크가 끝까지 복사됐는지 확인해 주세요.' },
+    treeTitle:'트리에 걸린 마음들', treeSub:'누군가 건네는 따뜻한 인사를 천천히 읽어 보세요.', treeNone:'아직 걸린 카드가 없어요. 첫 카드를 걸어 보세요.', treeFail:'카드를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', treeLocked:'25일 0시에 열려요', more:'더 보기', back:'목록으로', preview:'미리보기', needMsg:'메시지를 적어 주세요.',
+    edit:'고치기', send:'카드 보내기', sendFail:'카드를 만들지 못했어요. 잠시 뒤 다시 해 주세요.', sentTitle:'카드가 준비됐어요', sentSub:'링크를 받은 사람만 카드를 열 수 있어요.', copy:'링크 복사', copied:'복사했어요', copyFail:'링크를 길게 눌러 복사해 주세요.', share:'공유하기', shareText:'별빛 성당에서 크리스마스 카드가 왔어요', saveImg:'이미지 저장', again:'카드 또 쓰기', link:'카드 링크',
+    dear:n => `${n}에게`, sign:n => `${n} 드림`, reply:'나도 답장 카드 보내기', tour:'성당 둘러보기', arrive:'카드가 도착했어요', locked:'이 카드는 12월 25일 0시에 열려요', dday:n => n > 1 ? `${n}일 남았어요` : '하루도 안 남았어요', lost:'카드를 찾지 못했어요', lostSub:'링크가 끝까지 복사됐는지 확인해 주세요. 보낸 사람이 지운 카드일 수도 있어요.',
+    busy:'지금은 카드를 열 수 없어요', busySub:'카드는 그대로 있어요. 잠시 뒤 다시 열어 주세요.', retry:'다시 열기', closed:'카드를 보관하는 기간이 끝났어요', closedSub:'별빛 성당의 카드는 2027년 1월 31일까지만 보관했어요.',
+    sendWord:'카드에 쓸 수 없는 말이 있어요. 고쳐서 다시 보내 주세요.', sendLink:'링크나 인터넷 주소는 넣을 수 없어요.', sendLimit:'오늘 보낼 수 있는 카드 20장을 모두 보냈어요. 내일 다시 써 주세요.',
+    keepSub:'나중에 카드를 지우려면 관리 링크를 따로 보관해 주세요. 받는 사람에게는 보내지 마세요.', keep:'관리 링크 복사', keepLink:'관리 링크', mine:'내가 보낸 카드', del:'카드 지우기', delAsk:'이 카드를 지울까요?', delSub:'받은 사람도 더는 볼 수 없고, 되돌릴 수 없어요.', delYes:'지우기', cancel:'그만두기', delDone:'카드를 지웠어요', delFail:'지우지 못했어요. 잠시 뒤 다시 해 주세요.',
+    report:'신고하기', reportAsk:'이 카드를 신고할까요?', reportSub:'운영자가 내용을 확인하고, 문제가 있으면 카드를 내려요.', reportYes:'신고', reportDone:'신고를 받았어요. 확인할게요.', reportFail:'신고하지 못했어요. 잠시 뒤 다시 해 주세요.' },
   en:{ loading:'On the way to Starlight Cathedral…', enter:'Enter the cathedral', leave:'Back to the square', close:'Close',
     pickCard:'Write a card', seeTree:'See the cards', sit:'Sit and pray', light:'Light a candle',
     prayTitle:'A quiet moment', prayTime:'How long would you like to stay?', min:n => `${n} min`, free:'No limit', intent:'Intention (optional)', intentHint:'For whom, or for what', intentNote:'Kept on this device only. It is never sent anywhere.', reading:'Show short reflections', prayStart:'Begin', standUp:'Stand up',
     left:t => `${t} left`, passed:t => t, finish:'Finish', peace:'Peace be with you', peaceSub:'May what you hold today stay warm for a long time.', stay:'Stay a little longer', toCard:'Write a card', toPlaza:'Back to the square',
-    lit:n => `Your candle is lit. Candles from this device today: ${n}`,
+    lit:n => n ? `Your candle is lit. Candles lit together today: ${n.toLocaleString('en')}` : 'Your candle is lit.',
     lines:['Close your eyes and breathe slowly.', 'Thank yourself for making it this far this year.', 'If a face comes to mind, quietly say their name.', 'May their winter not be cold.', 'Think of one kindness you never said thank you for.', 'It may be late, but send it first from the heart.', 'You came through the hard days too. That is enough.', 'May those far away fall asleep somewhere warm.', 'May one small light reach someone who is alone today.', 'Tomorrow, I would like to be a little kinder.', 'Write down one wish inside your heart.', 'Put this stillness in your pocket and take it with you.'],
     writeTitle:'Christmas card', design:'Picture', designs:{ church:'Snowy church', crib:'Nativity', tree:'Tree', star:'Star', angel:'Angel', candle:'Candles' },
     to:'To (optional)', msg:'Message', msgHint:'Write what you would like to say', from:'From (optional)', xmas:'Open at midnight on December 25', xmasNote:'It opens when their own device reaches the 25th.',
     hang:'Hang it on the tree too', hangNote:'Anyone, including strangers, will be able to read this card. The message and both names will be public.', hangXmas:'Until midnight on the 25th only the picture is shown. The message and names become public after that.', hangAsk:'Once sent, this card hangs on the tree. Its message and names will be public.', hangDone:'It is on the tree too.', hangSent:'Anyone can read it without the link.',
-    treeTitle:'Wishes on the tree', treeSub:'Take your time with these warm words from others.', treeNone:'No cards yet. Hang the first one.', treeTrial:'Still in testing: only cards hung from this browser appear here.', treeFail:'The cards could not be loaded. Please try again in a moment.', treeLocked:'Opens on the 25th', more:'Show more', back:'Back to the cards', preview:'Preview', needMsg:'Please write a message.',
-    edit:'Edit', send:'Send card', sendFail:'The card could not be made. Please try again in a moment.', sentTitle:'Your card is ready', sentSub:'Only people with the link can open it.', trial:'This is still a trial: the link opens only in the browser you are using now.', copy:'Copy link', copied:'Copied', copyFail:'Press and hold the link to copy it.', share:'Share', shareText:'A Christmas card has arrived from Starlight Cathedral', saveImg:'Save image', again:'Write another', link:'Card link',
-    dear:n => `Dear ${n},`, sign:n => `From ${n}`, reply:'Send a card back', tour:'Look around', arrive:'A card has arrived', locked:'This card opens at midnight on December 25', dday:n => n > 1 ? `${n} days to go` : 'Less than a day to go', lost:'We could not find this card', lostSub:'Please check that the whole link was copied.' },
+    treeTitle:'Wishes on the tree', treeSub:'Take your time with these warm words from others.', treeNone:'No cards yet. Hang the first one.', treeFail:'The cards could not be loaded. Please try again in a moment.', treeLocked:'Opens on the 25th', more:'Show more', back:'Back to the cards', preview:'Preview', needMsg:'Please write a message.',
+    edit:'Edit', send:'Send card', sendFail:'The card could not be made. Please try again in a moment.', sentTitle:'Your card is ready', sentSub:'Only people with the link can open it.', copy:'Copy link', copied:'Copied', copyFail:'Press and hold the link to copy it.', share:'Share', shareText:'A Christmas card has arrived from Starlight Cathedral', saveImg:'Save image', again:'Write another', link:'Card link',
+    dear:n => `Dear ${n},`, sign:n => `From ${n}`, reply:'Send a card back', tour:'Look around', arrive:'A card has arrived', locked:'This card opens at midnight on December 25', dday:n => n > 1 ? `${n} days to go` : 'Less than a day to go', lost:'We could not find this card', lostSub:'Please check that the whole link was copied. The sender may also have deleted it.',
+    busy:'We cannot open the card right now', busySub:'Your card is safe. Please try again in a moment.', retry:'Try again', closed:'Cards are no longer kept', closedSub:'Starlight Cathedral kept cards until January 31, 2027.',
+    sendWord:'Some words cannot be used in a card. Please edit it and send again.', sendLink:'Links and web addresses cannot be included.', sendLimit:'You have sent all 20 cards for today. Please write again tomorrow.',
+    keepSub:'To delete this card later, keep the private link. Do not send it to the person receiving the card.', keep:'Copy private link', keepLink:'Private link', mine:'A card you sent', del:'Delete card', delAsk:'Delete this card?', delSub:'The person you sent it to will no longer see it. This cannot be undone.', delYes:'Delete', cancel:'Cancel', delDone:'The card was deleted', delFail:'It could not be deleted. Please try again in a moment.',
+    report:'Report', reportAsk:'Report this card?', reportSub:'We will read it and take it down if there is a problem.', reportYes:'Report', reportDone:'Thank you. We will look at it.', reportFail:'The report could not be sent. Please try again in a moment.' },
 };
 const lang = /^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en';
 const tr = (k, ...a) => { const v = STR[lang][k]; return typeof v === 'function' ? v(...a) : v; };
@@ -844,7 +853,7 @@ function placeMe(name, [x, z, ry]){
   scene.fog = new T.Fog(P.fog[0], P.fog[1], P.fog[2]);   // r128은 안개를 sRGB 변환 뒤에 섞으므로 col()을 거치지 않는다
   hemi.color.copy(col(P.hemi[0])); hemi.groundColor.copy(col(P.hemi[1])); hemi.intensity = P.hemi[2];
   keyLight.color.copy(col(P.key[0])); keyLight.intensity = P.key[1]; keyLight.target.position.set(P.sun[0], 0, P.sun[1]); keyLight.target.updateMatrixWorld(); keyLight.position.set(...P.key[2]).add(keyLight.target.position);
-  renderer.shadowMap.needsUpdate = true; marker.material.opacity = 0;
+  renderer.shadowMap.needsUpdate = true; marker.material.opacity = 0; if (name === 'nave') setTimeout(loadCandles);
   camSnap = true; yaw = 0; pitch = P.cam.pitch;
 }
 function go(name){ if (!fade) fade = { t:0, to:name, done:false }; path = null; arrive = null; }
@@ -1096,15 +1105,17 @@ function toPlaza(then){ if (fade) return; go('plaza'); if (then) afterGo = () =>
 /* ========== 초 켜기 ========== */
 let lighting = null;
 const seoulDay = () => new Date(Date.now() + 9*3600e3).toISOString().slice(0, 10);
-const candlesToday = () => { const [d, n] = (store.get('candles') || '').split('|'); return d === seoulDay() ? Math.max(0, parseInt(n, 10) || 0) : 0; };   // 4단계에서 서버의 전체 합계로 바꾼다
+let litAll = 0, litDay = seoulDay(), litAt = 0;   // 오늘 모두가 켠 초(서버 합계). 서버가 안 되면 내가 켠 것만 더해 보인다
+const gotLit = r => { if (r && Number.isSafeInteger(r.n) && r.n >= 0){ litAll = r.n; litDay = seoulDay(); return true; } return false; };
+async function loadCandles(){ if (Date.now() - litAt < 60000 && litDay === seoulDay()) return; litAt = Date.now(); if (litDay !== seoulDay()){ litAll = 0; litDay = seoulDay(); } try { gotLit(await ask('/candle')); } catch {} if (!lighting) showCandles(); }
 const BASE_LIT = 9; let litNow = 0;
-function showCandles(){ litNow = Math.min(PLACES.nave.flames.order.length, BASE_LIT + candlesToday()); PLACES.nave.flames.show(litNow); }
+function showCandles(){ litNow = Math.min(PLACES.nave.flames.order.length, BASE_LIT + litAll); PLACES.nave.flames.show(litNow); }
 function goCandle(){ const s = PLACES.nave.stand, F = PLACES.nave.flames, i = litNow < F.order.length ? litNow : Math.floor(Math.random()*F.order.length), x = clamp(F.order[i][0] + 0.12, s.x - 0.75, s.x + 0.75); walkTo(x, s.z, false, () => { if (distTo(x, s.z) < 0.6) startCandle(i); }); }
 function startCandle(i){ mode = 'light'; me.holder.rotation.y = PI; lighting = { t:0, i, done:false }; }
 function updateCandle(dt){
   const F = PLACES.nave.flames, L = lighting; L.t += dt; me.holder.rotation.y = angLerp(me.holder.rotation.y, PI, 1 - Math.exp(-10*dt));
   const u = clamp((L.t - 0.9)/0.9, 0, 1);
-  if (L.t > 0.9 && !L.done){ L.done = true; F.fresh.visible = true; F.fresh.position.set(...F.order[L.i]); const n = candlesToday() + 1; store.set('candles', `${seoulDay()}|${n}`); toast(tr('lit', n)); }
+  if (L.t > 0.9 && !L.done){ L.done = true; F.fresh.visible = true; F.fresh.position.set(...F.order[L.i]); if (litDay !== seoulDay()){ litAll = 0; litDay = seoulDay(); } litAll++; ask('/candle', { bid:bid() }).then(r => toast(tr('lit', gotLit(r) ? r.n : 0)), () => toast(tr('lit', 0))).then(() => { if (!lighting) showCandles(); }); }
   if (L.done){ F.fresh.scale.setScalar(0.2 + 0.8*u); F.glow.value = u + Math.sin(Math.min(1, u)*PI)*1.6; }
   if (L.t > 2.6){ F.fresh.visible = false; F.glow.value = 0; showCandles(); lighting = null; mode = 'walk'; }
 }
@@ -1113,18 +1124,26 @@ function toast(s){ toastEl.textContent = s; toastEl.classList.add('on'); clearTi
 
 /* ========== 카드 ========== */
 const CARD_MAX = { to:20, msg:300, from:20 }, OPEN_AT = () => new Date(2026, 11, 25).getTime();   // 보는 사람 기기의 12월 25일 0시
-/* 카드 보관소: 지금은 이 브라우저에만. 4단계에서 save/load 안쪽만 서버 호출로 바꾼다 */
+/* 서버(server/): 카드, 트리, 초 합계. 실패하면 error에 이유(missing, closed, word, link, limit, busy)가 담긴다 */
+const API = /^(localhost|127\.0\.0\.1|10\.|172\.|192\.168\.)/.test(location.hostname) ? `http://${location.hostname}:8797` : '';   // 배포 주소는 서버를 올릴 때 적는다
+const makeId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+const bid = () => { let b = store.get('bid'); if (!/^[0-9a-f]{24}$/.test(b || '')){ b = makeId(); store.set('bid', b); } return b; };   // 하루 횟수를 세는 무작위 값. 사람을 알아보는 정보가 아니다
+async function ask(path, body){
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000); let j, ok;
+  try { if (!API) throw 0; const r = await fetch(API + path, body ? { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify(body), signal:stop.signal, cache:'no-store' } : { signal:stop.signal, cache:'no-store' }); ok = r.ok; j = await r.json(); }
+  catch { throw { error:'busy' }; } finally { clearTimeout(t); }
+  if (!ok) throw { error:['missing', 'closed', 'word', 'link', 'limit'].includes(j && j.error) ? j.error : 'busy' };
+  return j || {};
+}
+const tooEarly = c => c.locked === true || (c.xmas === true && Date.now() < OPEN_AT());   // 서버가 글을 보내 준 뒤에도 내 기기가 25일이 될 때까지 기다린다
+const readCard = c => { if (!c || typeof c !== 'object') return null; const no = Number.isSafeInteger(c.no) ? c.no : null; if (tooEarly(c)) return { no, art:ART.includes(c.art) ? c.art : ART[0], locked:true }; const k = cleanCard(c); return k && { ...k, no }; };
 const cards = {
-  async save(c){ const id = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); if (!store.set('card-' + id, JSON.stringify({ ...c, at:Date.now() }))) throw new Error('store'); return id; },
-  async load(id){ if (!/^[\w-]{10,40}$/.test(id)) return null; try { return cleanCard(JSON.parse(store.get('card-' + id))); } catch { return null; } },
-  // 트리에 건 카드만, 새것부터. 0시 전 카드는 그림만 준다(서버도 글과 이름을 보내지 않는다)
-  async list(skip = 0){
-    const all = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (!k.startsWith('cathedral-card-')) continue; try { const raw = JSON.parse(localStorage.getItem(k)), c = cleanCard(raw); if (c && c.tree) all.push([+raw.at || 0, c]); } catch {} }
-    all.sort((a, b) => b[0] - a[0]); const shut = Date.now() < OPEN_AT();
-    return { items:all.slice(skip, skip + TREE_PAGE).map(([, c]) => c.xmas && shut ? { art:c.art, locked:true } : c), more:all.length > skip + TREE_PAGE };
-  },
+  save:c => ask('/card', { ...c, bid:bid() }),
+  async load(id){ if (!/^[\w-]{22}$/.test(id)) throw { error:'missing' }; const c = readCard((await ask('/card/' + id)).card); if (!c) throw { error:'missing' }; return c; },
+  async list(before){ const r = await ask('/tree' + (before ? '?before=' + before : '')); return { items:(Array.isArray(r.items) ? r.items : []).map(readCard).filter(Boolean), more:r.more === true }; },
+  del:(id, key) => ask(`/card/${id}/del`, { key }),
+  report:o => ask('/report', { ...o, bid:bid() }),
 };
-const TREE_PAGE = 12;
 const cut = (s, n) => [...String(s ?? '')].slice(0, n).join('');
 function cleanCard(c){ if (!c || typeof c !== 'object') return null; const msg = cut(c.msg, CARD_MAX.msg).trim(); return msg ? { art:ART.includes(c.art) ? c.art : ART[0], to:cut(c.to, CARD_MAX.to).trim(), msg, from:cut(c.from, CARD_MAX.from).trim(), xmas:c.xmas === true, tree:c.tree === true } : null; }
 
@@ -1242,39 +1261,58 @@ function cardEl(c){
 const unfold = (box, ms) => setTimeout(() => { if (box.isConnected) box.classList.add('open'); }, ms);
 async function previewCard(c){
   await cardArt(); const card = cardEl(c), err = el('p', { className:'err', role:'alert' }); let busy = false;
-  openPanel(tr('preview'), [card, c.tree ? el('p', { className:'ask', text:tr('hangAsk') + (c.xmas && Date.now() < OPEN_AT() ? ' ' + tr('hangXmas') : '') }) : null, err, el('div', { className:'row mid' }, btn('edit', openWriter), btn('send', async e => {
-    if (busy) return; busy = true; e.target.disabled = true;
-    try { sentCard(c, await cards.save(c)); } catch { busy = false; e.target.disabled = false; err.textContent = tr('sendFail'); }
-  }, 'main'))], { esc:openWriter, cls:'bare', closeBtn:false });
+  const edit = () => { if (!busy) openWriter(); };   // 보내는 중에 나가면 만든 카드의 링크를 잃는다
+  openPanel(tr('preview'), [card, c.tree ? el('p', { className:'ask', text:tr('hangAsk') + (c.xmas && Date.now() < OPEN_AT() ? ' ' + tr('hangXmas') : '') }) : null, err, el('div', { className:'row mid' }, btn('edit', edit), btn('send', async e => {
+    if (busy) return; busy = true; const b = e.target; b.disabled = true; try { const r = await cards.save(c); sentCard(c, r); } catch (x){ busy = false; b.disabled = false; err.textContent = tr({ word:'sendWord', link:'sendLink', limit:'sendLimit', closed:'closed' }[x && x.error] || 'sendFail'); }
+  }, 'main'))], { esc:edit, cls:'bare', closeBtn:false });
   unfold(card, 700);
 }
-function sentCard(c, id){
-  const url = `${location.origin}${location.pathname}?card=${id}`, link = el('input', { type:'text', readOnly:true, value:url, 'aria-label':tr('link'), onfocus:e => e.target.select() }); link.setAttribute('aria-label', tr('link'));
+const copyBtn = (key, text, show, cls) => btn(key, async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = tr('copied'); } catch { show(); b.textContent = tr('copyFail'); } setTimeout(() => { b.textContent = tr(key); }, 2200); }, cls);
+function sentCard(c, { id, key }){
+  const url = `${location.origin}${location.pathname}?card=${id}`, mine = `${location.origin}${location.pathname}#manage=${id}.${key}`, link = el('input', { type:'text', readOnly:true, value:url, 'aria-label':tr('link'), onfocus:e => e.target.select() }); link.setAttribute('aria-label', tr('link'));
   draft = emptyCard();
-  openPanel(tr('sentTitle'), [el('img', { className:'mini', src:artUrl[c.art], alt:'' }), el('h2', { text:tr('sentTitle') }), el('p', { text:!c.tree ? tr('sentSub') : c.xmas && Date.now() < OPEN_AT() ? `${tr('hangDone')} ${tr('hangXmas')}` : `${tr('hangDone')} ${tr('hangSent')}` }), el('p', { className:'trial', text:tr('trial') }), link,
+  openPanel(tr('sentTitle'), [el('img', { className:'mini', src:artUrl[c.art], alt:'' }), el('h2', { text:tr('sentTitle') }), el('p', { text:!c.tree ? tr('sentSub') : c.xmas && Date.now() < OPEN_AT() ? `${tr('hangDone')} ${tr('hangXmas')}` : `${tr('hangDone')} ${tr('hangSent')}` }), link,
     el('div', { className:'col' },
-      btn('copy', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(url); b.textContent = tr('copied'); } catch { link.focus(); link.select(); b.textContent = tr('copyFail'); } setTimeout(() => { b.textContent = tr('copy'); }, 2200); }, 'main'),
+      copyBtn('copy', url, () => { link.focus(); link.select(); }, 'main'),
       navigator.share ? btn('share', () => navigator.share({ title:tr('shareText'), url }).catch(() => {})) : null,
-      el('div', { className:'row mid' }, btn('saveImg', () => saveCard(c), 'text'), btn('again', openWriter, 'text')))], { esc:closePanel, cls:'center' });
+      el('div', { className:'row mid' }, btn('saveImg', () => saveCard(c), 'text'), btn('again', openWriter, 'text'))),
+    el('div', { className:'keep' }, el('p', { text:tr('keepSub') }), copyBtn('keep', mine, () => { link.value = mine; link.focus(); link.select(); }))], { esc:closePanel, cls:'center' });
 }
 /* 트리에 걸린 카드: 쓴 사람이 '트리에도 걸기'를 켠 것만 */
 async function openTree(keep){
-  const st = keep && keep.items ? keep : { items:[], more:false, top:0 }; await cardArt(); let bad = false;
-  const load = async () => { try { const r = await cards.list(st.items.length); st.items.push(...r.items); st.more = r.more; bad = false; } catch { bad = true; } };
+  const st = keep && keep.items ? keep : { items:[], more:false, top:0 }; await cardArt(); let bad = '';
+  const load = async () => { try { const r = await cards.list(st.items.length ? st.items[st.items.length - 1].no : 0); st.items.push(...r.items); st.more = r.more; bad = ''; } catch (x){ bad = x && x.error === 'closed' ? 'closed' : 'treeFail'; } };
   if (st !== keep) await load();
   const grid = el('div', { className:'hung' }), tail = el('div', { className:'row mid' }), note = el('p', { role:'status' });
   const show = from => {
     st.items.slice(from).forEach(c => grid.append(el('button', { type:'button', disabled:!!c.locked, onclick:() => { st.top = box.scrollTop; viewCard(c, st); } }, el('img', { src:artUrl[c.art], alt:tr('designs')[c.art], draggable:false }),
       el('div', {}, c.locked ? el('span', { text:tr('treeLocked') }) : null, c.to ? el('b', { text:tr('dear', c.to) }) : null, c.msg ? el('span', { text:c.msg }) : null, c.from ? el('em', { text:tr('sign', c.from) }) : null))));
-    note.textContent = bad ? tr('treeFail') : st.items.length ? '' : tr('treeNone'); note.hidden = !note.textContent;
+    note.textContent = bad ? tr(bad) : st.items.length ? '' : tr('treeNone'); note.hidden = !note.textContent;
     tail.replaceChildren(...(st.more ? [btn('more', async e => { e.currentTarget.disabled = true; const n = st.items.length; await load(); show(n); })] : []));
   };
-  const box = openPanel(tr('treeTitle'), [el('h2', { text:tr('treeTitle') }), el('p', { text:tr('treeSub') }), el('p', { className:'trial', text:tr('treeTrial') }), el('div', { className:'col' }, btn('pickCard', openWriter, 'main')), grid, note, tail], { esc:closePanel });
+  const box = openPanel(tr('treeTitle'), [el('h2', { text:tr('treeTitle') }), el('p', { text:tr('treeSub') }), el('div', { className:'col' }, btn('pickCard', openWriter, 'main')), grid, note, tail], { esc:closePanel });
   show(0); note.style.marginTop = '18px'; box.scrollTop = st.top;
 }
 function viewCard(c, st){
   const card = cardEl(c), back = () => openTree(st);
-  openPanel(tr('treeTitle'), [card, el('div', { className:'row mid' }, btn('back', back, 'main'))], { esc:back, cls:'bare', closeBtn:false }); unfold(card, 500);
+  openPanel(tr('treeTitle'), [card, el('div', { className:'row mid' }, btn('back', back, 'main'), btn('report', () => reportCard({ no:c.no }, () => viewCard(c, st)), 'text'))], { esc:back, cls:'bare', closeBtn:false }); unfold(card, 500);
+}
+/* 되돌릴 수 없거나 남에게 전해지는 일은 한 번 더 묻는다 */
+function confirmBox(title, sub, yes, act, back, doneKey, failKey, after){
+  const err = el('p', { className:'err', role:'alert' });
+  openPanel(tr(title), [el('h2', { text:tr(title) }), el('p', { text:tr(sub) }), err, el('div', { className:'row mid' }, btn('cancel', back), btn(yes, async e => { const b = e.currentTarget; b.disabled = true; try { await act(); } catch (x){ if (!(x && x.error === 'missing')){ b.disabled = false; err.textContent = tr(failKey); return; } } if (after) after(); else back(); toast(tr(doneKey)); }, 'main'))], { esc:back, cls:'center', closeBtn:false });
+}
+const reportCard = (what, back) => confirmBox('reportAsk', 'reportSub', 'reportYes', () => cards.report(what), back, 'reportDone', 'reportFail');
+/* 관리 링크(#manage=카드.표): 보낸 사람만 가진다. # 뒤는 서버 기록에 남지 않는다 */
+async function openManage(){
+  const m = location.hash.match(/^#manage=([\w-]{22})\.([0-9a-f]{32})$/); if (!m) return; await cardArt(); await shown;
+  const done = () => { history.replaceState(null, '', location.pathname); closePanel(); }; let c; try { c = await cards.load(m[1]); } catch (x){ noCard(x, done, openManage); return; }
+  const view = () => { const card = cardEl(c.locked ? { art:c.art, msg:'' } : c); openPanel(tr('mine'), [card, c.locked ? el('p', { className:'wait' }, el('b', { text:tr('locked') })) : null, el('div', { className:'row mid' }, btn('tour', done), btn('del', () => confirmBox('delAsk', 'delSub', 'delYes', () => cards.del(m[1], m[2]), view, 'delDone', 'delFail', done), 'main'))], { esc:done, cls:'bare', closeBtn:false }); if (!c.locked) unfold(card, 500); };
+  view();
+}
+function noCard(x, done, again){
+  const k = x && ['missing', 'closed'].includes(x.error) ? { missing:'lost', closed:'closed' }[x.error] : 'busy';
+  openPanel(tr(k), [el('h2', { text:tr(k) }), el('p', { text:tr(k + 'Sub') }), el('div', { className:'col' }, k === 'busy' ? btn('retry', e => { e.currentTarget.disabled = true; again(); }, 'main') : null, btn('tour', done, k === 'busy' ? '' : 'main'))], { esc:done, cls:'center', closeBtn:false });
 }
 /* 카드 한 장을 그림 파일로: 위는 그림, 아래는 글 */
 function cardImage(c){
@@ -1291,12 +1329,12 @@ function saveCard(c){ cardImage(c).toBlob(b => { const u = URL.createObjectURL(b
 let shownOk; const shown = new Promise(r => { shownOk = r; });   // 로딩 화면이 걷힌 뒤
 /* 받은 카드: 트리에서 내려와 펼쳐진다 */
 async function receiveCard(id){
-  const c = await cards.load(id); await cardArt(); await shown; const done = () => { history.replaceState(null, '', location.pathname); closePanel(); };
-  if (!c){ openPanel(tr('lost'), [el('h2', { text:tr('lost') }), el('p', { text:tr('lostSub') }), el('div', { className:'col' }, btn('tour', done, 'main'))], { esc:done, cls:'center', closeBtn:false }); return; }
-  const wait = c.xmas && Date.now() < OPEN_AT();
+  const done = () => { history.replaceState(null, '', location.pathname); closePanel(); }; let c, fail; try { c = await cards.load(id); } catch (x){ fail = x; } await cardArt(); await shown;
+  if (!c){ noCard(fail, done, () => receiveCard(id)); return; }
+  const wait = c.locked;
   const card = cardEl(wait ? { ...c, msg:'', to:'', from:'' } : c), reply = () => { done(); draft = { ...emptyCard(), to:c.from }; openWriter(); };
   openPanel(tr('arrive'), [card, wait ? el('p', { className:'wait' }, el('b', { text:tr('locked') }), tr('dday', Math.ceil((OPEN_AT() - Date.now())/864e5))) : null,
-    el('div', { className:'row mid late' }, btn('tour', done), wait ? null : btn('reply', reply, 'main'))], { esc:done, cls:'bare', closeBtn:false });
+    el('div', { className:'row mid late' }, btn('tour', done), wait ? null : btn('reply', reply, 'main')), wait ? null : el('div', { className:'late' }, btn('report', () => reportCard({ id }, done), 'text'))], { esc:done, cls:'bare', closeBtn:false });
   // 트리에 걸린 자리에서 출발
   _p.set(PLACES.plaza.tree.x + 1.2, 3.1, PLACES.plaza.tree.z + 1.4).project(camera);
   const b = card.getBoundingClientRect(), dx = (_p.x*0.5 + 0.5)*viewW - b.left - b.width/2, dy = (0.5 - _p.y*0.5)*viewH - b.top - b.height/2, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1469,7 +1507,8 @@ if (params.has('bench')) shown.then(startBench);
 else { const n = clamp(parseInt(params.get('bots'), 10) || 0, 0, 40); if (n){ setBots(n); perfEl.hidden = false; } }
 
 /* ---------- 디버그 훅 ---------- */
-if (params.get('card')) receiveCard(params.get('card'));
+if (/^#manage=/.test(location.hash)) openManage(); else if (params.get('card')) receiveCard(params.get('card'));
+window.addEventListener('hashchange', openManage);
 
 window.__gameDebug = {
   state:() => ({ place, x:+me.holder.position.x.toFixed(2), z:+me.holder.position.z.toFixed(2), ry:+me.holder.rotation.y.toFixed(2), pose:me.pose, mode, dim:+dim.toFixed(2), panel:uiOpen, lit:litNow, scarf:me.look.scarf, walking:!!path, quality, others:others.length, yaw:+yaw.toFixed(2), pitch:+pitch.toFixed(2), moveAmp:+me.moveAmp.toFixed(2), zoom:+zoom.toFixed(2), fading:!!fade, walkable:walkable(me.holder.position.x, me.holder.position.z), calls:renderer.info.render.calls, tris:renderer.info.render.triangles }),
