@@ -128,9 +128,24 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 @media (min-width:760px),(orientation:landscape) and (min-width:560px){#panel:has(.entry.low){--ew:min(400px,48vw);align-items:center;justify-content:flex-end;padding:12px max(16px,6vw)}.sheet.entry.low{width:var(--ew)}#brand{right:calc(min(400px,48vw) + 6vw);top:min(9vh,70px);font-size:clamp(24px,3.4vw,40px)}}
 @media (min-width:760px) and (min-height:560px){.sheet.entry{padding:26px 26px 20px}}
 @media (max-height:620px) and (max-width:759px){#brand{font-size:22px;top:12px}}
+/* 채팅: 광장에서만. 아래에 한 줄 입력, 머리 위에 말풍선 */
+#chat{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--kb,0px));transform:translateX(-50%);display:flex;width:min(420px,calc(100vw - 24px));padding:4px;border:1px solid rgba(246,239,224,.28);border-radius:24px;background:rgba(19,26,56,.84)}
+#chat:focus-within{border-color:var(--gold)}
+#chat input{flex:1;min-width:0;padding:6px 6px 6px 14px;border:0;background:none;color:var(--ink);font:400 16px/1.4 var(--f);outline:none}
+#chat input::placeholder{color:#b4b9d4}
+#chat button{min-width:64px;min-height:40px;padding:4px 14px;border:0;border-radius:20px;background:var(--gold);color:#2a2140;font:700 15px var(--f);cursor:pointer}
+#chat button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#bubbles{position:fixed;inset:0;pointer-events:none;isolation:isolate}
+.bubble{position:absolute;left:0;top:0;width:max-content;max-width:min(210px,56vw);padding:7px 12px 8px;border-radius:14px;background:#fbf5e8;color:#3a2f3c;font-size:15px;line-height:1.45;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(5,7,24,.35);pointer-events:none;transition:opacity .4s;will-change:transform}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;padding:1px 7px 2px;border-radius:9px;background:rgba(15,21,48,.62);font-size:13px;line-height:1.35;color:#fff;will-change:transform}
+.tag.mine{color:var(--gold)}
+.bubble b{display:block;font-size:13px;color:#8a4a3a}
+.bubble::after{content:"";position:absolute;left:calc(50% + var(--dx,0px));bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fbf5e8}
+.bubble.fade{opacity:0}
+.sr{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #menuBtn{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid rgba(246,239,224,.3);border-radius:50%;background:rgba(19,26,56,.72);color:var(--ink);cursor:pointer}
 #menuBtn:hover{background:rgba(44,54,100,.95)}#menuBtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.sheet .two-btn{margin:0 0 20px}.menu .q{margin:0 0 6px}
+.sheet .two-btn{margin:0 0 20px}.menu .q{margin:0 0 6px}.menu .check{margin:0 0 18px}
 .menu ul{margin:0 0 18px;padding:0 0 0 18px;font-size:15px;line-height:1.75;color:#d3d5e6}
 #loading.off{opacity:0;pointer-events:none}
 #perf{position:fixed;left:10px;top:10px;font:12px ui-monospace,monospace;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:6px}
@@ -143,7 +158,10 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 </head>
 <body>
 <div id="scene"></div>
+<div id="bubbles" aria-hidden="true"></div>
+<div id="chatSay" class="sr" role="log"></div>
 <div id="spots"></div>
+<form id="chat" autocomplete="off" hidden><input id="chatIn" type="text" maxlength="120" enterkeyhint="send"><button type="submit"></button></form>
 <div id="quiet"></div>
 <p id="line" aria-live="polite"></p>
 <div id="prayBar"><span id="prayTime"></span><button id="prayEnd" class="btn" type="button"></button></div>
@@ -177,6 +195,9 @@ const params = new URLSearchParams(location.search);
 const STR = {
   ko:{ title:'별빛 성당', loading:'별빛 성당으로 가는 길…',
     scarfQ:'목도리 색', scarfs:{ red:'빨강', green:'초록', gold:'금색' }, roomQ:'어느 방으로 갈까요?', room:n => `${n}번 방`, seats:(n, cap) => n >= cap ? '꽉 찼어요' : `${n}/${cap}명`, checking:'확인 중', again2:'새로고침', roomsFull:'지금은 세 방이 모두 꽉 찼어요. 혼자 둘러보는 동안 자리가 나면 함께 보여요.', roomsFail:'다른 사람과 연결하지 못했어요. 혼자 둘러볼 수 있고, 연결되면 함께 보여요.', enterGo:'들어가기', aloneGo:'혼자 둘러보기', ask:'문의하기', langQ:'언어',
+    nickA:['고요한', '포근한', '반짝이는', '따뜻한', '은은한', '다정한', '맑은', '하얀', '잔잔한', '느긋한', '수줍은', '환한', '겨울밤의', '눈 맞은', '새벽의', '기쁜', '작은', '푸른', '졸린', '노래하는'],
+    nickB:['촛불', '종소리', '별', '눈송이', '트리', '리스', '솔방울', '호랑가시', '오르간', '등불', '벽난로', '양초', '눈사람', '사슴', '별빛', '장갑', '목도리', '창문', '캐럴', '코코아'],
+    chatHint:'인사를 건네 보세요', chatSend:'보내기', chatLabel:'채팅', chatShow:'채팅 보기', chatNote:'끄면 다른 사람의 말과 입력 칸이 보이지 않아요.', chatWhy:{ fast:'조금만 천천히 보내 주세요.', word:'쓸 수 없는 말이 있어서 보내지 않았어요.', link:'링크는 보낼 수 없어요.' }, myName:n => `내 이름: ${n}`,
     menu:'메뉴', dress:'옷 바꾸기', rooms:'방 바꾸기', done:'다 골랐어요', moveTo:n => `${n}번 방으로 옮기기`, inRoom:'지금 있는 방이에요', moved:n => `${n}번 방으로 옮겼어요.`, roomsOff:'방 정보를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.', here:(r, n) => `${r}번 방에 ${n}명이 함께 있어요.`, hereAlone:'지금은 혼자 둘러보고 있어요.', how:'둘러보는 방법', hows:['가고 싶은 곳을 누르면 걸어가요. PC에서는 방향키도 돼요.', '누른 채 끌면 둘러보고, 두 손가락이나 휠로 확대해요.', '트리에서는 카드를 쓰고, 성당 안에서는 기도하고 초를 켜요.'], enter:'성당 안으로', leave:'광장으로', close:'닫기',
     pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', sit:'앉아서 기도하기', light:'초 켜기',
     prayTitle:'기도하기', prayTime:'얼마나 머무를까요?', min:n => `${n}분`, free:'자유롭게', intent:'기도 지향 (선택)', intentHint:'누구를 위해, 무엇을 위해', intentNote:'이 기기에만 저장되고 어디에도 보내지 않아요.', reading:'짧은 글 함께 보기', prayStart:'기도 시작', standUp:'일어나기',
@@ -196,6 +217,9 @@ const STR = {
     report:'신고하기', reportAsk:'이 카드를 신고할까요?', reportSub:'운영자가 내용을 확인하고, 문제가 있으면 카드를 내려요.', reportYes:'신고', reportDone:'신고를 받았어요. 확인할게요.', reportFail:'신고하지 못했어요. 잠시 뒤 다시 해 주세요.' },
   en:{ title:'Starlight Cathedral', loading:'On the way to Starlight Cathedral…',
     scarfQ:'Scarf color', scarfs:{ red:'Red', green:'Green', gold:'Gold' }, roomQ:'Which room?', room:n => `Room ${n}`, seats:(n, cap) => n >= cap ? 'Full' : `${n} of ${cap}`, checking:'Checking', again2:'Refresh', roomsFull:'All three rooms are full. Look around on your own, and others will appear when a place opens.', roomsFail:'We could not connect you with others. You can look around on your own, and they will appear once connected.', enterGo:'Enter', aloneGo:'Look around alone', ask:'Contact', langQ:'Language',
+    nickA:['Quiet', 'Cozy', 'Twinkling', 'Warm', 'Gentle', 'Kind', 'Clear', 'Snowy', 'Calm', 'Easygoing', 'Shy', 'Bright', 'Wintry', 'Frosty', 'Early', 'Merry', 'Little', 'Blue', 'Sleepy', 'Singing'],
+    nickB:['Candle', 'Bell', 'Star', 'Snowflake', 'Tree', 'Wreath', 'Pinecone', 'Holly', 'Organ', 'Lantern', 'Fireplace', 'Taper', 'Snowman', 'Reindeer', 'Starlight', 'Mitten', 'Scarf', 'Window', 'Carol', 'Cocoa'],
+    chatHint:'Say hello to the square', chatSend:'Send', chatLabel:'Chat', chatShow:'Show chat', chatNote:'When off, messages and the chat box are hidden.', chatWhy:{ fast:'Please slow down a little.', word:'That message has words that cannot be used, so it was not sent.', link:'Links cannot be sent.' }, myName:n => `Your name: ${n}`,
     menu:'Menu', dress:'Change outfit', rooms:'Change room', done:'Done', moveTo:n => `Move to room ${n}`, inRoom:'You are in this room', moved:n => `You are now in room ${n}.`, roomsOff:'Room details could not be loaded. Please refresh in a moment.', here:(r, n) => n === 1 ? `You are the only one in room ${r}.` : `${n} people are in room ${r}.`, hereAlone:'You are looking around on your own.', how:'How to look around', hows:['Tap where you want to go. Arrow keys work on a computer.', 'Drag to look around. Pinch or scroll to zoom.', 'Write cards at the tree. Pray and light candles inside.'], enter:'Enter the cathedral', leave:'Back to the square', close:'Close',
     pickCard:'Write a card', seeTree:'See the cards', sit:'Sit and pray', light:'Light a candle',
     prayTitle:'A quiet moment', prayTime:'How long would you like to stay?', min:n => `${n} min`, free:'No limit', intent:'Intention (optional)', intentHint:'For whom, or for what', intentNote:'Kept on this device only. It is never sent anywhere.', reading:'Show short reflections', prayStart:'Begin', standUp:'Stand up',
@@ -1032,7 +1056,7 @@ function update(dt){
   animateAvatar(me, dt);
   others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); if (av.holder.visible = av.place === place) animateAvatar(av, dt); });
   updateCamera(dt);
-  updateSpots();
+  updateSpots(); updateChat();
 }
 
 /* 안내 버튼: 할 수 있는 일 가까이 가면 그 위에 뜬다 */
@@ -1055,7 +1079,7 @@ function updateSpots(){
     const w = s.el.offsetWidth, h = s.el.offsetHeight;
     let x = (_p.x*0.5 + 0.5)*viewW, y = (0.5 - _p.y*0.5)*viewH;
     if (_p.z > 1 || x < 0 || x > viewW || y < 0 || y > viewH){ x = viewW/2; y = viewH; }   // 화면 밖이면 아래 가운데에
-    s.el.style.transform = `translate(${clamp(x - w/2, 8, viewW - w - 8)}px,${clamp(y - h/2, 62, viewH - h - 22) - (s.up || 0)}px)`;
+    s.el.style.transform = `translate(${clamp(x - w/2, 8, viewW - w - 8)}px,${clamp(y - h/2, 62, viewH - h - (chatEl.hidden ? 22 : 80)) - (s.up || 0)}px)`;
   });
 }
 
@@ -1452,7 +1476,7 @@ window.addEventListener('blur', () => Object.keys(keys).forEach(k => { keys[k] =
 
 /* ========== 함께 보기: 같은 방(server/src/room.js)에 있는 사람들 ==========
    누른 곳까지 걷는 길은 처음에 통째로 한 번만 보내고, 받는 쪽이 같은 속도로 그 길을 따라 그린다. 방향키로 걸을 때는 방향이 바뀔 때와 1초마다 속도를 보낸다 */
-const net = { on:false, ws:null, id:null, room:clamp(parseInt(params.get('room'), 10) || 1, 1, 3), sid:makeId(), tries:0, retry:0, ping:0, pong:0, pingAt:0, rtt:0.2, sent:null, gap:0, seat:null, pose:'stand', px:0, pz:0, vx:0, vz:0, told:false, out:0 };
+const net = { on:false, ws:null, id:null, room:clamp(parseInt(params.get('room'), 10) || 1, 1, 3), sid:makeId(), tries:0, retry:0, ping:0, pong:0, pingAt:0, rtt:0.2, sent:null, gap:0, seat:null, pose:'stand', nick:null, chat:false, px:0, pz:0, vx:0, vz:0, told:false, out:0 };
 const AT = ['plaza', 'nave'], PING = 25, real = () => performance.now()/1000, wrapAng = a => Math.atan2(Math.sin(a), Math.cos(a));
 const netSend = m => { if (net.id && net.ws.readyState === 1){ net.ws.send(JSON.stringify(m)); net.out++; } };
 const alone = key => { if (!net.told){ net.told = true; toast(tr(key)); } };
@@ -1464,7 +1488,7 @@ function netConnect(){
   ws.onopen = () => { const m = myMove(); ws.send(JSON.stringify({ ...m, t:'join', sid:net.sid, scarf:me.look.scarf })); net.ping = 0; net.pong = 0; net.pingAt = real(); };
   ws.onmessage = e => { if (net.ws === ws) netMessage(e.data); }; ws.onclose = e => { clearTimeout(slow); netClosed(ws, e.code); };
 }
-function netReset(){ net.ws = net.id = net.sent = net.seat = null; net.pose = 'stand'; for (let i = others.length; i--;) if (others[i].net) dropRemote(others[i]); }
+function netReset(){ net.ws = net.id = net.sent = net.seat = null; net.chat = false; hideBubble(me); net.pose = 'stand'; for (let i = others.length; i--;) if (others[i].net) dropRemote(others[i]); }
 function netClosed(ws, code){
   if (ws !== net.ws) return; netReset(); ws.onclose = null; try { ws.close(); } catch {}
   if (code === 4004) net.on = false;   // 같은 화면이 다른 접속으로 바뀜
@@ -1510,7 +1534,7 @@ function netMessage(raw){
   if (raw === 'pong'){ net.pong = 0; net.rtt += (clamp(real() - net.pingAt, 0, 2) - net.rtt)*0.4; return; }
   let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
   const av = typeof m.id === 'string' ? byId(m.id) : null;
-  if (m.t === 'welcome'){ net.id = String(m.id); net.tries = 0; net.told = false; net.rtt = clamp(real() - net.pingAt, 0.02, 1); net.sent = null; net.seat = null; net.pose = 'stand'; net.gap = 1; (Array.isArray(m.players) ? m.players : []).slice(0, 60).forEach(addRemote); if (net.moved){ net.moved = false; toast(tr('moved', net.room)); } }
+  if (m.t === 'welcome'){ net.id = String(m.id); net.nick = okNick(m.nick); net.chat = m.chat === true; net.tries = 0; net.told = false; net.rtt = clamp(real() - net.pingAt, 0.02, 1); net.sent = null; net.seat = null; net.pose = 'stand'; net.gap = 1; (Array.isArray(m.players) ? m.players : []).slice(0, 60).forEach(addRemote); if (net.moved){ net.moved = false; toast(tr('moved', net.room)); } }
   else if (m.t === 'join') addRemote(m.p);
   else if (m.t === 'leave'){ if (av) dropRemote(av); }
   else if (m.t === 'move'){ if (av) remoteMove(av, m); }
@@ -1518,15 +1542,16 @@ function netMessage(raw){
     if (m.ok === false){ if (seat && PLACES.nave.seats.indexOf(seat) === m.i){ net.seat = null; net.pose = 'stand'; if (uiOpen) closePanel(); standUp(); toast(tr('seatTaken')); } }
     else if (av) remoteSeat(av, m.i);
   }
+  else if (m.t === 'chat'){ if (m.ok === false){ hideBubble(me); if (!chatIn.value && lastSaid){ chatIn.value = lastSaid; } toast(tr('chatWhy')[m.why] || tr('chatWhy').word); } else if (av && typeof m.text === 'string') say(av, m.text); }
   else if (m.t === 'outfit'){ if (av) dressAvatar(av, { scarf:m.scarf }); }
   else if (m.t === 'state' && av) remotePose(av, m.pose);
 }
 function addRemote(p){
   if (!p || typeof p.id !== 'string' || byId(p.id) || others.length >= 60) return;
-  const av = createAvatar({ scarf:p.scarf }); av.net = { id:p.id, x:0, z:0, ry:0, at:0, path:null, v:null, seat:null }; others.push(av);
+  const av = createAvatar({ scarf:p.scarf }); av.net = { id:p.id, nick:okNick(p.nick), x:0, z:0, ry:0, at:0, path:null, v:null, seat:null }; others.push(av);
   remoteMove(av, p); remoteSeat(av, p.seat); if (p.pose === 'pray' || p.pose === 'light') av.pose = p.pose; const g = remoteGoal(av); av.holder.position.set(g.x, 0, g.z); av.holder.rotation.y = g.ry;
 }
-function dropRemote(av){ removeAvatar(av); others.splice(others.indexOf(av), 1); retake(); }
+function dropRemote(av){ if (av.bubble) av.bubble.remove(); if (av.tag) av.tag.remove(); removeAvatar(av); others.splice(others.indexOf(av), 1); retake(); }
 function remoteMove(av, m){
   const at = AT[m.p], n = av.net; if (!at || !okAt(at, m.x, m.z)) return;
   n.x = m.x; n.z = m.z; if (Number.isFinite(m.ry)) n.ry = wrapAng(m.ry); n.at = real() - net.rtt/2 - (Number.isFinite(m.age) ? clamp(m.age, 0, 6e5)/1000 : 0); n.path = n.v = null;
@@ -1564,9 +1589,58 @@ const MAIL = 'cljs9839@gmail.com', ROOMS = 3, brandEl = $('brand');
 const radios = (name, cls, items, now, pick) => el('div', { className:'seg ' + cls, role:'radiogroup', 'aria-label':name }, ...items.map(([v, kids, off]) => el('label', {}, el('input', { type:'radio', name:cls, value:v, checked:v === now, disabled:!!off, onchange:() => pick(v) }), el('span', {}, ...kids))));
 function setLang(l){
   lang = l; store.set('lang', l); document.documentElement.lang = l; document.title = brandEl.textContent = tr('title');
-  $('prayEnd').textContent = tr('finish'); menuBtn.setAttribute('aria-label', tr('menu')); SPOTS.forEach(s => { s.text = null; });
+  $('prayEnd').textContent = tr('finish'); menuBtn.setAttribute('aria-label', tr('menu')); SPOTS.forEach(s => { s.text = null; }); chatText();
 }
 const langSeg = (cls, then) => radios(tr('langQ'), cls, [['ko', '한국어'], ['en', 'English']].map(([v, t]) => [v, [el('div', { text:t, lang:v })]]), lang, v => { setLang(v); then(); panelEl.querySelector(`input[value=${v}]`)?.focus({ preventScroll:true }); });
+
+/* 채팅: 서버는 중계만 하고 저장하지 않는다. 말풍선은 머리 위에 몇 초 떠 있다 */
+const SAY = 8, chatEl = $('chat'), chatIn = $('chatIn'), bubbleBox = $('bubbles'), clip = (s, n) => [...s].slice(0, n).join('');
+let chatShown = store.get('chat') !== '0', chatLast = 0, lastSaid = '', composing = false, sendAfter = false;
+const okNick = n => Array.isArray(n) && n.length === 2 && n.every(i => Number.isInteger(i) && i >= 0 && i < 20) ? n : [0, 2], nickOf = n => `${tr('nickA')[n[0]]} ${tr('nickB')[n[1]]}`;
+function say(av, text){
+  if (!av.bubble){ av.bubble = el('div', { className:'bubble', hidden:true }, el('b', {}), el('span', {})); bubbleBox.append(av.bubble); }
+  const name = nickOf(av === me ? net.nick : av.net.nick); text = clip(text, 60);
+  av.bubble.firstChild.textContent = name; av.bubble.lastChild.textContent = text; av.sayAt = clock;
+  if (av !== me && chatShown && place === 'plaza'){ const log = $('chatSay'); log.append(el('p', { text:`${name}: ${text}` })); while (log.children.length > 5) log.firstChild.remove(); }
+}
+function hideBubble(av){ av.sayAt = -99; }
+const chatOn = () => chatShown && net.chat && !!net.id && place === 'plaza' && entered && !fade && mode === 'walk';
+function updateChat(){
+  const on = chatOn() && !uiOpen; if (chatEl.hidden === on){ chatEl.hidden = !on; if (!on) chatIn.blur(); }
+  const laid = [];   // 이미 놓은 말풍선과 겹치면 그 위로 올린다(내 것부터)
+  [me, ...others].forEach(av => {
+    const nick = av === me ? net.id && net.nick : av.net && av.net.nick, b = av.bubble, t = b ? clock - av.sayAt : 99, p = av.holder.position;
+    let here = !!nick && av.place === place && !fade && !lobby.on && entered && mode !== 'pray';
+    if (here){ _p.set(p.x, av.pose === 'sit' || av.pose === 'pray' ? 1.4 : 1.28, p.z).project(camera); here = _p.z < 1 && Math.abs(_p.x) < 1.1 && Math.abs(_p.y) < 1.2; }
+    const show = here && t < SAY + 0.4 && chatShown && place === 'plaza', named = here && !show;
+    // 말풍선이 없을 때는 이름만
+    if (named && !av.tag){ av.tag = el('div', { className:'tag' + (av === me ? ' mine' : '') }); bubbleBox.prepend(av.tag); }
+    if (av.tag){ if (av.tag.hidden === named) av.tag.hidden = !named; if (named){ const s = nickOf(nick); if (av.tag.textContent !== s) av.tag.textContent = s; av.tag.style.transform = `translate(${(_p.x*0.5 + 0.5)*viewW}px,${(0.5 - _p.y*0.5)*viewH - 4}px) translate(-50%,-100%)`; } }
+    if (!b) return; if (b.hidden === show) b.hidden = !show; if (!show) return;
+    b.classList.toggle('fade', t > SAY); const w = b.offsetWidth, h = b.offsetHeight, x = (_p.x*0.5 + 0.5)*viewW, X = clamp(x - w/2, 8, viewW - w - 8); let Y = (0.5 - _p.y*0.5)*viewH - h - 8;
+    for (let i = 0, o; i < 8 && (o = laid.find(q => X < q[0] + q[2] && X + w > q[0] && Y < q[1] + q[3] + 8 && Y + h + 8 > q[1])); i++) Y = o[1] - h - 9;
+    laid.push([X, Y, w, h]);
+    b.style.setProperty('--dx', clamp(x - w/2 - X, 16 - w/2, w/2 - 16) + 'px'); b.style.transform = `translate(${X}px,${Y}px)`;
+  });
+}
+function sendChat(){
+  const text = clip(chatIn.value.replace(/\s+/g, ' ').trim(), 60); if (!text){ chatIn.blur(); return; }
+  if (!chatOn()) return; if (nowMs() - chatLast < 1050){ toast(tr('chatWhy').fast); return; }
+  chatLast = nowMs(); lastSaid = text; say(me, text); netSend({ t:'chat', text }); chatIn.value = '';
+}
+// 한글은 조합이 끝난 뒤에 보낸다: 안 그러면 마지막 글자가 입력 칸에 남는다
+chatIn.addEventListener('compositionstart', () => { composing = true; });
+chatIn.addEventListener('compositionend', () => { composing = false; if (sendAfter){ sendAfter = false; setTimeout(sendChat); } });
+chatEl.addEventListener('submit', e => { e.preventDefault(); if (composing) sendAfter = true; else sendChat(); });
+chatEl.lastElementChild.addEventListener('pointerdown', e => e.preventDefault());   // 보내기를 눌러도 자판이 내려가지 않게
+chatIn.addEventListener('input', () => { if (!composing && [...chatIn.value].length > 60) chatIn.value = clip(chatIn.value, 60); });
+chatIn.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing) chatIn.blur(); });
+canvas.addEventListener('pointerdown', () => chatIn.blur());
+window.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && !chatEl.hidden && (document.activeElement === document.body || !document.activeElement)){ e.preventDefault(); chatIn.focus(); } });
+// 폰 자판이 올라오면 그 위로
+if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, () => chatEl.style.setProperty('--kb', (document.activeElement === chatIn ? Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop) : 0) + 'px')));
+function chatText(){ chatIn.placeholder = tr('chatHint'); chatIn.setAttribute('aria-label', tr('chatLabel')); chatEl.lastElementChild.textContent = tr('chatSend'); }
+chatText();
 const mailLink = () => el('a', { href:'mailto:' + MAIL, text:tr('ask') });
 let rooms = null, roomPick = 0;   // rooms: null 확인 중, false 실패, { cap, rooms:[인원] }
 async function loadRooms(){
@@ -1605,7 +1679,8 @@ function enter(){
 }
 function openMenu(){
   const done = closePanel, n = others.filter(a => a.net).length + 1;
-  openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('p', { className:'q', text:tr('langQ') }), langSeg('duo', openMenu),
+  openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), net.id ? el('p', { text:tr('myName', nickOf(net.nick)) }) : null, el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('p', { className:'q', text:tr('langQ') }), langSeg('duo', openMenu),
+    net.chat ? el('label', { className:'check' }, el('input', { type:'checkbox', checked:chatShown, onchange:e => { chatShown = e.target.checked; store.set('chat', chatShown ? '1' : '0'); } }), el('span', {}, tr('chatShow'), el('small', { text:tr('chatNote') }))) : null,
     el('p', { className:'q', text:tr('how') }), el('ul', {}, ...tr('hows').map(t => el('li', { text:t }))), el('p', {}, mailLink())], { esc:done, cls:'menu' });
 }
 // 옷 바꾸기: 첫 화면처럼 내 캐릭터를 앞에서 보며 고른다
@@ -1619,7 +1694,7 @@ function openRooms(){
 // 서 있던 자리 그대로 다른 방으로
 function switchRoom(n){
   if (n === net.room) return; const ws = net.ws; if (ws){ ws.onclose = null; try { ws.close(1000, 'bye'); } catch {} } netReset();
-  net.room = n; net.tries = 0; net.told = false; net.moved = true; net.sid = makeId(); net.on = !!API; store.set('room', n); netConnect();
+  net.room = n; net.tries = 0; net.told = false; net.moved = true; net.on = !!API; store.set('room', n); netConnect();
 }
 menuBtn.setAttribute('aria-label', tr('menu')); menuBtn.addEventListener('click', openMenu);
 
