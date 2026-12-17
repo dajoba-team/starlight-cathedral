@@ -17,7 +17,7 @@ npm run dev
 
 ## 배포할 때 (사용자 확인 후)
 
-2026-12-17에 처음 올렸다. 코드를 고친 뒤에는 `npx wrangler deploy`만 하면 된다. 비밀값은 `SIGN_KEY`, `SLACK_WEBHOOK`, `ADMIN_KEY`(운영자 카드 목록 `/op`의 비밀번호, 6자 이상). 아래는 처음부터 새로 만들 때의 순서.
+2026-12-17에 처음 올렸다. 코드를 고친 뒤에는 `npx wrangler deploy`만 하면 된다. 비밀값은 `SIGN_KEY`, `SLACK_WEBHOOK`, `SLACK_VISIT`(선택: 방문 알림과 통계를 다른 채널로), `ADMIN_KEY`(운영자 카드 목록 `/op`의 비밀번호, 6자 이상). 아래는 처음부터 새로 만들 때의 순서.
 
 1. `wrangler d1 create starlight-cards` → 나온 ID를 `wrangler.toml`에
 2. `wrangler d1 migrations apply starlight-cards --remote`
