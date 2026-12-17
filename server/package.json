@@ -1,0 +1,13 @@
+{
+  "name": "starlight-server",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "wrangler dev --port 8797 --ip 0.0.0.0",
+    "db": "wrangler d1 migrations apply starlight-cards --local",
+    "test:words": "node test/words.mjs",
+    "test:cards": "node test/cards.mjs"
+  },
+  "devDependencies": { "wrangler": "4.151.2" }
+}
