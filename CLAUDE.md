@@ -8,7 +8,7 @@
 
 ## 현재 상태
 
-6단계에서 배포만 남음(서버는 로컬에서만 돌고 아직 배포하지 않음). 카드·트리·초 합계는 `server/`를 거친다. 첫 화면에서 목도리와 방을 고르고 들어간다. 주소 `?room=2`는 첫 화면을 건너뛰는 시험용. 아래 구조·규칙 중 아직 없는 기능은 앞으로 만들 코드가 지킬 기준이다. 단계를 끝낼 때마다 이 절을 고친다.
+6단계 배포 중: 서버는 2026-12-17에 올림, 화면(Netlify)과 주소 연결은 아직. 카드·트리·초 합계는 `server/`를 거친다. 첫 화면에서 목도리와 방을 고르고 들어간다. 주소 `?room=2`는 첫 화면을 건너뛰는 시험용. 아래 구조·규칙 중 아직 없는 기능은 앞으로 만들 코드가 지킬 기준이다. 단계를 끝낼 때마다 이 절을 고친다.
 
 | 단계 | 내용 | 상태 |
 |---|---|---|
@@ -46,7 +46,7 @@
 | 그림 품질 | `QUALITY` 3단계(해상도, 눈 양, 불빛 크기, 그림자), `setQuality`, `watchPace`(느리면 한 단계씩 내림, 하루 기억). 주소 `?lite=0\|1\|2`로 고정 |
 | 서버 호출 | `API`(주소), `ask(경로, 내용)`(실패하면 `{error}`를 던짐), `cards`(save/load/list/del/report), `loadCandles`, `noCard`(못 열 때 안내), `openManage`(`#manage=카드.표`), `confirmBox` |
 | 함께 보기 | `net`, `netStart`/`netConnect`/`netClosed`(늘려 가며 재접속), `netTick`(바뀐 것만 보냄), `netMessage`, `addRemote`/`dropRemote`, `remoteGoal`(길을 따라 지금 위치 계산), `updateRemote`, `taken`(남이 앉은 자리). 디버그 `net()`, `cut()`(끊어 보기) |
-| 첫 화면·메뉴 | `#loading`(SVG+CSS만, 3D보다 먼저 뜸), `openEntry`→`enter`(`entered`가 켜져야 걷기·안내 버튼·접속 시작), `loadRooms`/`drawRooms`, `lobby`(창에 안 가린 자리에 캐릭터 앞모습), `openMenu`→`openDress`/`openRooms`(`switchRoom`: 서 있던 자리 그대로 방만 옮김), `setLang`. 카드 링크로 오면 카드를 먼저 보여 주고 창을 닫을 때 첫 화면 |
+| 첫 화면·메뉴 | `#loading`(SVG+CSS만, 3D보다 먼저 뜨고 적어도 1초 `LOAD_MS`), `openEntry`→`enter`(`entered`가 켜져야 걷기·안내 버튼·접속 시작), `loadRooms`/`drawRooms`, `lobby`(창에 안 가린 자리에 캐릭터 앞모습), `openMenu`→`openDress`/`openRooms`(`switchRoom`: 서 있던 자리 그대로 방만 옮김), `setLang`. 카드 링크로 오면 카드를 먼저 보여 주고 창을 닫을 때 첫 화면 |
 | 사진 | `mode`가 `photo`: `startPhoto`→`shoot`→`showPicture`, `endPhoto`. 광장에서만. 이름표·말풍선은 담지 않는다. `savePicture`(폰은 공유 창, PC는 내려받기), 카톡·인스타 안(`IN_APP`)은 길게 눌러 저장. 카드 그림도 같은 길로 저장 |
 | 다잡아 | `DAJOBA`(주소), `QR`(주소를 바꾸면 QR도 새로), `dajobaLink`, `dajobaAd`(받은 카드 아래 배너, PC만 QR). 기도 중 화면에는 넣지 않는다 |
 | 음악 | `SONGS`(악보 8곡: 선율 `m`, 화음 `c`), `LISTS`(장소별 곡), `score`(악보를 음 목록으로), `makeBand`(소리 만들기, `to(장소)`로 줄였다가 바꿈), `updateMusic`(켤지 끌지 매 프레임 판단), `wakeSound`/`unmuteIOS`, `setSound`. 저장 키 `cathedral-sound`, `cathedral-hymn` |
@@ -87,7 +87,7 @@
 **서버**(`server/`, 실행·시험·배포 방법은 [server/README.md](server/README.md)): Cloudflare Worker + Durable Objects, JS, wrangler, Node 24
 - 방 하나 = `Room` DO 하나. 무료 플랜이라 `new_sqlite_classes`와 WebSocket Hibernation
 - D1에는 카드, 촛불 합계, 횟수 제한만. 위치·채팅 본문은 저장하지 않고 중계만
-- 주소는 새 Cloudflare 계정의 `workers.dev`(`dajoba.kr`은 Cloudflare에 없어 Worker에 바로 붙일 수 없음)
+- 주소는 새 Cloudflare 계정의 `https://starlight-server.starlight-server.workers.dev`(`dajoba.kr`은 Cloudflare에 없어 Worker에 바로 붙일 수 없음). 바꾸면 `index.html`의 `API`도 바꾼다
 - 폴크닉과 Worker, D1, 저장소, 서브도메인, 슬랙 웹훅, Cloudflare 계정이 모두 다르다
 
 **로컬 포트** ([.claude/launch.json](.claude/launch.json)): 게임 5183, 폰 확인 5184, 서버 8797, 서버 테스트 8800. 폴크닉은 5173·5174·8787·8790
