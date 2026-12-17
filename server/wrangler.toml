@@ -1,4 +1,4 @@
-# 별빛 성당 서버. 4-1단계: 카드·트리·초 (방과 실시간 접속은 4-2단계에서 추가)
+# 별빛 성당 서버. 카드·트리·초(D1)와 방(Durable Object)
 name = "starlight-server"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
@@ -6,6 +6,19 @@ compatibility_date = "2026-10-01"
 # 매일 00:05 한국 시간: 지난 횟수 기록 삭제, 보관 기간이 끝났으면 카드 삭제
 [triggers]
 crons = ["5 15 * * *"]
+
+[vars]
+ROOM_CAP = "20"    # 방 정원(광장+성당)
+MAX_ROOMS = "3"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+# 무료 플랜은 SQLite 기반 Durable Object만 쓸 수 있다
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
 
 # 비밀값은 여기에 적지 않는다: SIGN_KEY(삭제 표 서명), SLACK_WEBHOOK(신고 알림) → wrangler secret, 로컬은 .dev.vars
 [[d1_databases]]
