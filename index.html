@@ -120,6 +120,7 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 .seg i{display:inline-block;width:14px;height:14px;margin-right:7px;border-radius:50%;vertical-align:-2px}
 .seg small{margin:0;font-size:13px;font-variant-numeric:tabular-nums}
 .seg input:disabled+span{opacity:.5}.seg label:has(:disabled){cursor:default}
+.entry .check{margin:0 0 14px}
 .entry .btn.main{width:100%;min-height:50px;font-size:18px}
 .entry .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:13px}
 .foot a,.menu a{color:inherit;text-underline-offset:3px}.foot a{display:inline-block;padding:13px 0}
@@ -194,6 +195,7 @@ const params = new URLSearchParams(location.search);
 /* ---------- 문구표: 화면 글자는 여기에만 둔다 ---------- */
 const STR = {
   ko:{ title:'별빛 성당', loading:'별빛 성당으로 가는 길…',
+    soundOn:'캐럴 켜기', soundNote:'메뉴에서 언제든 끌 수 있어요.', hymn:'오르간 성가 함께 듣기',
     scarfQ:'목도리 색', scarfs:{ red:'빨강', green:'초록', gold:'금색' }, roomQ:'어느 방으로 갈까요?', room:n => `${n}번 방`, seats:(n, cap) => n >= cap ? '꽉 찼어요' : `${n}/${cap}명`, checking:'확인 중', again2:'새로고침', roomsFull:'지금은 세 방이 모두 꽉 찼어요. 혼자 둘러보는 동안 자리가 나면 함께 보여요.', roomsFail:'다른 사람과 연결하지 못했어요. 혼자 둘러볼 수 있고, 연결되면 함께 보여요.', enterGo:'들어가기', aloneGo:'혼자 둘러보기', ask:'문의하기', langQ:'언어',
     nickA:['고요한', '포근한', '반짝이는', '따뜻한', '은은한', '다정한', '맑은', '하얀', '잔잔한', '느긋한', '수줍은', '환한', '겨울밤의', '눈 맞은', '새벽의', '기쁜', '작은', '푸른', '졸린', '노래하는'],
     nickB:['촛불', '종소리', '별', '눈송이', '트리', '리스', '솔방울', '호랑가시', '오르간', '등불', '벽난로', '양초', '눈사람', '사슴', '별빛', '장갑', '목도리', '창문', '캐럴', '코코아'],
@@ -216,6 +218,7 @@ const STR = {
     keepSub:'나중에 카드를 지우려면 관리 링크를 따로 보관해 주세요. 받는 사람에게는 보내지 마세요.', keep:'관리 링크 복사', keepLink:'관리 링크', mine:'내가 보낸 카드', del:'카드 지우기', delAsk:'이 카드를 지울까요?', delSub:'받은 사람도 더는 볼 수 없고, 되돌릴 수 없어요.', delYes:'지우기', cancel:'그만두기', delDone:'카드를 지웠어요', delFail:'지우지 못했어요. 잠시 뒤 다시 해 주세요.',
     report:'신고하기', reportAsk:'이 카드를 신고할까요?', reportSub:'운영자가 내용을 확인하고, 문제가 있으면 카드를 내려요.', reportYes:'신고', reportDone:'신고를 받았어요. 확인할게요.', reportFail:'신고하지 못했어요. 잠시 뒤 다시 해 주세요.' },
   en:{ title:'Starlight Cathedral', loading:'On the way to Starlight Cathedral…',
+    soundOn:'Play carols', soundNote:'You can turn it off in the menu.', hymn:'Play organ hymns',
     scarfQ:'Scarf color', scarfs:{ red:'Red', green:'Green', gold:'Gold' }, roomQ:'Which room?', room:n => `Room ${n}`, seats:(n, cap) => n >= cap ? 'Full' : `${n} of ${cap}`, checking:'Checking', again2:'Refresh', roomsFull:'All three rooms are full. Look around on your own, and others will appear when a place opens.', roomsFail:'We could not connect you with others. You can look around on your own, and they will appear once connected.', enterGo:'Enter', aloneGo:'Look around alone', ask:'Contact', langQ:'Language',
     nickA:['Quiet', 'Cozy', 'Twinkling', 'Warm', 'Gentle', 'Kind', 'Clear', 'Snowy', 'Calm', 'Easygoing', 'Shy', 'Bright', 'Wintry', 'Frosty', 'Early', 'Merry', 'Little', 'Blue', 'Sleepy', 'Singing'],
     nickB:['Candle', 'Bell', 'Star', 'Snowflake', 'Tree', 'Wreath', 'Pinecone', 'Holly', 'Organ', 'Lantern', 'Fireplace', 'Taper', 'Snowman', 'Reindeer', 'Starlight', 'Mitten', 'Scarf', 'Window', 'Carol', 'Cocoa'],
@@ -1056,7 +1059,7 @@ function update(dt){
   animateAvatar(me, dt);
   others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); if (av.holder.visible = av.place === place) animateAvatar(av, dt); });
   updateCamera(dt);
-  updateSpots(); updateChat();
+  updateSpots(); updateChat(); updateMusic();
 }
 
 /* 안내 버튼: 할 수 있는 일 가까이 가면 그 위에 뜬다 */
@@ -1145,6 +1148,7 @@ function openPray(){
     el('h2', { text:tr('prayTitle') }), el('p', { className:'q', text:tr('prayTime') }), times,
     el('label', { className:'field' }, el('span', { text:tr('intent') }), note, el('small', { text:tr('intentNote') })),
     el('label', { className:'check' }, el('input', { type:'checkbox', checked:reading, onchange:e => { reading = e.target.checked; } }), el('span', { text:tr('reading') })),
+    el('label', { className:'check' }, el('input', { type:'checkbox', checked:soundOn && hymn, onchange:e => { hymn = e.target.checked; store.set('hymn', hymn ? '1' : '0'); if (hymn && !soundOn) setSound(true); } }), el('span', { text:tr('hymn') })),
     el('div', { className:'row' }, btn('standUp', leave), btn('prayStart', startPrayer, 'main')),
   ], { esc:leave, cls:'low' });
 }
@@ -1584,6 +1588,100 @@ function updateRemote(av, dt){
   const go = av.net.seat === null && (g.go || d > 0.12); av.moveAmp += ((go ? 1 : 0) - av.moveAmp)*(1 - Math.exp(-10*dt)); av.walkPhase += dt*12.5*av.moveAmp;
 }
 
+/* ========== 음악 ==========
+   저작권이 끝난 옛 캐럴의 선율만 악보로 적고 소리는 그 자리에서 만든다(음원 파일 없음, 가사 없음).
+   m 선율: 음이름(#, 한 옥타브 위 ', 아래 ,)과 길이(박). c 화음: 이름과 길이. pick 첫 마디 앞의 박 수. bar 한 마디 박 수 */
+const SONGS = {
+  silent:{ bar:6, bpm:[132, 100], key:-2, m:"G1.5 A.5 G1 E3 G1.5 A.5 G1 E3 D'2 D'1 B3 C'2 C'1 G3 A2 A1 C'1.5 B.5 A1 G1.5 A.5 G1 E3 A2 A1 C'1.5 B.5 A1 G1.5 A.5 G1 E3 D'2 D'1 F'1.5 D'.5 B1 C'3 E'3 C'1.5 G.5 E1 G1.5 F.5 D1 C6", c:"C6 C6 G6 C6 F6 C6 F6 C6 G6 C6 C3 G3 C6" },   // Gruber 1818
+  adeste:{ bar:4, pick:1, bpm:[106, 84], key:0, m:"G1 G2 D1 G1 A2 D2 B1 A1 B1 C'1 B2 A1 G1 G2 F#1 E1 F#1 G1 A1 B1 F#2 E1.5 D.5 D4 D'2 C'1 B1 C'2 B2 A1 B1 G1 A1 F#1.5 E.5 D1 G1 G1 F#1 G1 A1 G2 D1 B1 B1 A1 B1 C'1 B2 A1 B1 C'1 B1 A1 G1 F#2 G1 C'1 B2 A1.5 G.5 G3", c:"G1 G4 D4 G1 D1 G1 C1 G1 D2 G1 Em2 D1 A1 D3 G1 D2 A2 D4 G2 D1 G1 C2 G2 D1 G1 Em1 D1 D3 G1 G1 D1 G1 D1 G4 G1 D1 G1 C1 G2 D1 G1 C1 G1 D1 Em1 D2 G1 C1 G2 D2 G3" },   // Wade 1751
+  joy:{ bar:4, bpm:[116, 88], key:0, m:"D'2 C#'1.5 B.5 A3 G1 F#2 E2 D3 A1 B3 B1 C#'3 C#'1 D'3 D'1 D'1 C#'1 B1 A1 A1.5 G.5 F#1 D'1 D'1 C#'1 B1 A1 A1.5 G.5 F#1 F#1 F#1 F#1 F#1 F#.5 G.5 A3 G.5 F#.5 E1 E1 E1 E.5 F#.5 G3 F#.5 E.5 D1 D'2 B1 A1.5 G.5 F#1 G1 F#2 E2 D4", c:"D2 A2 D4 D2 A2 D4 G4 A4 D4 D4 D4 D4 D4 D4 D4 A4 A4 D3 G1 D3 G1 D2 A2 D4" },   // Mason 1839
+  hark:{ bar:4, bpm:[116, 88], key:-2, m:"D1 G1 G1.5 F#.5 G1 B1 B1 A1 D'1 D'1 D'1.5 C'.5 B1 A1 B2 D1 G1 G1.5 F#.5 G1 B1 B1 A1 D'1 A1 A1.5 F#.5 F#1 E1 D2 D'1 D'1 D'1 G1 C'1 B1 B1 A1 D'1 D'1 D'1 G1 C'1 B1 B1 A1 E'1 E'1 E'1 D'1 C'1 B1 C'2 A1 B.5 C'.5 D'1.5 G.5 G1 A1 B2 E'1.5 E'.5 E'1 D'1 C'1 B1 C'2 A1 B.5 C'.5 D'1.5 G.5 G1 A1 G2", c:"G4 G3 D1 G4 G1 D1 G2 G4 G3 D1 D4 D1 A1 D2 G4 C1 G2 D1 G4 C1 G2 D1 C3 G1 Am1 E1 Am2 D2 G2 G1 D1 G2 C3 G1 Am1 E1 Am2 D2 G2 G1 D1 G2" },   // Mendelssohn 1840
+  noel:{ bar:3, pick:1, bpm:[112, 88], key:0, m:"F#.5 E.5 D1.5 E.5 F#.5 G.5 A2 B.5 C#'.5 D'1 C#'1 B1 A2 B.5 C#'.5 D'1 C#'1 B1 A1 B1 C#'1 D'1 A1 G1 F#2 F#.5 E.5 D1.5 E.5 F#.5 G.5 A2 B.5 C#'.5 D'1 C#'1 B1 A2 B.5 C#'.5 D'1 C#'1 B1 A1 B1 C#'1 D'1 A1 G1 F#2 F#.5 E.5 D1.5 E.5 F#.5 G.5 A2 D'.5 C#'.5 B2 B1 A3 D'1 C#'1 B1 A1 B1 C#'1 D'1 A1 G1 F#3", c:"D1 D3 D2 A1 D1 A1 G1 D2 A1 D1 A1 G1 D1 G1 A1 D2 G1 D3 D3 D2 A1 D1 A1 G1 D2 A1 D1 A1 G1 D1 G1 A1 D2 G1 D3 D3 D3 G3 D3 Bm1 A1 G1 D1 G1 A1 D2 G1 D3" },   // 영국 민요, 1833 이전
+  deck:{ bar:4, bpm:[138, 100], key:2, m:"G1.5 F.5 E1 D1 C1 D1 E1 C1 D.5 E.5 F.5 D.5 E1.5 D.5 C1 B,1 C2 G1.5 F.5 E1 D1 C1 D1 E1 C1 D.5 E.5 F.5 D.5 E1.5 D.5 C1 B,1 C2 D1.5 E.5 F1 D1 E1.5 F.5 G1 D1 E.5 F#.5 G1 A.5 B.5 C'1 B1 A1 G2 G1.5 F.5 E1 D1 C1 D1 E1 C1 A.5 A.5 A.5 A.5 G1.5 F.5 E1 D1 C2", c:"C3 G1 C1 G1 C2 G2 C2 C1 G1 C2 C3 G1 C1 G1 C2 G2 C2 C1 G1 C2 G4 C3 G1 C2 D1 C1 G1 D1 G2 C3 G1 C1 G1 C2 F2 C2 C1 G1 C2" },   // 웨일스 민요, 16세기
+  wish:{ bar:3, pick:1, bpm:[150, 100], key:0, shake:1, m:"D1 G1 G.5 A.5 G.5 F#.5 E1 E1 E1 A1 A.5 B.5 A.5 G.5 F#1 D1 D1 B1 B.5 C'.5 B.5 A.5 G1 E1 D.5 D.5 E1 A1 F#1 G2 D1 G1 G1 G1 F#2 F#1 G1 F#1 E1 D2 A1 B1 A1 G1 D'1 D1 D.5 D.5 E1 A1 F#1 G2", c:"G1 G3 C3 A3 D3 B3 Em3 C1 D2 G3 G3 D3 Em1 D1 A1 D3 G1 D1 G1 G3 C1 D2 G2" },   // 영국 민요
+  jingle:{ bar:4, bpm:[176, 110], key:2, shake:1, m:"E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4", c:"C4 C4 C4 C4 F4 F1 C3 D4 G4 C4 C4 C4 C4 F4 F1 C3 G4 C4" },   // Pierpont 1857
+};
+const LISTS = { plaza:['joy', 'deck', 'noel', 'jingle', 'hark', 'wish', 'adeste', 'silent'], nave:['silent', 'noel', 'adeste'] };   // 성당 안은 조용한 곡만
+const PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+const readNotes = s => s.split(' ').map(w => { const [, n, sh, oct, d] = w.match(/^([A-G])(#?)([',]?)([\d.]+)$/); return [60 + PC[n] + (sh ? 1 : 0) + (oct === "'" ? 12 : oct === ',' ? -12 : 0), +d]; });
+const readChords = s => s.split(' ').map(w => { const [, n, sh, mi, d] = w.match(/^([A-G])(#?)(m?)([\d.]+)$/), root = PC[n] + (sh ? 1 : 0); return [root, [0, mi ? 3 : 4, 7], +d]; });
+// 한 곡을 [박, 악기, 음높이, 길이, 세기] 목록으로 편다
+function score(id, at){
+  const S = SONGS[id], out = [], up = S.key, tune = readNotes(S.m), pick = S.pick || 0, fold = n => 55 + ((n + up) % 12 + 12 - 7) % 12; let b = 0;   // 화음은 솔~파# 사이로 모은다
+  tune.forEach(([n, d]) => { const strong = ((b - pick) % S.bar + S.bar) % S.bar === 0; out.push([b, at === 'nave' ? 'organ' : 'bell', n + up + (at === 'nave' ? 0 : 12), d, strong ? 1 : 0.84]); b += d; });
+  const end = b; b = 0;
+  readChords(S.c).forEach(([root, iv, d]) => {
+    const low = 36 + (root + up + 12) % 12, tones = iv.map(i => fold(root + i)).sort((x, y) => x - y);
+    if (at === 'nave'){ tones.forEach(n => out.push([b, 'choir', n, d, 1])); out.push([b, 'pedal', low, d, 1]); }
+    else { out.push([b, 'bass', low, Math.min(d, 2), 1]); for (let i = 0; i < d*2; i++) out.push([b + i/2, 'pluck', tones[[0, 2, 1, 2][i % 4]], 1, i % 2 ? 0.6 : 1]); }
+    b += d;
+  });
+  if (S.shake && at === 'plaza') for (let i = 0; i < end; i += 0.5) out.push([i, 'shake', 0, 0, i % 1 ? 0.5 : 1]);
+  return { ev:out.sort((x, y) => x[0] - y[0]), end, chords:b, beat:60/S.bpm[at === 'nave' ? 1 : 0] };
+}
+function makeBand(ctx, dest){
+  const master = ctx.createGain(), comp = ctx.createDynamicsCompressor(), bus = ctx.createGain(), dry = ctx.createGain(), wet = ctx.createGain(), verb = ctx.createConvolver(), N = n => 440*2**((n - 69)/12);
+  comp.threshold.value = -14; comp.ratio.value = 5; master.gain.value = 0; bus.connect(dry); bus.connect(verb); verb.connect(wet); dry.connect(master); wet.connect(master); master.connect(comp); comp.connect(dest);
+  const ir = (sec, pow) => { const len = Math.floor(ctx.sampleRate*sec), b = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++){ const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++){ const k = i/len; lp += ((Math.random()*2 - 1) - lp)*(0.75 - 0.6*k); d[i] = lp*(1 - k)**pow; } } return b; };   // 뒤로 갈수록 어두워지는 울림
+  const room = { plaza:[ir(1.6, 3), 0.3, 0.9], nave:[ir(3.6, 2.2), 0.6, 0.7] };
+  const pipe = ctx.createPeriodicWave(new Float32Array([0, 1, 0.5, 0.2, 0.16, 0.05, 0.06, 0.02, 0.04]), new Float32Array(9)), soft = ctx.createPeriodicWave(new Float32Array([0, 1, 0.22, 0.06, 0.03]), new Float32Array(5));
+  const osc = (w, f, t, end, to, det) => { const o = ctx.createOscillator(); if (typeof w === 'string') o.type = w; else o.setPeriodicWave(w); o.frequency.value = f; if (det) o.detune.value = det; o.connect(to); o.start(t); o.stop(end); };
+  const ping = (t, f, v, dec, to = bus) => { const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); g.connect(to); osc('sine', f, t, t + dec + 0.03, g); };
+  const hold = (w, t, f, v, len, a, rel, dets) => { const g = ctx.createGain(), e = t + Math.max(len, a); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, e); g.gain.linearRampToValueAtTime(0, e + rel); g.connect(bus); dets.forEach(d => osc(w, f, t, e + rel + 0.03, g, d)); };
+  let hiss = null;
+  const play = {
+    bell(t, n, len, v){ const f = N(n); ping(t, f, 0.15*v, 1.7); ping(t, f*2, 0.026*v, 0.6); ping(t, f*3.01, 0.018*v, 0.45); },
+    pluck(t, n, len, v){ ping(t, N(n), 0.045*v, 0.9); },
+    bass(t, n, len, v){ ping(t, N(n + 12), 0.13*v, 0.5 + len*0.5, dry); },
+    shake(t, n, len, v){
+      if (!hiss){ hiss = ctx.createBuffer(1, Math.floor(ctx.sampleRate*0.1), ctx.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; }
+      const s = ctx.createBufferSource(), h = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = hiss; h.type = 'highpass'; h.frequency.value = 6500; g.gain.setValueAtTime(0.022*v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08); s.connect(h); h.connect(g); g.connect(dry); s.start(t);
+    },
+    organ(t, n, len, v){ hold(pipe, t, N(n), 0.05*v, len*0.96, 0.07, 0.22, [-3, 3]); },
+    choir(t, n, len, v){ hold(soft, t, N(n), 0.02*v, len, 0.16, 0.3, [-5, 4]); },
+    pedal(t, n, len, v){ hold(soft, t, N(n), 0.06*v, len, 0.12, 0.3, [0]); },
+  };
+  let scene = null, song = null, i = 0, t0 = 0, no = Math.floor(Math.random()*99), timer = 0, swap = 0;
+  const gain = (v, tau) => { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(v, t, tau); };
+  function load(at, id, start){ [verb.buffer, wet.gain.value, dry.gain.value] = room[at]; song = score(id, at); song.id = id; i = 0; t0 = start; }
+  function fill(until){
+    while (scene){
+      if (i >= song.ev.length){ const next = t0 + (song.end + (scene === 'nave' ? 4 : 3))*song.beat; if (next > until + 1) return; const L = LISTS[scene]; song = Object.assign(score(L[++no % L.length], scene), { id:L[no % L.length] }); i = 0; t0 = next; continue; }
+      const [b, ins, n, d, v] = song.ev[i], t = t0 + b*song.beat; if (t > until) return; i++; if (t >= ctx.currentTime - 0.02) play[ins](Math.max(t, ctx.currentTime), n, d*song.beat, v);   // 멈췄던 동안 지나간 음은 건너뛴다
+    }
+  }
+  return {
+    to(at){   // 장소가 바뀌면 줄였다가 새 곡으로. null이면 조용히
+      if (at === scene) return; const had = scene; scene = null; clearInterval(timer); clearTimeout(swap); gain(0, had ? 0.35 : 0.01); if (!at){ scene = null; return; }
+      scene = at; swap = setTimeout(() => { load(at, LISTS[at][no % LISTS[at].length], ctx.currentTime + 0.15); gain(1, 0.5); timer = setInterval(() => fill(ctx.currentTime + 0.6), 120); fill(ctx.currentTime + 0.6); }, had ? 1300 : 30);
+    },
+    render(at, id, sec){ scene = at; load(at, id, 0.05); master.gain.value = 1; fill(sec); },   // 시험용: OfflineAudioContext에 바로 그린다
+    info:() => ({ scene, song:song && song.id, state:ctx.state }),
+  };
+}
+let soundOn = store.get('sound') !== '0', hymn = store.get('hymn') !== '0', actx = null, band = null, silentLoop = null;
+// 아이폰은 무음 스위치가 켜져 있으면 Web Audio를 끈다. 음악 재생 페이지라고 알리고, 예전 iOS에서는 소리 없는 <audio>를 함께 튼다
+function unmuteIOS(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  if (!/iPad|iPhone|iPod/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
+  if (!silentLoop){
+    const n = 4000, buf = new Uint8Array(44 + n), v = new DataView(buf.buffer), put = (s, at) => [...s].forEach((c, i) => { buf[at + i] = c.charCodeAt(0); });   // 8kHz 8비트 무음 0.5초
+    put('RIFF', 0); v.setUint32(4, 36 + n, true); put('WAVEfmt ', 8); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); put('data', 36); v.setUint32(40, n, true); buf.fill(128, 44);
+    silentLoop = new Audio('data:audio/wav;base64,' + btoa(String.fromCharCode(...buf))); silentLoop.loop = true; silentLoop.setAttribute('playsinline', '');
+  }
+  if (silentLoop.paused) silentLoop.play().catch(() => {});
+}
+// 소리는 사용자가 누른 순간에만 시작할 수 있다. 전화 등으로 멈춘 뒤에도 다시 누르면 이어진다
+function wakeSound(){
+  if (!soundOn || !entered || document.hidden) return;
+  try { unmuteIOS(); if (!actx){ actx = new (window.AudioContext || window.webkitAudioContext)(); band = makeBand(actx, actx.destination); } if (actx.state !== 'running') actx.resume().catch(() => {}); } catch {}
+}
+['pointerup', 'keydown', 'click'].forEach(t => window.addEventListener(t, wakeSound));
+document.addEventListener('visibilitychange', () => { if (!actx) return; if (document.hidden){ actx.suspend().catch(() => {}); if (silentLoop) silentLoop.pause(); } else wakeSound(); });
+function setSound(on){ soundOn = on; store.set('sound', on ? '1' : '0'); if (on) wakeSound(); else if (silentLoop) silentLoop.pause(); }
+function updateMusic(){ if (band) band.to(!soundOn || !entered || bench || ((mode === 'sit' || mode === 'pray') && !hymn) ? null : place); }
+const soundCheck = (key, note) => el('label', { className:'check' }, el('input', { type:'checkbox', checked:soundOn, onchange:e => setSound(e.target.checked) }), el('span', {}, tr(key), note ? el('small', { text:tr(note) }) : null));
+
 /* ========== 첫 화면과 메뉴 ========== */
 const MAIL = 'cljs9839@gmail.com', ROOMS = 3, brandEl = $('brand');
 const radios = (name, cls, items, now, pick) => el('div', { className:'seg ' + cls, role:'radiogroup', 'aria-label':name }, ...items.map(([v, kids, off]) => el('label', {}, el('input', { type:'radio', name:cls, value:v, checked:v === now, disabled:!!off, onchange:() => pick(v) }), el('span', {}, ...kids))));
@@ -1669,17 +1767,18 @@ const scarfSeg = () => radios(tr('scarfQ'), 'three scarf', Object.keys(tr('scarf
 function openEntry(){
   path = null; me.holder.rotation.y = 0.3; brandEl.textContent = tr('title'); brandEl.hidden = false; lobby.on = true;
   openPanel(tr('title'), [el('div', { className:'q', text:tr('scarfQ') }), scarfSeg(),
-    el('div', { id:'rooms' }), el('button', { id:'enterGo', type:'button', className:'btn main', onclick:enter }), el('div', { className:'foot' }, mailLink(), langSeg('lang', openEntry))], { cls:'entry low' });
+    el('div', { id:'rooms' }), soundCheck('soundOn', 'soundNote'), el('button', { id:'enterGo', type:'button', className:'btn main', onclick:enter }), el('div', { className:'foot' }, mailLink(), langSeg('lang', openEntry))], { cls:'entry low' });
   if (rooms === null && !openEntry.asked){ openEntry.asked = true; loadRooms(); } else drawRooms();
 }
 function enter(){
   entered = true; lobby.on = false; brandEl.hidden = true; closePanel(); store.set('room', roomPick); net.room = roomPick;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) lobby.k = 0.001;
-  me.holder.rotation.y = PI; netStart();
+  me.holder.rotation.y = PI; wakeSound(); netStart();
 }
 function openMenu(){
   const done = closePanel, n = others.filter(a => a.net).length + 1;
   openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), net.id ? el('p', { text:tr('myName', nickOf(net.nick)) }) : null, el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('p', { className:'q', text:tr('langQ') }), langSeg('duo', openMenu),
+    soundCheck('soundOn'),
     net.chat ? el('label', { className:'check' }, el('input', { type:'checkbox', checked:chatShown, onchange:e => { chatShown = e.target.checked; store.set('chat', chatShown ? '1' : '0'); } }), el('span', {}, tr('chatShow'), el('small', { text:tr('chatNote') }))) : null,
     el('p', { className:'q', text:tr('how') }), el('ul', {}, ...tr('hows').map(t => el('li', { text:t }))), el('p', {}, mailLink())], { esc:done, cls:'menu' });
 }
@@ -1841,6 +1940,7 @@ window.__gameDebug = {
   // 한 장면을 계산하고 그리는 데 걸리는 시간(ms). 화면 갱신 속도와 상관없이 잰다
   cost(n = 60){ const gl = renderer.getContext(), px = new Uint8Array(4), t0 = performance.now(); let cpu = 0; for (let i = 0; i < n; i++){ const a = performance.now(); update(1/60); renderer.render(scene, camera); cpu += performance.now() - a; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return { total:+((performance.now() - t0)/n).toFixed(2), cpu:+(cpu/n).toFixed(2), calls:renderer.info.render.calls }; },
   net:() => ({ id:net.id, room:net.room, rtt:+net.rtt.toFixed(3), out:net.out, tries:net.tries, others:others.filter(a => a.net).map(a => ({ id:a.net.id, place:a.place, x:+a.holder.position.x.toFixed(2), z:+a.holder.position.z.toFixed(2), pose:a.pose, seat:a.net.seat, scarf:a.look.scarf, amp:+a.moveAmp.toFixed(2) })) }), cut:() => { if (net.ws) net.ws.close(); },   // cut: 끊긴 상황 흉내
+  music:{ SONGS, LISTS, score, makeBand, info:() => band && band.info() },
   walkable:(x, z) => walkable(x, z), gate:() => goGate(), pause(v){ paused = v; },
   fps:(ms = 2000) => new Promise(r => { let n = 0; const t0 = performance.now(); (function f(t){ n++; if (t - t0 < ms) requestAnimationFrame(f); else r(+(n*1000/(t - t0)).toFixed(1)); })(t0); }),
 };
