@@ -13,7 +13,7 @@
 :root{color-scheme:dark}
 body{margin:0;background:#131a38;color:#e4e3ee;font:400 16px/1.8 'Gowun Batang',serif;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:680px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 64px}
-main+main{border-top:1px solid rgba(246,239,224,.2)}
+main[hidden]{display:none}
 h1{margin:20px 0 8px;font-size:28px;line-height:1.4;color:#ffd98a}
 h2{margin:36px 0 8px;font-size:19px;line-height:1.5;color:#f6efe0}
 p,ul{margin:0 0 12px}ul{padding-left:20px}li{margin-bottom:6px}
@@ -83,7 +83,7 @@ th{font-weight:700;color:#f6efe0}
 <p>내용이 바뀌면 이 페이지에 바뀐 날짜와 함께 알립니다.</p>
 </main>
 
-<main id="en" lang="en">
+<main id="en" lang="en" hidden>
 <nav><a href="./">Back to Starlight Cathedral</a><a href="#ko" lang="ko">한국어</a></nav>
 <h1>Privacy policy</h1>
 <p>Starlight Cathedral is run by DYD Company. There is no sign-up, we do not ask for contact details, and we use no ads or visitor analytics. If the two versions differ, the Korean text applies.</p>
@@ -126,5 +126,14 @@ th{font-weight:700;color:#f6efe0}
 <h2>6. Contact</h2>
 <p>DYD Company: <a href="mailto:cljs9839@gmail.com">cljs9839@gmail.com</a></p>
 </main>
+<script>
+// 주소 끝이 #en이면 영어, 아니면 한국어만 보인다
+function show(){
+  const en = location.hash === '#en';
+  document.getElementById('en').hidden = !en; document.getElementById('ko').hidden = en;
+  document.documentElement.lang = en ? 'en' : 'ko'; document.title = en ? 'Privacy policy | Starlight Cathedral' : '개인정보 처리방침 | 별빛 성당'; scrollTo(0, 0);
+}
+addEventListener('hashchange', show); show();
+</script>
 </body>
 </html>
