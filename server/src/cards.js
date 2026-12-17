@@ -91,7 +91,7 @@ export async function api(req, env, ctx, url){
     const { reports } = await env.DB.prepare('UPDATE card SET reports = reports + 1 WHERE no = ?1 RETURNING reports').bind(r.no).first();
     ctx.waitUntil(count(env, 'reports').catch(() => {}));
     // 카드 내용은 슬랙에 보내지 않는다(보관 기간이 끝나도 슬랙에 남는다). 같은 카드로 알림이 쏟아지지 않게 1, 3, 10번째만
-    if ([1, 3, 10].includes(reports)){ const link = `${url.origin}/op?no=${r.no}&s=${await sign(env, 'op:' + r.no)}`; ctx.waitUntil(slack(env, `:triangular_flag_on_post: 카드 신고 ${reports}건\n내용 보고 내리기: ${link}`).catch(() => {})); if (env.DEV === '1') return [200, { ok:true, op:link }]; }
+    if ([1, 3, 10].includes(reports)){ const link = `${url.origin}/op?no=${r.no}&s=${await sign(env, 'op:' + r.no)}`; ctx.waitUntil(slack(env, `:triangular_flag_on_post: 카드 신고 ${reports}건\n<${link.replace(/&/g, '&amp;')}|내용 보고 내리기>`).catch(() => {})); if (env.DEV === '1') return [200, { ok:true, op:link }]; }
     return [200, { ok:true }];
   }
   return [404, { error:'not found' }];

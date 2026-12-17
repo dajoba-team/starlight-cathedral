@@ -54,7 +54,7 @@ try {
   const no = (await call('/tree')).j.items[1].no, rep = await call('/report', { no, bid:bid() }); ok(rep.s === 200, '공개 카드 신고');
   ok((await call('/report', { id:a2.j.id, bid:bid() })).s === 200, '링크 카드 신고'); ok((await call('/report', { no:no + 1000, bid:bid() })).s === 404, '없는 카드 신고');
   ok((await call('/report', { no:1, bid:bid() })).s === 404, '공개가 아닌 카드는 번호로 신고 못 함');
-  await call('/report', { no, bid:bid() }); await new Promise(r => setTimeout(r, 500)); ok(hooks.length === 2, '알림은 1번째 신고에만'); ok(!hooks.join().includes('고마워요') && !hooks.join().includes('공개 13'), '알림에 카드 내용 없음');
+  await call('/report', { no, bid:bid() }); await new Promise(r => setTimeout(r, 500)); ok(hooks.length === 2, '알림은 1번째 신고에만'); ok(!hooks.join().includes('고마워요') && !hooks.join().includes('공개 13'), '알림에 카드 내용 없음'); ok(hooks[0].endsWith(`\n<${rep.j.op.replace('&', '&amp;')}|내용 보고 내리기>`), '알림의 글자에 링크');
   const op = rep.j.op, g = await fetch(op); ok(g.status === 200 && (await g.text()).includes('공개 13'), '운영자 화면 열기'); ok((await call('/tree')).j.items.some(i => i.no === no), '열기만 해서는 내려가지 않음');
   ok((await fetch(op.replace(/s=./, 's=z'))).status === 403 && (await fetch(op.replace(`no=${no}`, `no=${no + 1}`))).status === 403, '서명이 다르면 거절');
   const form = d => fetch(op, { method:'POST', headers:{ 'content-type':'application/x-www-form-urlencoded' }, body:'do=' + d });
@@ -78,13 +78,13 @@ try {
   console.log('방문 알림');
   const hx = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''), zz = ms => new Promise(r => setTimeout(r, ms)), vis = () => hooks.filter(t => t.startsWith(':wave:'));
   const go = async (bid, room = 1) => { const ws = new WebSocket(`ws://127.0.0.1:${PORT}/ws?room=${room}`, { headers:{ origin:ORIGIN } }); await new Promise(r => { ws.onopen = r; }); ws.send(JSON.stringify({ t:'join', sid:hx(), bid, scarf:'red', p:0, x:1, z:8, ry:3 })); await zz(500); return ws; };
-  const v1 = hx(), w1 = await go(v1, 2); ok(vis().length === 1 && /^:wave: \*[가-힣 ]+\* 님이 2번 방에 들어왔어요 \(지금 이 방에 1명, 오늘 1번째 방문\)$/.test(vis()[0]), '새 방문 알림: ' + vis()[0]); ok(!hooks.join().includes(v1), '알림에 브라우저 값 없음');
-  w1.close(); await zz(300); const w2 = await go(v1, 1); ok(vis().length === 1, '바로 다시 오거나 방을 옮기면 알리지 않음'); const w3 = await go(hx(), 1); ok(vis().length === 2 && vis()[1].includes('지금 이 방에 2명, 오늘 2번째'), '다른 사람은 알림');
+  const v1 = hx(), w1 = await go(v1, 2); ok(vis().length === 1 && /^:wave: \*[가-힣 ]+\* 님이 2번 방에 들어왔어요 \(지금 이 방에 1명, 오늘 전체 1번째 방문\)$/.test(vis()[0]), '새 방문 알림: ' + vis()[0]); ok(!hooks.join().includes(v1), '알림에 브라우저 값 없음');
+  w1.close(); await zz(300); const w2 = await go(v1, 1); ok(vis().length === 1, '바로 다시 오거나 방을 옮기면 알리지 않음'); const w3 = await go(hx(), 1); ok(vis().length === 2 && vis()[1].includes('지금 이 방에 2명, 오늘 전체 2번째'), '다른 사람은 알림');
   w2.close(); await zz(3400); const w4 = await go(v1, 3); ok(vis().length === 3 && vis()[2].includes('3번 방'), '한참 뒤에 다시 오면 새 방문'); w3.close(); w4.close(); await zz(300);
   const sw = d => ad('', { cookie, body:'do=' + d }), pg = async () => (await ad('', { cookie })).t; ok((await pg()).includes('입장 알림 켜짐') && (await pg()).includes('하루 통계 켜짐'), '처음에는 둘 다 켜짐');
   await ad('', { body:'do=visit:off' }); ok((await pg()).includes('입장 알림 켜짐'), '로그인 없이는 못 끔');
   const off = await sw('visit:off'); ok(off.s === 303 && !off.c && (await pg()).includes('입장 알림 꺼짐') && (await pg()).includes('하루 통계 켜짐'), '입장 알림만 끄기, 로그인은 유지'); const before = vis().length, w5 = await go(hx(), 1); ok(vis().length === before, '끄면 입장 알림이 안 옴'); w5.close();
-  await sw('visit:on'); await sw('toString:off'); const w6 = await go(hx(), 1); ok(vis().length === before + 1 && vis().at(-1).includes('오늘 5번째'), '다시 켜면 오고, 꺼진 동안의 방문도 세었음'); w6.close(); await zz(300);
+  await sw('visit:on'); await sw('toString:off'); const w6 = await go(hx(), 1); ok(vis().length === before + 1 && vis().at(-1).includes('오늘 전체 5번째'), '다시 켜면 오고, 꺼진 동안의 방문도 세었음'); w6.close(); await zz(300);
 
   console.log('횟수 제한');
   const me = bid(); let last; for (let i = 0; i < 21; i++) last = await call('/card', card({ bid:me })); ok(last.s === 429, '브라우저당 하루 20장');

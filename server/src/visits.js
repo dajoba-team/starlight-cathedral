@@ -25,7 +25,7 @@ export async function visitJoin(env, key, { room, nick, here }){
   if (!last) await count(env, 'people', day);
   await count(env, 'room' + room, day); const n = await count(env, 'visits', day);
   if (!(await alarms(env)).visit) return;
-  if (n < ALERTS) await slack(env, `:wave: *${NICK_A[nick[0]]} ${NICK_B[nick[1]]}* 님이 ${room}번 방에 들어왔어요 (지금 이 방에 ${here}명, 오늘 ${n}번째 방문)`, 'visit');
+  if (n < ALERTS) await slack(env, `:wave: *${NICK_A[nick[0]]} ${NICK_B[nick[1]]}* 님이 ${room}번 방에 들어왔어요 (지금 이 방에 ${here}명, 오늘 전체 ${n}번째 방문)`, 'visit');
   else if (n === ALERTS) await slack(env, `:wave: 오늘 방문이 ${n}회를 넘어 입장 알림을 쉽니다. 하루 통계는 그대로 보내 드려요.`, 'visit');
 }
 // 오래 머문 사람이 나갔다가 바로 다시 와도 한 방문이 되게 마지막 시각을 고친다
