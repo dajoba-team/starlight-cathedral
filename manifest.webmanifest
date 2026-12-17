@@ -1,0 +1,17 @@
+{
+  "name": "별빛 성당",
+  "short_name": "별빛 성당",
+  "description": "눈 내리는 광장의 트리에서 카드를 보내고, 성당 안에서 조용히 기도해요.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#131a38",
+  "theme_color": "#131a38",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

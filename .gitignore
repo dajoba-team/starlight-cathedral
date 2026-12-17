@@ -11,3 +11,9 @@ node_modules/
 # 기획서 원본(내부 자료)
 *.pages
 *.docx
+
+# 배포용으로 모은 파일
+dist/
+
+# 확인용 영상
+*.mp4

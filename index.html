@@ -4,7 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>별빛 성당</title>
+<meta name="description" content="눈 내리는 광장의 트리에서 카드를 보내고, 성당 안에서 조용히 기도해요. 설치와 가입 없이 바로 들어와요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="별빛 성당">
+<meta property="og:title" content="별빛 성당">
+<meta property="og:description" content="눈 내리는 광장의 트리에서 카드를 보내고, 성당 안에서 조용히 기도해요.">
+<meta property="og:url" content="https://starlight.dajoba.kr/">
+<meta property="og:image" content="https://starlight.dajoba.kr/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="눈 내리는 밤, 불 켜진 성당과 크리스마스 트리">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://starlight.dajoba.kr/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#131a38">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="별빛 성당">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
@@ -29,6 +49,11 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 #prayTime{font-size:15px;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #080a1e}
 #toast{position:fixed;left:50%;width:max-content;top:max(22px,env(safe-area-inset-top));max-width:min(88vw,calc(100vw - 132px));transform:translateX(-50%);padding:10px 18px;border-radius:12px;background:rgba(19,26,56,.9);font-size:15px;line-height:1.5;text-align:center;word-break:keep-all;opacity:0;transition:opacity .5s;pointer-events:none}
 #toast.on{opacity:1}
+#merry{position:fixed;left:16px;right:16px;top:max(15vh,86px);text-align:center;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity 1.4s,transform 1.4s;text-shadow:0 2px 18px #0b1026,0 0 4px #0b1026}
+#merry::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(100vw,860px);height:230%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(11,16,38,.78),rgba(11,16,38,.5) 45%,transparent)}
+#merry.on{opacity:1;transform:none}
+#merry b{display:block;font-size:clamp(34px,8.4vw,60px);line-height:1.25;color:var(--gold);word-break:keep-all}
+#merry span{display:block;margin-top:8px;font-size:17px;line-height:1.5;word-break:keep-all}
 /* 창 */
 #panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(9,12,34,.5);overflow:auto}
 #panel:has(.low){align-items:flex-end;background:none;padding-bottom:max(24px,env(safe-area-inset-bottom))}
@@ -101,7 +126,7 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 .sheet .wait{margin:20px 0 0;text-align:center;font-size:15px;text-shadow:0 1px 8px #080a1e}.wait b{display:block;font-size:18px;color:var(--ink)}
 .late{animation:late .7s 4.4s both}
 @keyframes late{from{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#loading .sky{animation:none}.late{animation:none}.card,.inside,.cover,#line{transition-duration:.01s;transition-delay:0s}}
+@media (prefers-reduced-motion:reduce){#loading .sky{animation:none}.late{animation:none}.card,.inside,.cover,#line,#merry{transition-duration:.01s;transition-delay:0s}}
 #fade{position:fixed;inset:0;background:#0b1026;opacity:0;pointer-events:none}
 /* 로딩: 눈 내리는 성당 실루엣. 3D를 불러오기 전에 바로 떠야 하므로 그림은 SVG, 눈은 CSS로만 */
 #loading{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:linear-gradient(#0e1430,#1c2654 62%,#33407a);transition:opacity .7s}
@@ -124,7 +149,7 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 .entry .btn.main{width:100%;min-height:50px;font-size:18px}
 .entry .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:13px}
 .menu a{white-space:nowrap}.sheet.shot .row{margin:14px 0 6px}
-.foot a,.menu a{color:inherit;text-underline-offset:3px}.foot a{display:inline-block;padding:13px 0}
+.foot a,.menu a{color:inherit;text-underline-offset:3px}.foot a{display:inline-block;padding:13px 0}.foot a+a,.links a+a{margin-left:16px}
 .foot .seg{display:flex;gap:2px;margin:0 -8px 0 0}.foot .seg span{border-color:transparent;padding:4px 8px;font-size:14px}
 .sheet .alone{padding:11px 12px;border-radius:10px;background:rgba(255,217,138,.13);color:#ffe5ae;font-size:14px;line-height:1.5}
 @media (min-width:760px),(orientation:landscape) and (min-width:560px){#panel:has(.entry.low){--ew:min(400px,48vw);align-items:center;justify-content:flex-end;padding:12px max(16px,6vw)}.sheet.entry.low{width:var(--ew)}#brand{right:calc(min(400px,48vw) + 6vw);top:min(9vh,70px);font-size:clamp(24px,3.4vw,40px)}}
@@ -185,6 +210,7 @@ a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none
 <div id="photoUI" hidden><p id="photoHint"></p><button id="photoEnd" class="btn" type="button"></button><button id="shutter" type="button"></button></div>
 <div id="flash"></div>
 <div id="toast" role="status"></div>
+<div id="merry" role="status"><b></b><span></span></div>
 <h1 id="brand" hidden></h1>
 <div id="panel" hidden></div>
 <div id="fade"></div>
@@ -198,7 +224,7 @@ a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none
 <path d="M284 350V296Q286 274 300 262Q314 274 316 296V350ZM246 312V276Q248 264 254 258Q260 264 262 276V312ZM338 312V276Q340 264 346 258Q352 264 354 276V312ZM397 196V172Q398 163 403 158Q408 163 409 172V196Z" fill="#ffc46b"/>
 <path d="M150 352L176 286H164L184 244H174L192 206L210 244H200L220 286H208L234 352Z" fill="#17264a"/><path d="M192 196L195 204L203 205L197 210L199 218L192 213L185 218L187 210L181 205L189 204Z" fill="#ffe2a0"/>
 <path d="M0 362Q150 330 300 348T620 340V400H0Z" fill="#dfe6fb"/><path d="M285 348H316L352 400H236Z" fill="#ffdf9f" opacity=".75"/></svg></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.getElementById('loadingText').textContent='화면을 불러오지 못했어요. 새로고침해 주세요.'"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" onerror="document.getElementById('loadingText').textContent='화면을 불러오지 못했어요. 새로고침해 주세요.'"></script>
 <script>
 (() => {
 const T = THREE;
@@ -211,7 +237,8 @@ const params = new URLSearchParams(location.search);
 
 /* ---------- 문구표: 화면 글자는 여기에만 둔다 ---------- */
 const STR = {
-  ko:{ title:'별빛 성당', loading:'별빛 성당으로 가는 길…',
+  ko:{ title:'별빛 성당', loading:'별빛 성당으로 가는 길…', privacy:'개인정보 안내',
+    merry:'메리 크리스마스', merryNoel:'별빛 성당에 성탄의 종이 울려요', merryHour:h => `${h % 24 < 12 ? '오전' : '오후'} ${h % 12 || 12}시, 종이 울려요`, merryEve:'오늘 밤은 크리스마스이브예요', merryDay:'오늘은 크리스마스예요',
     photo:'사진 찍기', photoHint:'끌어서 방향을, 두 손가락이나 휠로 크기를 맞춰요.', shoot:'찍기', photoDone:'사진이 나왔어요', photoSave:'저장하기', photoAgain:'다시 찍기', photoTip:'저장이 안 되면 사진을 길게 눌러 저장해 주세요.', photoHold:'사진을 길게 눌러 저장해 주세요.', photoFail:'사진을 만들지 못했어요. 다시 찍어 주세요.',
     adText:'한국에서 일자리를 찾고 있나요? 다잡아에서 시작해요.', adGo:'다잡아 보기', adPray:'새해에는 좋은 일자리를 잡으세요 · 다잡아', makers:'만든 사람들', madeBy:'별빛 성당은 다잡아 팀이 만들었어요.', adQr:'다잡아로 가는 QR 코드',
     soundOn:'캐럴 켜기', soundNote:'메뉴에서 언제든 끌 수 있어요.', hymn:'오르간 성가 함께 듣기',
@@ -236,7 +263,8 @@ const STR = {
     sendWord:'카드에 쓸 수 없는 말이 있어요. 고쳐서 다시 보내 주세요.', sendLink:'링크나 인터넷 주소는 넣을 수 없어요.', sendLimit:'오늘 보낼 수 있는 카드 20장을 모두 보냈어요. 내일 다시 써 주세요.',
     keepSub:'나중에 카드를 지우려면 관리 링크를 따로 보관해 주세요. 받는 사람에게는 보내지 마세요.', keep:'관리 링크 복사', keepLink:'관리 링크', mine:'내가 보낸 카드', del:'카드 지우기', delAsk:'이 카드를 지울까요?', delSub:'받은 사람도 더는 볼 수 없고, 되돌릴 수 없어요.', delYes:'지우기', cancel:'그만두기', delDone:'카드를 지웠어요', delFail:'지우지 못했어요. 잠시 뒤 다시 해 주세요.',
     report:'신고하기', reportAsk:'이 카드를 신고할까요?', reportSub:'운영자가 내용을 확인하고, 문제가 있으면 카드를 내려요.', reportYes:'신고', reportDone:'신고를 받았어요. 확인할게요.', reportFail:'신고하지 못했어요. 잠시 뒤 다시 해 주세요.' },
-  en:{ title:'Starlight Cathedral', loading:'On the way to Starlight Cathedral…',
+  en:{ title:'Starlight Cathedral', loading:'On the way to Starlight Cathedral…', privacy:'Privacy',
+    merry:'Merry Christmas', merryNoel:'The Christmas bells are ringing', merryHour:h => `The bells ring for ${h % 12 || 12} ${h % 24 < 12 ? 'a.m.' : 'p.m.'} in Seoul`, merryEve:'Tonight is Christmas Eve', merryDay:'Today is Christmas',
     photo:'Take a photo', photoHint:'Drag to turn. Pinch or scroll to zoom.', shoot:'Take photo', photoDone:'Your photo is ready', photoSave:'Save', photoAgain:'Retake', photoTip:'If saving does not work, press and hold the photo.', photoHold:'Press and hold the photo to save it.', photoFail:'The photo could not be made. Please try again.',
     adText:'Looking for a job in Korea? Start with Dajoba.', adGo:'Visit Dajoba', adPray:'Find a good job in the new year · Dajoba', makers:'Made by', madeBy:'Starlight Cathedral was made by the Dajoba team.', adQr:'QR code to Dajoba',
     soundOn:'Play carols', soundNote:'You can turn it off in the menu.', hymn:'Play organ hymns',
@@ -590,7 +618,7 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
   [4.1, 7.6, TH - 0.12].forEach(y => ST.add(box(3.5, 0.2, 3.5), TX, y, TZ, TRIM));
   win(TX, 1.6, 0.8, 2.1, TZ + 1.55); win(TX, 4.9, 0.7, 2.0, TZ + 1.55);
   [-0.55, 0.55].forEach(x => { L.add(new T.ShapeGeometry(archShape(0.62, 2.3), 8), TX + x, 8.3, TZ + 1.58, '#3a2d4c'); ST.add(archFrame(0.62, 2.3, 0.1, 0.12), TX + x, 8.3, TZ + 1.56, TRIM); });
-  B.add(cyl(0.12, 0.34, 0.5, 14), TX, 8.9, TZ + 1.66, '#e0b65c');   // 종
+  { const one = new Batch(plainM), g = new T.Group(); one.add(cyl(0.12, 0.34, 0.5, 14), 0, -0.5, 0, '#e0b65c'); one.add(ball(0.07, 8), 0, -0.53, 0, '#8a6a34'); one.mesh(g, false); g.position.set(TX, 9.4, TZ + 1.66); G.add(g); P.bell = g; }   // 종: 울릴 때 흔들린다
   glows.push([TX, 9.2, TZ + 1.8, 2.6, '#6b4316']);
   B.add(new T.ConeGeometry(2.05, 7, 8).rotateY(PI/8), TX, TH + 3.5, TZ, v => v.y > TH + 5 ? SNOW : SLATE);
   B.add(starGeo(5, 0.55, 0.23, 0.12), TX, TH + 7.35, TZ, '#ffe3a0'); glows.push([TX, TH + 7.35, TZ + 0.2, 3.6, '#9a7230', 0.35]);
@@ -620,7 +648,7 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
     g.computeVertexNormals();
     B.add(g, TRX, b, TRZ, (v, l) => { const e = l.y/h; return e < 0.02 ? '#c4ddde' : e < 0.4 ? '#2f7a5c' : '#235f4c'; }, { ry:i*0.35 });
   });
-  B.add(starGeo(5, 0.52, 0.22, 0.14), TRX, 7.02, TRZ, '#ffe08a'); L.add(starGeo(5, 0.4, 0.17, 0.18), TRX, 7.02, TRZ, '#fff0b8'); glows.push([TRX, 7.02, TRZ + 0.1, 3.8, '#c08a34', 0.25]);
+  B.add(starGeo(5, 0.52, 0.22, 0.14), TRX, 7.02, TRZ, '#ffe08a'); L.add(starGeo(5, 0.4, 0.17, 0.18), TRX, 7.02, TRZ, '#fff0b8'); glows.push([TRX, 7.02, TRZ + 0.1, 3.8, '#c08a34', 0.25]); P.starGlow = glowPoints([[TRX, 7.02, TRZ + 0.2, 11, '#c8923c', 0.2], [TRX, 7.02, TRZ + 0.2, 5, '#fff0c8', 0.1]], G);
   const BULB = ['#ffb03a', '#ff5a4a', '#ffd479', '#6fd08c', '#ffb03a', '#7fb4ff'];
   for (let i = 0; i < 130; i++){   // 나선으로 감은 전구
     const u = i/130, y = 1.02 + u*5.4, a = u*PI*2*8.5, r = coneR(y) + 0.06; if (r < 0.1) continue;
@@ -664,7 +692,7 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
   for (let i = 0; i < 16; i++){ const s = i % 2 ? 1 : -1; B.add(ball(0.6, 10), s > 0 ? 12.2 - rnd()*0.5 : -10.8 + rnd()*0.5, -0.12, -9 + rnd()*20, SNOW, { sy:0.5, sx:0.8 + rnd()*0.7, sz:1 + rnd()*0.8 }); }
 
   B.mesh(G); BR.mesh(G); ST.mesh(G); L.mesh(G, false); FB.mesh(G); FL.mesh(G, false);
-  glowPoints(glows, G); pools(pool, G);
+  P.lights = glowPoints(glows, G).gain; pools(pool, G);
 
   /* 누를 수 있는 문 */
   const door = new T.Mesh(box(2.6, 3.6, 0.8), new T.MeshBasicMaterial({ visible:false })); door.position.set(CX, 0, CZ); G.add(door); P.gate.hit = door;
@@ -835,7 +863,7 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
 
   pool.push({ x:0, z:Z1 - 1.6, w:5, c:'#ffc27a', k:0.4 });
 
-  VL.mesh(G, false); B.mesh(G); ST.mesh(G); WL.mesh(G).castShadow = false; L.mesh(G, false); FB.mesh(G); FS.mesh(G); FL.mesh(G, false); glowPoints(glows, G); pools(pool, G);
+  VL.mesh(G, false); B.mesh(G); ST.mesh(G); WL.mesh(G).castShadow = false; L.mesh(G, false); FB.mesh(G); FS.mesh(G); FL.mesh(G, false); P.lights = glowPoints(glows, G).gain; pools(pool, G);
   const exit = new T.Mesh(box(2.8, 3.8, 0.5), new T.MeshBasicMaterial({ visible:false })); exit.position.set(0, 0, Z1 - 0.2); G.add(exit); P.gate.hit = exit;
 })();
 
@@ -1095,7 +1123,7 @@ function update(dt){
   animateAvatar(me, dt);
   others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); if (av.holder.visible = av.place === place) animateAvatar(av, dt); });
   updateCamera(dt);
-  updateSpots(); updateChat(); updateMusic();
+  updateSpots(); updateChat(); updateMusic(); updateShow(dt);
 }
 
 /* 안내 버튼: 할 수 있는 일 가까이 가면 그 위에 뜬다 */
@@ -1694,7 +1722,8 @@ function score(id, at){
 }
 function makeBand(ctx, dest){
   const master = ctx.createGain(), comp = ctx.createDynamicsCompressor(), bus = ctx.createGain(), dry = ctx.createGain(), wet = ctx.createGain(), verb = ctx.createConvolver(), N = n => 440*2**((n - 69)/12);
-  comp.threshold.value = -14; comp.ratio.value = 5; master.gain.value = 0; bus.connect(dry); bus.connect(verb); verb.connect(wet); dry.connect(master); wet.connect(master); master.connect(comp); comp.connect(dest);
+  comp.threshold.value = -14; comp.ratio.value = 5; master.gain.value = 0; const duck = ctx.createGain(); bus.connect(dry); bus.connect(verb); verb.connect(wet); dry.connect(master); wet.connect(master); master.connect(duck); duck.connect(comp); comp.connect(dest);   // duck: 종이 울리는 동안 음악을 줄인다
+  const tower = ctx.createBiquadFilter(); tower.type = 'lowpass'; tower.connect(comp); let low = 1;
   const ir = (sec, pow) => { const len = Math.floor(ctx.sampleRate*sec), b = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++){ const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++){ const k = i/len; lp += ((Math.random()*2 - 1) - lp)*(0.75 - 0.6*k); d[i] = lp*(1 - k)**pow; } } return b; };   // 뒤로 갈수록 어두워지는 울림
   const room = { plaza:[ir(1.6, 3), 0.3, 0.9], nave:[ir(3.6, 2.2), 0.6, 0.7] };
   const pipe = ctx.createPeriodicWave(new Float32Array([0, 1, 0.5, 0.2, 0.16, 0.05, 0.06, 0.02, 0.04]), new Float32Array(9)), soft = ctx.createPeriodicWave(new Float32Array([0, 1, 0.22, 0.06, 0.03]), new Float32Array(5));
@@ -1728,6 +1757,10 @@ function makeBand(ctx, dest){
       if (at === scene) return; const had = scene; scene = null; clearInterval(timer); clearTimeout(swap); gain(0, had ? 0.35 : 0.01); if (!at){ scene = null; return; }
       scene = at; swap = setTimeout(() => { load(at, LISTS[at][no % LISTS[at].length], ctx.currentTime + 0.15); gain(1, 0.5); timer = setInterval(() => fill(ctx.currentTime + 0.6), 120); fill(ctx.currentTime + 0.6); }, had ? 1300 : 30);
     },
+    // 종 한 번: 큰 종의 배음(단3도가 섞여 종다워진다). 성당 안에서는 벽 너머로 들린다
+    toll(v, inside, t = ctx.currentTime){ tower.frequency.setValueAtTime(inside ? 620 : 4200, t); const f = 207.65; [[0.5, 0.2, 7], [1, 0.22, 5], [1.19, 0.16, 3.8], [1.5, 0.07, 2.6], [2, 0.16, 2.8], [2.51, 0.05, 1.5], [3, 0.045, 1.1], [4.1, 0.028, 0.6]].forEach(([k, a, d]) => { ping(t, f*k, a*v, d, tower); ping(t, f*k*1.0025, a*v*0.6, d*0.9, tower); }); },
+    lower(v){ if (v === low) return; low = v; duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(v, ctx.currentTime, 0.4); },
+    cue(id){ if (scene && song) { clearTimeout(swap); clearInterval(timer); gain(0, 0.08); const at = scene; swap = setTimeout(() => { load(at, id, ctx.currentTime + 0.15); gain(1, 0.3); timer = setInterval(() => fill(ctx.currentTime + 0.6), 120); fill(ctx.currentTime + 0.6); }, 500); } },   // 이 곡부터 새로
     render(at, id, sec){ scene = at; load(at, id, 0.05); master.gain.value = 1; fill(sec); },   // 시험용: OfflineAudioContext에 바로 그린다
     info:() => ({ scene, song:song && song.id, state:ctx.state }),
   };
@@ -1754,6 +1787,48 @@ document.addEventListener('visibilitychange', () => { if (!actx) return; if (doc
 function setSound(on){ soundOn = on; store.set('sound', on ? '1' : '0'); if (on) wakeSound(); else if (silentLoop) silentLoop.pause(); }
 function updateMusic(){ if (band) band.to(!soundOn || !entered || bench || ((mode === 'sit' || mode === 'pray') && !hymn) ? null : place); }
 const soundCheck = (key, note) => el('label', { className:'check' }, el('input', { type:'checkbox', checked:soundOn, onchange:e => setSound(e.target.checked) }), el('span', {}, tr(key), note ? el('small', { text:tr(note) }) : null));
+
+/* ========== 12월 24~25일 연출 ==========
+   서울 시각 24일 20시부터 25일이 끝나는 자정까지 매시 정각에 종이 울리고, 25일 0시에는 크게 한 번.
+   서버 없이 시계만으로 정하므로 늦게 들어온 사람도 같은 순간을 본다. 시험: 주소 ?xmas=0(0시 8초 전), ?xmas=21(21시 8초 전) */
+const EVE0 = Date.UTC(2026, 11, 24, 11), EVE1 = Date.UTC(2026, 11, 25, 15), NOEL = Date.UTC(2026, 11, 24, 15), HOUR = 3600e3, TOLL = 2.2;
+let showShift = 0;
+const showNow = () => Date.now() + showShift, seoulHour = t => Math.floor(t/HOUR + 9) % 24;
+const showTo = (t, lead = 8) => { showShift = t - lead*1000 - Date.now(); };
+if (params.has('xmas')){ const h = clamp(parseInt(params.get('xmas'), 10) || 0, 0, 23); showTo(h >= 20 ? EVE0 + (h - 20)*HOUR : NOEL + h*HOUR); }
+// 지금 하는 연출. s: 시작하고 지난 초, n: 종을 치는 횟수, len: 빛이 이어지는 시간
+function showAt(t){
+  if (t < EVE0 || t >= EVE1 + 60000) return null; const at = EVE0 + Math.floor((t - EVE0)/HOUR)*HOUR, s = (t - at)/1000, big = at === NOEL, h = seoulHour(at), n = h % 12 || 12, len = big ? 100 : n*TOLL + 10;
+  return s < len ? { at, s, big, h, n, len } : null;
+}
+// 하늘에서 천천히 내려오는 금빛. 눈과 같은 방식이고 연출할 때만 그린다
+const gold = (() => {
+  const N = 260, p = [], a = []; for (let i = 0; i < N; i++){ p.push(rnd(), rnd(), rnd()); a.push(0.5 + rnd(), rnd()*6.28); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('a', new T.Float32BufferAttribute(a, 2));
+  const k = { value:0 }, o = { value:new V3() }, b = { value:new V3(26, 11, 26) };
+  const m = new T.Points(g, new T.ShaderMaterial({ uniforms:{ t:uTime, px:uPx, o, k, b, map:{ value:glowTex } }, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
+    vertexShader:'attribute vec2 a; uniform float t; uniform float px; uniform float k; uniform vec3 o; uniform vec3 b; varying float vA; void main(){ vec3 p = position*b; p.y -= t*(0.32 + a.x*0.22); p.x += sin(t*0.5 + a.y)*0.7; p.z += cos(t*0.4 + a.y*2.0)*0.4; p = mod(p - o, b) + o - vec3(b.x*0.5, 0.0, b.z*0.5); vec4 mv = viewMatrix*vec4(p, 1.0); vA = k*smoothstep(2.0, 5.0, -mv.z)*smoothstep(0.0, 1.0, p.y)*(0.45 + 0.55*sin(t*(2.0 + a.x) + a.y*3.0)); gl_PointSize = clamp(0.36*a.x*px/-mv.z, 2.0, 44.0); gl_Position = projectionMatrix*mv; }',
+    fragmentShader:'uniform sampler2D map; varying float vA; void main(){ float g = texture2D(map, gl_PointCoord).a; gl_FragColor = vec4((vec3(1.0, 0.5, 0.1)*g + vec3(0.7, 0.6, 0.25)*g*g*g)*max(vA, 0.0), 1.0); }' }));
+  m.frustumCulled = false; m.renderOrder = 6; m.visible = false; scene.add(m); return { m, k, o };
+})();
+const merryEl = $('merry'); let showSeen = -1, showKey = 0, cued = false, merryTill = 0, glowUp = 0, greeted = false;
+function merry(sub, sec){ merryEl.firstElementChild.textContent = tr('merry'); merryEl.lastElementChild.textContent = sub; merryTill = performance.now() + sec*1000; }
+function updateShow(dt){
+  const now = showNow(), q = showAt(now), hush = mode === 'pray' || mode === 'sit';
+  if (q && q.at !== showKey){ showKey = q.at; showSeen = Math.floor(q.s/TOLL) - 1; cued = q.s > q.n*TOLL + 4; if (entered && q.s < 12) merry(q.big ? tr('merryNoel') : tr('merryHour', q.h), q.big ? 16 : 8); }
+  if (entered && !greeted){ greeted = true; if (now >= EVE0 && now < EVE1 && !(q && q.s < 12)) merry(tr(now < NOEL ? 'merryEve' : 'merryDay'), 6); else if (q) merry(q.big ? tr('merryNoel') : tr('merryHour', q.h), 8); }
+  const i = q ? Math.floor(q.s/TOLL) : -1, ringing = q && q.s < q.n*TOLL, heard = soundOn && entered && !bench && !(hush && !hymn);
+  if (q && i > showSeen){ showSeen = i; if (i < q.n && band && heard && actx.state === 'running') band.toll(hush ? 0.16 : q.big ? 0.42 : 0.34, place === 'nave'); }
+  if (band){ band.lower(ringing && heard ? q.big && !hush ? 0 : 0.35 : 1); if (q && q.big && !cued && q.s > q.n*TOLL + 1){ cued = true; if (!hush) band.cue(place === 'nave' ? 'silent' : 'joy'); } }
+  // 종은 좌우로 흔들리다 멎는다
+  const bell = PLACES.plaza.bell, sw = q ? 0.5*clamp(q.s/1.5, 0, 1)*clamp(1 - (q.s - q.n*TOLL)/5, 0, 1) : 0; bell.rotation.z = sw ? sw*Math.cos(q.s*PI/TOLL) : 0;
+  // 빛: 종이 칠 때마다 불빛이 부풀고, 금빛이 내린다
+  const want = q ? clamp(q.s/3, 0, 1)*clamp((q.len - q.s)/8, 0, 1) : 0; glowUp += (want - glowUp)*(1 - Math.exp(-3*dt)); if (glowUp < 0.002) glowUp = 0;
+  const beat = ringing ? Math.exp(-(q.s % TOLL)*1.6) : 0, amt = glowUp*(q && q.big ? 1 : 0.55), P = PLACES[place];
+  P.lights.value = 1 + amt*0.25 + beat*amt*0.5; PLACES.plaza.starGlow.gain.value = amt*(0.75 + beat*0.5); PLACES.plaza.starGlow.visible = amt > 0;
+  gold.m.visible = amt > 0 && mode !== 'pray'; gold.k.value = amt; gold.o.value.copy(camTarget); gold.o.value.y = 0;
+  const show = performance.now() < merryTill && entered && !uiOpen && !fade && !hush && mode !== 'photo'; if (merryEl.classList.contains('on') !== show) merryEl.classList.toggle('on', show);
+}
 
 /* ========== 첫 화면과 메뉴 ========== */
 const MAIL = 'cljs9839@gmail.com', ROOMS = 3, brandEl = $('brand');
@@ -1812,7 +1887,7 @@ window.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposin
 if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, () => chatEl.style.setProperty('--kb', (document.activeElement === chatIn ? Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop) : 0) + 'px')));
 function chatText(){ chatIn.placeholder = tr('chatHint'); chatIn.setAttribute('aria-label', tr('chatLabel')); chatEl.lastElementChild.textContent = tr('chatSend'); }
 chatText();
-const mailLink = () => el('a', { href:'mailto:' + MAIL, text:tr('ask') });
+const mailLink = () => el('a', { href:'mailto:' + MAIL, text:tr('ask') }), privacyLink = () => el('a', { href:'privacy.html' + (lang === 'ko' ? '' : '#en'), target:'_blank', rel:'noopener', text:tr('privacy') });
 let rooms = null, roomPick = 0;   // rooms: null 확인 중, false 실패, { cap, rooms:[인원] }
 async function loadRooms(){
   rooms = null; drawRooms(); let j = null;
@@ -1840,7 +1915,7 @@ const scarfSeg = () => radios(tr('scarfQ'), 'three scarf', Object.keys(tr('scarf
 function openEntry(){
   path = null; me.holder.rotation.y = 0.3; brandEl.textContent = tr('title'); brandEl.hidden = false; lobby.on = true;
   openPanel(tr('title'), [el('div', { className:'q', text:tr('scarfQ') }), scarfSeg(),
-    el('div', { id:'rooms' }), soundCheck('soundOn', 'soundNote'), el('button', { id:'enterGo', type:'button', className:'btn main', onclick:enter }), el('div', { className:'foot' }, mailLink(), langSeg('lang', openEntry))], { cls:'entry low' });
+    el('div', { id:'rooms' }), soundCheck('soundOn', 'soundNote'), el('button', { id:'enterGo', type:'button', className:'btn main', onclick:enter }), el('div', { className:'foot' }, el('span', {}, mailLink(), privacyLink()), langSeg('lang', openEntry))], { cls:'entry low' });
   if (rooms === null && !openEntry.asked){ openEntry.asked = true; loadRooms(); } else drawRooms();
 }
 function enter(){
@@ -1853,7 +1928,7 @@ function openMenu(){
   openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), net.id ? el('p', { text:tr('myName', nickOf(net.nick)) }) : null, el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('p', { className:'q', text:tr('langQ') }), langSeg('duo', openMenu),
     soundCheck('soundOn'),
     net.chat ? el('label', { className:'check' }, el('input', { type:'checkbox', checked:chatShown, onchange:e => { chatShown = e.target.checked; store.set('chat', chatShown ? '1' : '0'); } }), el('span', {}, tr('chatShow'), el('small', { text:tr('chatNote') }))) : null,
-    el('p', { className:'q', text:tr('how') }), el('ul', {}, ...tr('hows').map(t => el('li', { text:t }))), el('p', { className:'q', text:tr('makers') }), el('p', {}, tr('madeBy') + ' ', dajobaLink('', tr('adGo'))), el('p', {}, mailLink())], { esc:done, cls:'menu' });
+    el('p', { className:'q', text:tr('how') }), el('ul', {}, ...tr('hows').map(t => el('li', { text:t }))), el('p', { className:'q', text:tr('makers') }), el('p', {}, tr('madeBy') + ' ', dajobaLink('', tr('adGo'))), el('p', { className:'links' }, mailLink(), privacyLink())], { esc:done, cls:'menu' });
 }
 // 옷 바꾸기: 첫 화면처럼 내 캐릭터를 앞에서 보며 고른다
 function openDress(){
@@ -2014,6 +2089,7 @@ window.__gameDebug = {
   cost(n = 60){ const gl = renderer.getContext(), px = new Uint8Array(4), t0 = performance.now(); let cpu = 0; for (let i = 0; i < n; i++){ const a = performance.now(); update(1/60); renderer.render(scene, camera); cpu += performance.now() - a; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return { total:+((performance.now() - t0)/n).toFixed(2), cpu:+(cpu/n).toFixed(2), calls:renderer.info.render.calls }; },
   net:() => ({ id:net.id, room:net.room, rtt:+net.rtt.toFixed(3), out:net.out, tries:net.tries, others:others.filter(a => a.net).map(a => ({ id:a.net.id, place:a.place, x:+a.holder.position.x.toFixed(2), z:+a.holder.position.z.toFixed(2), pose:a.pose, seat:a.net.seat, scarf:a.look.scarf, amp:+a.moveAmp.toFixed(2) })) }), cut:() => { if (net.ws) net.ws.close(); },   // cut: 끊긴 상황 흉내
   music:{ SONGS, LISTS, score, makeBand, info:() => band && band.info() },
+  xmas(h = 0, sec = 0){ showKey = 0; greeted = true; showTo(h >= 20 ? EVE0 + (h - 20)*HOUR : NOEL + h*HOUR, -sec); return showAt(showNow()); }, showAt,   // xmas(0, 5): 25일 0시 5초 뒤로
   walkable:(x, z) => walkable(x, z), gate:() => goGate(), pause(v){ paused = v; },
   fps:(ms = 2000) => new Promise(r => { let n = 0; const t0 = performance.now(); (function f(t){ n++; if (t - t0 < ms) requestAnimationFrame(f); else r(+(n*1000/(t - t0)).toFixed(1)); })(t0); }),
 };
