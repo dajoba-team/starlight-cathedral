@@ -106,6 +106,10 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--night);font-size:17px;transition:opacity .5s}
 #loading.off{opacity:0;pointer-events:none}
 #perf{position:fixed;left:10px;top:10px;font:12px ui-monospace,monospace;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:6px}
+#perf{top:max(10px,env(safe-area-inset-top))}
+.bench{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);box-sizing:border-box;width:min(350px,calc(100vw - 24px));max-height:calc(100% - 24px);overflow:auto;padding:14px 16px;border-radius:12px;background:rgba(19,26,56,.92);font-size:15px;line-height:1.6;white-space:pre-line;word-break:keep-all}
+.bench pre{margin:8px 0;font:13px/1.65 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto}
+.bench .row{gap:8px;margin-top:12px}.bench .btn{padding:8px 6px;font-size:15px}
 </style>
 </head>
 <body>
@@ -323,7 +327,7 @@ function starShape(n, R, r){
 const starGeo = (n, R, r, d) => new T.ExtrudeGeometry(starShape(n, R, r), { depth:d, bevelEnabled:false }).translate(0, 0, -d/2);
 
 /* 불빛 점: 전구, 가로등, 촛불의 빛 번짐을 장소마다 draw call 하나로 */
-const uTime = { value:0 }, uPx = { value:1 };
+const uTime = { value:0 }, uPx = { value:1 }, uGlow = { value:1 };   // uGlow: 불빛 번짐 크기(가벼운 모드에서 줄임)
 function glowPoints(list, parent){   // [x, y, z, 크기(m), 색, 깜빡임 0~1]
   const g = new T.BufferGeometry(), p = [], c = [], a = [];
   list.forEach(([x, y, z, s, h, tw = 0]) => { const k = col(h); p.push(x, y, z); c.push(k.r, k.g, k.b); a.push(s, tw, rnd()*6.28); });
@@ -332,8 +336,8 @@ function glowPoints(list, parent){   // [x, y, z, 크기(m), 색, 깜빡임 0~1]
   g.setAttribute('a', new T.Float32BufferAttribute(a, 3));
   const gain = { value:1 };   // 전체 밝기(카드 반짝임, 막 켠 초)
   const pts = new T.Points(g, new T.ShaderMaterial({
-    uniforms:{ gain, t:uTime, px:uPx, map:{value:glowTex}, ...hole }, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
-    vertexShader:`attribute vec3 color; attribute vec3 a; uniform float t; uniform float px; uniform float gain; uniform vec2 uC; uniform vec2 uV; uniform float uR; uniform float uZ; varying vec3 vC; varying float vF; void main(){ float w = 0.5 + 0.5*sin(t*(1.6 + a.z*0.35) + a.z*5.0); vC = color*(1.0 - a.y*w)*gain; vec4 mv = modelViewMatrix*vec4(position, 1.0); gl_PointSize = min(a.x*px/-mv.z, 400.0); gl_Position = projectionMatrix*mv;
+    uniforms:{ gain, gs:uGlow, t:uTime, px:uPx, map:{value:glowTex}, ...hole }, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
+    vertexShader:`attribute vec3 color; attribute vec3 a; uniform float t; uniform float px; uniform float gain; uniform float gs; uniform vec2 uC; uniform vec2 uV; uniform float uR; uniform float uZ; varying vec3 vC; varying float vF; void main(){ float w = 0.5 + 0.5*sin(t*(1.6 + a.z*0.35) + a.z*5.0); vC = color*(1.0 - a.y*w)*gain; vec4 mv = modelViewMatrix*vec4(position, 1.0); gl_PointSize = min(a.x*gs*px/-mv.z, 400.0); gl_Position = projectionMatrix*mv;
       // 나보다 앞에 있는 불빛이 화면에서 나와 겹치면 끈다(빛 번짐이 캐릭터를 하얗게 덮지 않게)
       vF = smoothstep(0.3, 0.9, uZ + mv.z); float hd = length((gl_Position.xy/gl_Position.w*0.5 + 0.5)*uV - uC)/uR; vC *= 1.0 - vF*(1.0 - smoothstep(0.7, 1.5, hd)); }`,
     fragmentShader:'uniform sampler2D map; uniform vec2 uC; uniform float uR; varying vec3 vC; varying float vF; void main(){ float k = 1.0 - vF*(1.0 - smoothstep(0.5, 1.3, length(gl_FragCoord.xy - uC)/uR)); gl_FragColor = vec4(pow(vC, vec3(0.6))*texture2D(map, gl_PointCoord).a*k, 1.0); }',
@@ -572,7 +576,7 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
   const snow = new T.Points(sg, new T.ShaderMaterial({ uniforms:{ t:uTime, px:uPx, o:uO }, transparent:true, depthWrite:false,
     vertexShader:'attribute vec2 a; uniform float t; uniform float px; uniform vec3 o; varying float vA; void main(){ vec3 b = vec3(30.0, 13.0, 32.0); vec3 p = position*b; p.y -= t*(0.55 + a.x*0.5); p.x += sin(t*0.6 + a.y)*0.5 + t*0.18; p = mod(p - o, b) + o - vec3(b.x*0.5, 0.0, b.z*0.5); vec4 mv = viewMatrix*vec4(p.x, p.y, p.z, 1.0); vA = smoothstep(1.2, 3.5, -mv.z)*0.85; gl_PointSize = clamp(0.062*a.x*px/-mv.z, 1.2, 14.0); gl_Position = projectionMatrix*mv; }',
     fragmentShader:'varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(0.95, 0.97, 1.0, smoothstep(0.5, 0.25, d)*vA); }' }));
-  snow.frustumCulled = false; snow.renderOrder = 6; G.add(snow); P.snow = uO;
+  snow.frustumCulled = false; snow.renderOrder = 6; G.add(snow); P.snow = uO; P.flakes = sg;
 })();
 
 /* ========== 성당 내부 ========== */
@@ -799,6 +803,7 @@ const _v = new V3(), _q = new Q(), _e = new T.Euler();
 function animateAvatar(av, dt){
   const pose = POSES[av.pose] || POSES.stand, k = 1 - Math.exp(-10*dt), sw = Math.sin(av.walkPhase)*av.moveAmp;
   av.breath += dt;
+  av.shadow.visible = av.pose !== 'sit' && av.pose !== 'pray';   // 앉으면 의자 밑으로 비쳐 얼룩처럼 보인다
   _v.set(pose.p[0], pose.p[1] + Math.abs(Math.cos(av.walkPhase))*0.028*av.moveAmp, pose.p[2]);
   av.char.position.lerp(_v, k); av.char.quaternion.slerp(pose.q, k);
   JOINTS.forEach(n => {
@@ -851,10 +856,10 @@ function sd(o, x, z){
   const dx = Math.abs(x - o.x) - o.w/2, dz = Math.abs(z - o.z) - o.d/2;
   return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0) - BODY;
 }
-const inWalk = (x, z) => { const w = PLACES[place].walk; return x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1; };
-const walkable = (x, z) => inWalk(x, z) && PLACES[place].obstacles.every(o => sd(o, x, z) > 0);
+const inWalk = (x, z, at = place) => { const w = PLACES[at].walk; return x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1; };
+const walkable = (x, z, at = place) => inWalk(x, z, at) && PLACES[at].obstacles.every(o => sd(o, x, z) > 0);
 // 장애물은 "더 가까워지는 걸음"만 막는다: 이미 안에 들어와 있어도 빠져나올 수 있게
-const stepOK = (x0, z0, x1, z1) => inWalk(x1, z1) && PLACES[place].obstacles.every(o => { const d = sd(o, x1, z1); return d > 0 || d > sd(o, x0, z0); });
+const stepOK = (x0, z0, x1, z1, at = place) => inWalk(x1, z1, at) && PLACES[at].obstacles.every(o => { const d = sd(o, x1, z1); return d > 0 || d > sd(o, x0, z0); });
 function tryStep(dx, dz){   // 막히면 벽을 따라 미끄러진다
   const p = me.holder.position;
   for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) if ((a || b) && stepOK(p.x, p.z, p.x + a, p.z + b)){ p.x += a; p.z += b; return Math.hypot(a, b); }
@@ -862,7 +867,7 @@ function tryStep(dx, dz){   // 막히면 벽을 따라 미끄러진다
 }
 /* 길 찾기: 0.25m 칸 A*. 누른 곳이 장의자 뒤라도 돌아서 간다 */
 const CELL = 0.25;
-function clearLine(ax, az, bx, bz){ const n = Math.ceil(Math.hypot(bx - ax, bz - az)/0.1); for (let i = 1; i <= n; i++) if (!walkable(ax + (bx - ax)*i/n, az + (bz - az)*i/n)) return false; return true; }
+function clearLine(ax, az, bx, bz, at = place){ const n = Math.ceil(Math.hypot(bx - ax, bz - az)/0.1); for (let i = 1; i <= n; i++) if (!walkable(ax + (bx - ax)*i/n, az + (bz - az)*i/n, at)) return false; return true; }
 function findPath(tx, tz){
   const w = PLACES[place].walk, p = me.holder.position, nx = Math.floor((w.x1 - w.x0)/CELL), nz = Math.floor((w.z1 - w.z0)/CELL);
   const X = i => w.x0 + (i + 0.5)*CELL, Z = j => w.z0 + (j + 0.5)*CELL, cellOf = (x, z) => clamp(Math.floor((z - w.z0)/CELL), 0, nz - 1)*nx + clamp(Math.floor((x - w.x0)/CELL), 0, nx - 1);
@@ -958,7 +963,7 @@ function update(dt){
   me.pose = mode === 'walk' ? 'stand' : mode; ring.visible = mode !== 'pray';
   updateQuiet(dt);
   animateAvatar(me, dt);
-  others.forEach(av => { av.holder.visible = av.place === place; animateAvatar(av, dt); });
+  others.forEach(av => { if (av.bot) updateBot(av, dt); if (av.holder.visible = av.place === place) animateAvatar(av, dt); });
   updateCamera(dt);
   updateSpots();
 }
@@ -1329,7 +1334,7 @@ function endPointer(e){
 canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom*(1 + Math.sign(e.deltaY)*0.08)); }, { passive:false });
 function tap(cx, cy){
-  if (fade || uiOpen) return;
+  if (fade || uiOpen || (bench && !bench.done)) return;   // 측정 중에 걸어가면 사람들이 화면 밖으로 나가 결과가 틀어진다
   if (mode === 'pray'){ showPrayBar(); return; }
   if (mode !== 'walk') return;
   aim(cx, cy);
@@ -1343,7 +1348,7 @@ const DIRS = { KeyW:'up', ArrowUp:'up', KeyS:'down', ArrowDown:'down', KeyA:'lef
 window.addEventListener('keydown', e => {
   if (e.target.matches && e.target.matches('input, textarea')) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (uiOpen) return;
+  if (uiOpen || (bench && !bench.done)) return;
   const d = DIRS[e.code]; if (d){ if (mode === 'pray') showPrayBar(); keys[d] = true; e.preventDefault(); }
 });
 window.addEventListener('keyup', e => { const d = DIRS[e.code]; if (d) keys[d] = false; });
@@ -1362,25 +1367,112 @@ window.addEventListener('resize', resize);
 if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
 
+/* ---------- 그림 품질: 느린 폰에서는 가벼운 모드로 저절로 바뀐다 ----------
+   0 보통, 1 가볍게, 2 더 가볍게. 하루 동안 기억했다가 다음 날 다시 보통부터 시작한다. 주소 ?lite=0|1|2면 그대로 고정 */
+const QUALITY = [{ pr:2, snow:900, glow:1, soft:true }, { pr:1.25, snow:450, glow:0.78, soft:false }, { pr:1, snow:220, glow:0.62, soft:false }], SLOW = [38, 26];   // SLOW: 이보다 느리면 한 단계 내린다(30fps로 묶이는 절전 모드는 1단계까지만)
+const DAY = 864e5, fixedQ = params.has('lite') ? clamp(parseInt(params.get('lite') || '1', 10) || 0, 0, 2) : null;
+let quality = 0; const pace = { wait:4000, n:0, t:0, slow:0 };
+function setQuality(n){
+  if (n === quality) return; const a = QUALITY[quality], q = QUALITY[n]; quality = n;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pr)); PLACES.plaza.flakes.setDrawRange(0, q.snow); uGlow.value = q.glow;
+  if (a.soft !== q.soft){ renderer.shadowMap.type = q.soft ? T.PCFSoftShadowMap : T.PCFShadowMap; scene.traverse(o => { if (o.receiveShadow && o.material) o.material.needsUpdate = true; }); renderer.shadowMap.needsUpdate = true; }
+}
+function watchPace(ms){
+  if (fixedQ !== null || bench || quality >= SLOW.length) return;
+  if (ms > 250 || fade){ pace.n = pace.t = pace.slow = 0; pace.wait = 1500; return; }   // 화면을 벗어났다 온 때와 장면이 바뀌는 때는 세지 않는다
+  if (pace.wait > 0){ pace.wait -= ms; return; }
+  pace.n++; pace.t += ms; if (pace.t < 3000) return;
+  const fps = pace.n*1000/pace.t; pace.n = pace.t = 0; pace.slow = fps < SLOW[quality] ? pace.slow + 1 : 0;
+  if (pace.slow >= 2){ setQuality(quality + 1); store.set('lite', `${quality}:${Date.now()}`); pace.slow = 0; pace.wait = 2000; }
+}
+{ const [q, t] = (store.get('lite') || '').split(':').map(Number); setQuality(fixedQ ?? (t <= Date.now() && Date.now() - t < DAY ? clamp(Math.floor(q) || 0, 0, 2) : 0)); }
+
+/* ---------- 시험용 방문자(봇)와 성능 측정. 개발할 때만 쓰는 화면이라 문구표를 쓰지 않는다 ---------- */
+let botArea = null;   // 측정할 때 봇이 머무는 네모 [x0, x1, z0, z1]
+const pickOne = a => a[Math.floor(Math.random()*a.length)];
+function botSpot(at, from){
+  const w = PLACES[at].walk, [x0, x1, z0, z1] = botArea || [w.x0, w.x1, w.z0, w.z1];
+  for (let i = 0; i < 60; i++){ const x = x0 + Math.random()*(x1 - x0), z = z0 + Math.random()*(z1 - z0); if (walkable(x, z, at) && (!from || clearLine(from.x, from.z, x, z, at))) return [x, z]; }
+  return from ? [from.x, from.z] : PLACES[at].spawn.slice(0, 2);
+}
+function addBot(at){
+  const av = createAvatar({ scarf:pickOne(Object.keys(SCARF)) }), h = av.holder; av.place = at;
+  const free = at === 'nave' ? PLACES.nave.seats.map((s, i) => i).filter(i => !taken.has(i) && (!botArea || PLACES.nave.seats[i].z < botArea[3] && PLACES.nave.seats[i].z > botArea[2])) : [];
+  if (free.length && Math.random() < 0.5){ const i = pickOne(free), s = PLACES.nave.seats[i]; taken.add(i); h.position.set(s.x, 0, s.z); h.rotation.y = s.rot; av.pose = Math.random() < 0.6 ? 'pray' : 'sit'; av.bot = { seat:i }; }
+  else { const [x, z] = botSpot(at); h.position.set(x, 0, z); h.rotation.y = Math.random()*PI*2; av.bot = { to:null, rest:Math.random()*3 }; }
+  others.push(av);
+}
+function setBots(n, at){
+  for (let i = others.filter(a => a.bot).length; i < n; i++) addBot(at || (i % 3 === 2 ? 'nave' : 'plaza'));
+  for (let i = others.length - 1, k = others.filter(a => a.bot).length; k > n && i >= 0; i--) if (others[i].bot){ const av = others.splice(i, 1)[0]; if (av.bot.seat != null) taken.delete(av.bot.seat); removeAvatar(av); k--; }
+}
+function updateBot(av, dt){
+  const b = av.bot, p = av.holder.position; if (b.seat != null) return; let go = 0;
+  if (b.rest > 0) b.rest -= dt;
+  else if (!b.to) b.to = botSpot(av.place, p);
+  else {
+    const dx = b.to[0] - p.x, dz = b.to[1] - p.z, d = Math.hypot(dx, dz), k = Math.min(WALK*dt, d)/(d || 1);
+    if (d < 0.08 || !stepOK(p.x, p.z, p.x + dx*k, p.z + dz*k, av.place)){ b.to = null; b.rest = 0.5 + Math.random()*4; }
+    else { p.x += dx*k; p.z += dz*k; go = 1; av.holder.rotation.y = angLerp(av.holder.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-10*dt)); }
+  }
+  av.moveAmp += (go - av.moveAmp)*(1 - Math.exp(-10*dt)); av.walkPhase += dt*12.5*av.moveAmp;
+}
+const perfEl = $('perf'); let perfN = 0, perfT = 0;
+function perfTick(now){ perfN++; if (now - perfT < 1000) return; perfEl.textContent = `봇 ${others.length} · ${Math.round(perfN*1000/(now - perfT))}fps · draw ${renderer.info.render.calls} · ${['보통', '가볍게', '더 가볍게'][quality]}`; perfN = 0; perfT = now; }
+
+/* ?bench: 인원을 늘려 가며 초당 프레임을 잰다. 전원이 화면에 들어오게 멀리서 본다(가장 힘든 경우) */
+const BENCH = [...[1, 5, 10, 15, 20, 25, 30, 40].map(n => ['plaza', n, 0]), ['nave', 10, 0], ['nave', 20, 0], ['plaza', 20, 1], ['plaza', 40, 1]], B_WARM = 1500, B_RUN = 3500;
+let bench = null;
+function startBench(){
+  if (!bench) bench = { box:el('div', { className:'bench' }) }; document.body.append(bench.box);
+  Object.assign(bench, { i:-1, out:[], done:false, q0:bench.q0 ?? quality }); benchNext(performance.now());
+}
+function benchNext(now){
+  const b = bench; b.i++; b.t0 = now; b.f = [];
+  if (b.i >= BENCH.length){ benchEnd(); return; }
+  const [at, n, q] = BENCH[b.i]; setBots(0); if (place !== at || !b.i) placeMe(at, at === 'plaza' ? [1.2, 6.5, PI] : [0, 6, PI]);
+  setQuality(q); const p = me.holder.position; botArea = [p.x - 3.2, p.x + 3.2, p.z - 5, p.z + 3.5]; debugCam = { yaw:0, pitch:0.6, dist:13 }; setBots(n - 1, at);
+}
+function benchTick(now, ms){
+  const b = bench; if (b.done) return; const t = now - b.t0, [at, n, q] = BENCH[b.i]; if (t > B_WARM && ms > 0) b.f.push(ms);
+  b.box.textContent = `성능 측정 중 (${b.i + 1}/${BENCH.length})\n${at === 'plaza' ? '광장' : '성당'} ${n}명${q ? ', 가벼운 모드' : ''} · 약 ${Math.max(1, Math.ceil(((BENCH.length - b.i)*(B_WARM + B_RUN) - t)/1000))}초 남음\n화면이 꺼지지 않게 가끔 눌러 주세요.`;
+  if (t < B_WARM + B_RUN) return; if (b.f.length < 5){ b.t0 = now; b.f = []; return; }   // 화면이 가려져 있었으면 다시
+  const f = b.f.sort((x, y) => x - y), sum = f.reduce((s, x) => s + x, 0);
+  b.out.push({ at, n, q, fps:Math.round(1000*f.length/sum), low:Math.round(1000/f[Math.floor(f.length*0.95)]), draw:renderer.info.render.calls }); benchNext(now);
+}
+function benchEnd(){
+  const b = bench; b.done = true; setBots(0); botArea = debugCam = null; setQuality(b.q0); placeMe('plaza', PLACES.plaza.spawn);
+  const base = b.out[0].fps, full = b.out.filter(r => r.at === 'plaza' && !r.q), ok = full.filter(r => r.fps >= base*0.9 && r.low >= Math.min(30, base*0.6)).pop();
+  const rows = ['장소    인원   평균  느릴 때  draw', ...b.out.map(r => `${r.at === 'plaza' ? '광장' : '성당'}${r.q ? '*' : ' '} ${String(r.n).padStart(4)}명  ${String(r.fps).padStart(4)}  ${String(r.low).padStart(5)}  ${String(r.draw).padStart(6)}`), '* 가벼운 모드'].join('\n');
+  const say = `부드러운 인원(광장): ${ok ? ok.n + '명' + (ok === full[full.length - 1] ? ' 이상' : '') : '1명도 버거움'}${base < 45 ? '\n혼자일 때도 느려요. 절전 모드와 화면 녹화를 끄고 다시 재 주세요.' : ''}`;
+  const dev = `화면 ${screen.width}×${screen.height}, 픽셀 ${+(window.devicePixelRatio || 1).toFixed(2)}배`, text = `별빛 성당 성능 측정\n${dev}\n${navigator.userAgent}\n\n${rows}\n\n${say}`;
+  b.box.replaceChildren(el('b', { text:'측정 끝' }), el('div', { text:dev }), el('pre', { text:rows }), el('div', { text:say }), el('div', { className:'row' },
+    el('button', { type:'button', className:'btn main', text:'결과 복사', onclick:e => { const t = e.currentTarget, ask = () => prompt('길게 눌러 복사해 주세요', text); if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { t.textContent = '복사됨'; }, ask); else ask(); } }),
+    el('button', { type:'button', className:'btn', text:'다시 재기', onclick:startBench }), el('button', { type:'button', className:'btn', text:'닫기', onclick:() => { b.box.remove(); bench = null; } })));
+}
+
 /* ---------- 시작 ---------- */
 resize(); placeMe(params.get('place') === 'nave' ? 'nave' : 'plaza', PLACES[params.get('place') === 'nave' ? 'nave' : 'plaza'].spawn);
 let last = performance.now(), paused = false;
 function frame(now){
   requestAnimationFrame(frame);
   if (host.clientWidth !== viewW || host.clientHeight !== viewH) resize();
-  const dt = Math.min(0.05, Math.max(0, (now - last)/1000)); last = Math.max(last, now);
+  const ms = now - last, dt = Math.min(0.05, Math.max(0, ms/1000)); last = Math.max(last, now);
   if (paused) return;
-  update(dt); renderer.render(scene, camera);
+  if (bench) benchTick(now, ms); else watchPace(ms);
+  update(dt); renderer.render(scene, camera); if (!perfEl.hidden) perfTick(now);
 }
 for (let i = 0; i < 20; i++) update(1/30);
 requestAnimationFrame(frame);
 requestAnimationFrame(() => requestAnimationFrame(() => { document.getElementById('loading').classList.add('off'); setTimeout(shownOk, 900); }));
+if (params.has('bench')) shown.then(startBench);
+else { const n = clamp(parseInt(params.get('bots'), 10) || 0, 0, 40); if (n){ setBots(n); perfEl.hidden = false; } }
 
 /* ---------- 디버그 훅 ---------- */
 if (params.get('card')) receiveCard(params.get('card'));
 
 window.__gameDebug = {
-  state:() => ({ place, x:+me.holder.position.x.toFixed(2), z:+me.holder.position.z.toFixed(2), ry:+me.holder.rotation.y.toFixed(2), pose:me.pose, mode, dim:+dim.toFixed(2), panel:uiOpen, lit:litNow, scarf:me.look.scarf, walking:!!path, yaw:+yaw.toFixed(2), pitch:+pitch.toFixed(2), moveAmp:+me.moveAmp.toFixed(2), zoom:+zoom.toFixed(2), fading:!!fade, walkable:walkable(me.holder.position.x, me.holder.position.z), calls:renderer.info.render.calls, tris:renderer.info.render.triangles }),
+  state:() => ({ place, x:+me.holder.position.x.toFixed(2), z:+me.holder.position.z.toFixed(2), ry:+me.holder.rotation.y.toFixed(2), pose:me.pose, mode, dim:+dim.toFixed(2), panel:uiOpen, lit:litNow, scarf:me.look.scarf, walking:!!path, quality, others:others.length, yaw:+yaw.toFixed(2), pitch:+pitch.toFixed(2), moveAmp:+me.moveAmp.toFixed(2), zoom:+zoom.toFixed(2), fading:!!fade, walkable:walkable(me.holder.position.x, me.holder.position.z), calls:renderer.info.render.calls, tris:renderer.info.render.triangles }),
   // 화면 갱신을 기다리지 않고 게임 시간을 직접 진행
   step(sec, dt = 1/30){ for (let t = 0; t < sec; t += dt) update(dt); renderer.render(scene, camera); return this.state(); },
   look(yaw, pitch, dist){ debugCam = yaw == null ? null : { yaw, pitch, dist }; return this.step(0.05); },   // look(null)이면 원래 카메라
@@ -1395,6 +1487,9 @@ window.__gameDebug = {
   zoom(z){ setZoom(z); return this.step(0.05); },
   sit(i = 0){ sitDown(PLACES.nave.seats[i]); return this.step(1.5); }, skip(ms){ timeShift += ms; },   // skip: 기도 시간을 앞당긴다
   candle:() => goCandle(), tree:() => goTree(), write:() => openWriter(), art:cardArt, cardImage,
+  bots(n, at){ setBots(n, at); return this.step(0.05); }, lite(n){ setQuality(n); return this.step(0.05); }, bench:() => (bench ? { i:bench.i, done:bench.done, out:bench.out } : startBench()),
+  // 한 장면을 계산하고 그리는 데 걸리는 시간(ms). 화면 갱신 속도와 상관없이 잰다
+  cost(n = 60){ const gl = renderer.getContext(), px = new Uint8Array(4), t0 = performance.now(); let cpu = 0; for (let i = 0; i < n; i++){ const a = performance.now(); update(1/60); renderer.render(scene, camera); cpu += performance.now() - a; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return { total:+((performance.now() - t0)/n).toFixed(2), cpu:+(cpu/n).toFixed(2), calls:renderer.info.render.calls }; },
   walkable:(x, z) => walkable(x, z), gate:() => goGate(), pause(v){ paused = v; },
   fps:(ms = 2000) => new Promise(r => { let n = 0; const t0 = performance.now(); (function f(t){ n++; if (t - t0 < ms) requestAnimationFrame(f); else r(+(n*1000/(t - t0)).toFixed(1)); })(t0); }),
 };
