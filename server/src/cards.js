@@ -6,7 +6,7 @@
 // POST /report         { id } 또는 { no }
 // GET·POST /candle     오늘(서울) 켜진 초 합계 / 하나 켜기
 import { badCard } from './words.js';
-import { count } from './visits.js';
+import { count, ALARMS, alarms, setAlarm } from './visits.js';
 
 const ART = new Set(['church', 'crib', 'tree', 'star', 'angel', 'candle']);   // index.html ART와 같게
 const MAX = { to:20, msg:300, from:20 }, MAX_BODY = 4096, PAGE = 12;
@@ -114,7 +114,7 @@ async function loggedIn(req, env){
 const seoulTime = t => new Date(t + 9*3600e3).toISOString().slice(5, 16).replace('-', '/').replace('T', ' ');
 export async function operator(req, env, url){
   const head = { 'content-type':'text/html; charset=utf-8', 'Cache-Control':'no-store', 'X-Robots-Tag':'noindex', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer', 'X-Frame-Options':'DENY', 'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" };
-  const page = (title, body, status = 200) => new Response(`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | 별빛 성당 운영</title><style>body{max-width:620px;margin:28px auto;padding:0 20px 40px;font:16px/1.7 system-ui,sans-serif;color:#26253a;background:#f6f3ec;word-break:keep-all}h1{font-size:21px}a{color:#26253a}nav{display:flex;flex-wrap:wrap;gap:4px 20px}nav a{padding:8px 0}nav a[aria-current]{font-weight:700;text-decoration-thickness:3px}article{padding:18px 20px;background:#fff;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}ul{margin:16px 0;padding:0;list-style:none}li{margin-bottom:10px;background:#fff;border-radius:8px}li a{display:block;padding:14px 18px;text-decoration:none}li a:hover{background:#fbe9c3;border-radius:8px}li b,li small{display:block;overflow-wrap:anywhere}li span{display:block;white-space:pre-wrap;overflow-wrap:anywhere}small{font-size:14px;color:#5c5a70}input{box-sizing:border-box;display:block;width:100%;min-height:46px;margin:6px 0 0;padding:8px 12px;border:1px solid #26253a;border-radius:8px;background:#fff;font:inherit}button{min-height:44px;margin:16px 8px 0 0;padding:8px 18px;border:1px solid #26253a;border-radius:8px;background:#fff;font:inherit;cursor:pointer}button.main{background:#26253a;color:#fff}:focus-visible{outline:3px solid #c8872e;outline-offset:2px}</style><h1>${title}</h1>${body}</html>`, { status, headers:head });
+  const page = (title, body, status = 200) => new Response(`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | 별빛 성당 운영</title><style>body{max-width:620px;margin:28px auto;padding:0 20px 40px;font:16px/1.7 system-ui,sans-serif;color:#26253a;background:#f6f3ec;word-break:keep-all}h1{font-size:21px}h2{margin:32px 0 10px;font-size:18px}.set{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px;padding:10px 18px;background:#fff;border-radius:8px}.set p{margin:0}.set small{display:block}.set button{flex:none;margin:0}a{color:#26253a}nav{display:flex;flex-wrap:wrap;gap:4px 20px}nav a{padding:8px 0}nav a[aria-current]{font-weight:700;text-decoration-thickness:3px}article{padding:18px 20px;background:#fff;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}ul{margin:16px 0;padding:0;list-style:none}li{margin-bottom:10px;background:#fff;border-radius:8px}li a{display:block;padding:14px 18px;text-decoration:none}li a:hover{background:#fbe9c3;border-radius:8px}li b,li small{display:block;overflow-wrap:anywhere}li span{display:block;white-space:pre-wrap;overflow-wrap:anywhere}small{font-size:14px;color:#5c5a70}input{box-sizing:border-box;display:block;width:100%;min-height:46px;margin:6px 0 0;padding:8px 12px;border:1px solid #26253a;border-radius:8px;background:#fff;font:inherit}button{min-height:44px;margin:16px 8px 0 0;padding:8px 18px;border:1px solid #26253a;border-radius:8px;background:#fff;font:inherit;cursor:pointer}button.main{background:#26253a;color:#fff}:focus-visible{outline:3px solid #c8872e;outline-offset:2px}</style><h1>${title}</h1>${body}</html>`, { status, headers:head });
   const go = (to, more = {}) => new Response(null, { status:303, headers:{ ...head, ...more, Location:to } });
   const no = parseInt(url.searchParams.get('no'), 10), s = url.searchParams.get('s');
   try {
@@ -143,15 +143,19 @@ export async function operator(req, env, url){
       const [x, y] = await Promise.all([got, env.ADMIN_KEY].map(v => sign(env, 'pw:' + v))); if (!crypto.subtle.timingSafeEqual(enc.encode(x), enc.encode(y))){ await bump(env, k, day); await bump(env, all, day); return form('<p role="alert">비밀번호가 맞지 않습니다.</p>', 403); }
       const end = Date.now() + LOGIN_HOURS*3600e3; return go(no ? `/op?no=${no}` : '/op', { 'Set-Cookie':`op=${end}.${await ticket(env, end)}; Path=/op; Max-Age=${LOGIN_HOURS*3600}; HttpOnly; Secure; SameSite=Strict` });
     }
-    if (req.method === 'POST') return go('/op', { 'Set-Cookie':'op=; Path=/op; Max-Age=0; HttpOnly; Secure; SameSite=Strict' });   // 목록의 POST는 나가기 하나뿐
+    if (req.method === 'POST'){
+      const m = (new URLSearchParams((await req.text()).slice(0, 200)).get('do') || '').match(/^(\w+):(on|off)$/);
+      if (m && Object.hasOwn(ALARMS, m[1])){ await setAlarm(env, m[1], m[2] === 'on'); return go('/op'); }
+      return go('/op', { 'Set-Cookie':'op=; Path=/op; Max-Age=0; HttpOnly; Secure; SameSite=Strict' });   // 나가기
+    }
     const view = Object.hasOwn(VIEWS, url.searchParams.get('v') || '') ? url.searchParams.get('v') : 'report', before = parseInt(url.searchParams.get('before'), 10) || Number.MAX_SAFE_INTEGER;
-    const [c, { results:rows }] = await Promise.all([
+    const [on, c, { results:rows }] = await Promise.all([ alarms(env),
       env.DB.prepare(`SELECT COUNT(*) AS total, ${Object.entries(VIEWS).map(([k, v]) => `COALESCE(SUM(${v[1]}), 0) AS n_${k}`).join(', ')} FROM card`).first(),
       env.DB.prepare(`SELECT no, to_name, msg, from_name, tree, reports, xmas, at FROM card WHERE ${VIEWS[view][1]} AND no < ?1 ORDER BY no DESC LIMIT ?2`).bind(before, OP_PAGE + 1).all()]);
     const list = rows.slice(0, OP_PAGE);
     return page('카드 목록', `<nav>${Object.entries(VIEWS).map(([k, v]) => `<a href="/op?v=${k}"${k === view ? ' aria-current="page"' : ''}>${v[0]} ${c['n_' + k]}</a>`).join('')}</nav><p><small>지금까지 남아 있는 카드는 모두 ${c.total}장입니다. 링크로만 보낸 카드는 신고되기 전에는 내용을 볼 수 없습니다.</small></p>
       ${list.length ? `<ul>${list.map(r => `<li><a href="/op?no=${r.no}"><b>${esc(r.to_name || '받는 사람 없음')} ← ${esc(r.from_name || '보내는 사람 없음')}</b><span>${esc([...r.msg].slice(0, 80).join(''))}${[...r.msg].length > 80 ? '…' : ''}</span><small>${seoulTime(r.at)} · ${r.tree ? '트리 공개' : '링크만'}${r.xmas ? ' · 25일 0시 열림' : ''}${r.reports ? ` · 신고 ${r.reports}건` : ''}</small></a></li>`).join('')}</ul>` : '<p>카드가 없습니다.</p>'}
-      ${rows.length > OP_PAGE ? `<nav><a href="/op?v=${view}&before=${list.at(-1).no}">더 보기</a></nav>` : ''}<form method="post"><button>나가기</button></form>`);
+      ${rows.length > OP_PAGE ? `<nav><a href="/op?v=${view}&before=${list.at(-1).no}">더 보기</a></nav>` : ''}<h2>슬랙 알림</h2><form method="post" action="/op">${Object.entries(ALARMS).map(([k, v]) => `<div class="set"><p><b>${v[0]} ${on[k] ? '켜짐' : '꺼짐'}</b><small>${v[1]}</small></p><button name="do" value="${k}:${on[k] ? 'off' : 'on'}"${on[k] ? '' : ' class="main"'} aria-label="${v[0]} ${on[k] ? '끄기' : '켜기'}">${on[k] ? '끄기' : '켜기'}</button></div>`).join('')}</form><p><small>꺼도 방문 숫자는 계속 셉니다. 카드 신고 알림은 항상 옵니다.</small></p><form method="post"><button name="do" value="out">나가기</button></form>`);
   } catch (e){ console.error('op', e && e.message); return page('카드 확인', '<p>지금은 열 수 없습니다. 잠시 뒤 다시 열어 주세요.</p>', 503); }
 }
 

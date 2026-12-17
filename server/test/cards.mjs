@@ -81,6 +81,10 @@ try {
   const v1 = hx(), w1 = await go(v1, 2); ok(vis().length === 1 && /^:wave: \*[가-힣 ]+\* 님이 2번 방에 들어왔어요 \(지금 이 방에 1명, 오늘 1번째 방문\)$/.test(vis()[0]), '새 방문 알림: ' + vis()[0]); ok(!hooks.join().includes(v1), '알림에 브라우저 값 없음');
   w1.close(); await zz(300); const w2 = await go(v1, 1); ok(vis().length === 1, '바로 다시 오거나 방을 옮기면 알리지 않음'); const w3 = await go(hx(), 1); ok(vis().length === 2 && vis()[1].includes('지금 이 방에 2명, 오늘 2번째'), '다른 사람은 알림');
   w2.close(); await zz(3400); const w4 = await go(v1, 3); ok(vis().length === 3 && vis()[2].includes('3번 방'), '한참 뒤에 다시 오면 새 방문'); w3.close(); w4.close(); await zz(300);
+  const sw = d => ad('', { cookie, body:'do=' + d }), pg = async () => (await ad('', { cookie })).t; ok((await pg()).includes('입장 알림 켜짐') && (await pg()).includes('하루 통계 켜짐'), '처음에는 둘 다 켜짐');
+  await ad('', { body:'do=visit:off' }); ok((await pg()).includes('입장 알림 켜짐'), '로그인 없이는 못 끔');
+  const off = await sw('visit:off'); ok(off.s === 303 && !off.c && (await pg()).includes('입장 알림 꺼짐') && (await pg()).includes('하루 통계 켜짐'), '입장 알림만 끄기, 로그인은 유지'); const before = vis().length, w5 = await go(hx(), 1); ok(vis().length === before, '끄면 입장 알림이 안 옴'); w5.close();
+  await sw('visit:on'); await sw('toString:off'); const w6 = await go(hx(), 1); ok(vis().length === before + 1 && vis().at(-1).includes('오늘 5번째'), '다시 켜면 오고, 꺼진 동안의 방문도 세었음'); w6.close(); await zz(300);
 
   console.log('횟수 제한');
   const me = bid(); let last; for (let i = 0; i < 21; i++) last = await call('/card', card({ bid:me })); ok(last.s === 429, '브라우저당 하루 20장');
@@ -98,7 +102,7 @@ try {
   console.log('25일이 된 뒤'); await up({ UNLOCK_AT:'1000' }); ok((await call('/card/' + x.id)).j.card.msg === '비밀 편지', '잠긴 카드가 열림'); await down();
   console.log('하루 통계'); const D = (o => new Date(Date.now() + 9*3600e3 + o).toISOString().slice(0, 10)), sql = c => execFileSync('npx', ['wrangler', 'd1', 'execute', 'starlight-cards', '--local', '--persist-to', dir, '--command', c], { stdio:'ignore', env:{ ...process.env, CI:'1' } });
   sql(`UPDATE stat SET day = '${D(-864e5)}'; UPDATE candle SET day = '${D(-864e5)}'; UPDATE card SET at = at - 86400000`); await up(); hooks.length = 0; await fetch(BASE + '/__scheduled?cron=5+15+*+*+*'); await new Promise(r => setTimeout(r, 600)); const rep1 = hooks[0] || '';
-  console.log(rep1.replace(/^/gm, '       ')); ok(hooks.length === 1 && rep1.includes('방문 3회* (브라우저 기준 2명)') && rep1.includes('1번 1 · 2번 1 · 3번 1') && /트리에 공개 1\d장\) · 켜진 초 41개 · 카드 신고 \d건/.test(rep1), '어제 통계 한 건'); ok((await call('/card/' + x.id)).s === 200, '통계를 보내도 카드는 그대로'); await down();
+  console.log(rep1.replace(/^/gm, '       ')); ok(hooks.length === 1 && rep1.includes('방문 5회* (브라우저 기준 4명)') && rep1.includes('1번 3 · 2번 1 · 3번 1') && /트리에 공개 1\d장\) · 켜진 초 41개 · 카드 신고 \d건/.test(rep1), '어제 통계 한 건'); ok((await call('/card/' + x.id)).s === 200, '통계를 보내도 카드는 그대로'); await down(); sql("INSERT INTO setting(k, v) VALUES('alarm:daily', 'off') ON CONFLICT(k) DO UPDATE SET v = 'off'"); await up(); hooks.length = 0; await fetch(BASE + '/__scheduled?cron=5+15+*+*+*'); await new Promise(r => setTimeout(r, 600)); ok(hooks.length === 0, '하루 통계를 끄면 안 옴'); await down();
   console.log('보관 기간이 끝난 뒤'); await up({ CLOSE_AT:'1000' });
   ok((await call('/card/' + x.id)).s === 410 && (await call('/card', card())).s === 410 && (await call('/tree')).s === 410, '카드는 닫힘'); ok((await call('/candle')).s === 200, '초는 그대로');
   await fetch(BASE + '/__scheduled?cron=5+15+*+*+*'); await down(); await up(); ok((await call('/card/' + x.id)).s === 404 && (await call('/tree')).j.items.length === 0, '매일 정리가 카드를 지움'); await down();

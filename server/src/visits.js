@@ -8,6 +8,11 @@ export const NICK_A = ['고요한', '포근한', '반짝이는', '따뜻한', '�
 export const NICK_B = ['촛불', '종소리', '별', '눈송이', '트리', '리스', '솔방울', '호랑가시', '오르간', '등불', '벽난로', '양초', '눈사람', '사슴', '별빛', '장갑', '목도리', '창문', '캐럴', '코코아'];
 const ALERTS = 300;   // 하루 알림 수. 넘으면 통계만 센다(장난으로 채널이 넘치는 것도 막는다)
 
+// 관리자 페이지에서 켜고 끄는 슬랙 알림. 꺼도 숫자는 계속 센다. 카드 신고 알림은 끌 수 없다
+export const ALARMS = { visit:['입장 알림', '누가 들어올 때마다'], daily:['하루 통계', '매일 밤 0시 5분에 어제 숫자'] };
+export async function alarms(env){ const off = new Set((await env.DB.prepare("SELECT k FROM setting WHERE v = 'off'").all()).results.map(r => r.k)); return Object.fromEntries(Object.keys(ALARMS).map(k => [k, !off.has('alarm:' + k)])); }
+export const setAlarm = (env, k, on) => env.DB.prepare('INSERT INTO setting(k, v) VALUES(?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?2').bind('alarm:' + k, on ? 'on' : 'off').run();
+
 export async function count(env, k, day = seoulDay()){ return (await env.DB.prepare('INSERT INTO stat(day, k, n) VALUES(?1, ?2, 1) ON CONFLICT(day, k) DO UPDATE SET n = n + 1 RETURNING n').bind(day, k).first()).n; }
 
 // 입장. who: 브라우저 값. 돌려주는 값은 나갈 때 visitLeave에 그대로 넘긴다
@@ -19,6 +24,7 @@ export async function visitJoin(env, key, { room, nick, here }){
   if (last && now - last < gap) return;
   if (!last) await count(env, 'people', day);
   await count(env, 'room' + room, day); const n = await count(env, 'visits', day);
+  if (!(await alarms(env)).visit) return;
   if (n < ALERTS) await slack(env, `:wave: *${NICK_A[nick[0]]} ${NICK_B[nick[1]]}* 님이 ${room}번 방에 들어왔어요 (지금 이 방에 ${here}명, 오늘 ${n}번째 방문)`, 'visit');
   else if (n === ALERTS) await slack(env, `:wave: 오늘 방문이 ${n}회를 넘어 입장 알림을 쉽니다. 하루 통계는 그대로 보내 드려요.`, 'visit');
 }
@@ -27,6 +33,7 @@ export const visitLeave = (env, key) => env.DB.prepare('UPDATE limits SET n = ?2
 
 // 하루 통계. 00:05에 돌기 때문에 방금 끝난 어제 것을 보낸다
 export async function dayReport(env, now = Date.now()){
+  if (!(await alarms(env)).daily) return;
   const day = seoulDay(now - 864e5), from = Date.parse(day + 'T00:00:00+09:00');
   const [{ results }, cards, candle] = await Promise.all([
     env.DB.prepare('SELECT k, n FROM stat WHERE day = ?1').bind(day).all(),
