@@ -123,6 +123,7 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 .entry .check{margin:0 0 14px}
 .entry .btn.main{width:100%;min-height:50px;font-size:18px}
 .entry .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:13px}
+.menu a{white-space:nowrap}.sheet.shot .row{margin:14px 0 6px}
 .foot a,.menu a{color:inherit;text-underline-offset:3px}.foot a{display:inline-block;padding:13px 0}
 .foot .seg{display:flex;gap:2px;margin:0 -8px 0 0}.foot .seg span{border-color:transparent;padding:4px 8px;font-size:14px}
 .sheet .alone{padding:11px 12px;border-radius:10px;background:rgba(255,217,138,.13);color:#ffe5ae;font-size:14px;line-height:1.5}
@@ -145,6 +146,19 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 .bubble.fade{opacity:0}
 .sr{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #menuBtn{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid rgba(246,239,224,.3);border-radius:50%;background:rgba(19,26,56,.72);color:var(--ink);cursor:pointer}
+#photoBtn{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 56px);display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid rgba(246,239,224,.3);border-radius:50%;background:rgba(19,26,56,.72);color:var(--ink);cursor:pointer}
+#photoBtn:hover{background:rgba(44,54,100,.95)}#photoBtn:focus-visible,#shutter:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#photoUI{position:fixed;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px 18px;padding:0 16px;pointer-events:none}
+#photoUI button{pointer-events:auto}#photoHint{position:fixed;left:16px;right:16px;top:max(22px,env(safe-area-inset-top));margin:0;text-align:center;font-size:15px;line-height:1.5;word-break:keep-all;text-shadow:0 1px 6px #080a1e,0 0 2px #080a1e}
+#photoEnd{justify-self:end;background:rgba(19,26,56,.72)}
+#shutter{width:70px;height:70px;padding:0;border:4px solid #fffaf0;border-radius:50%;background:var(--gold);background-clip:content-box;padding:4px;cursor:pointer}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.on{animation:flash .45s ease-out}@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.sheet.shot{width:auto;max-width:min(92vw,560px);text-align:center}.shot img{display:block;max-width:100%;max-height:min(58vh,620px);margin:0 auto 12px;border-radius:6px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}.sheet.shot p{margin:0;font-size:14px}
+.ad{display:flex;align-items:center;gap:14px;box-sizing:border-box;width:var(--w,auto);margin-top:18px;padding:10px 12px;border:1px solid rgba(246,239,224,.22);border-radius:10px;background:#1d2650;color:var(--ink);font-size:14px;line-height:1.5;text-align:left;text-decoration:none;word-break:keep-all}
+.ad:hover{background:#263163}.ad:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.ad>span{flex:1}.ad small{font-family:system-ui,sans-serif}.ad b{display:inline-block;margin-top:6px;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.ad img{flex:none;width:92px;height:92px;border-radius:4px;image-rendering:pixelated}@media (hover:none),(pointer:coarse){.ad img{display:none}}
+@media (hover:hover){.sheet:has(.ad) .card.open .inside{height:max(calc(var(--w)*.5),min(38vh,330px,calc(100vh - var(--w)*.75 - 270px)))}}   /* PC: 낮은 화면에서도 배너가 잘리지 않게 */
+a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none}
 #menuBtn:hover{background:rgba(44,54,100,.95)}#menuBtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sheet .two-btn{margin:0 0 20px}.menu .q{margin:0 0 6px}.menu .check{margin:0 0 18px}
 .menu ul{margin:0 0 18px;padding:0 0 0 18px;font-size:15px;line-height:1.75;color:#d3d5e6}
@@ -167,6 +181,9 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 <p id="line" aria-live="polite"></p>
 <div id="prayBar"><span id="prayTime"></span><button id="prayEnd" class="btn" type="button"></button></div>
 <button id="menuBtn" type="button" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+<button id="photoBtn" type="button" hidden><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.2h3.6L8 5h6l1.4 2.2H19v10H3z"/><circle cx="11" cy="12" r="3.2"/></svg></button>
+<div id="photoUI" hidden><p id="photoHint"></p><button id="photoEnd" class="btn" type="button"></button><button id="shutter" type="button"></button></div>
+<div id="flash"></div>
 <div id="toast" role="status"></div>
 <h1 id="brand" hidden></h1>
 <div id="panel" hidden></div>
@@ -195,6 +212,8 @@ const params = new URLSearchParams(location.search);
 /* ---------- 문구표: 화면 글자는 여기에만 둔다 ---------- */
 const STR = {
   ko:{ title:'별빛 성당', loading:'별빛 성당으로 가는 길…',
+    photo:'사진 찍기', photoHint:'끌어서 방향을, 두 손가락이나 휠로 크기를 맞춰요.', shoot:'찍기', photoDone:'사진이 나왔어요', photoSave:'저장하기', photoAgain:'다시 찍기', photoTip:'저장이 안 되면 사진을 길게 눌러 저장해 주세요.', photoHold:'사진을 길게 눌러 저장해 주세요.', photoFail:'사진을 만들지 못했어요. 다시 찍어 주세요.',
+    adText:'한국에서 일자리를 찾고 있나요? 다잡아에서 시작해요.', adGo:'다잡아 보기', adPray:'새해에는 좋은 일자리를 잡으세요 · 다잡아', makers:'만든 사람들', madeBy:'별빛 성당은 다잡아 팀이 만들었어요.', adQr:'다잡아로 가는 QR 코드',
     soundOn:'캐럴 켜기', soundNote:'메뉴에서 언제든 끌 수 있어요.', hymn:'오르간 성가 함께 듣기',
     scarfQ:'목도리 색', scarfs:{ red:'빨강', green:'초록', gold:'금색' }, roomQ:'어느 방으로 갈까요?', room:n => `${n}번 방`, seats:(n, cap) => n >= cap ? '꽉 찼어요' : `${n}/${cap}명`, checking:'확인 중', again2:'새로고침', roomsFull:'지금은 세 방이 모두 꽉 찼어요. 혼자 둘러보는 동안 자리가 나면 함께 보여요.', roomsFail:'다른 사람과 연결하지 못했어요. 혼자 둘러볼 수 있고, 연결되면 함께 보여요.', enterGo:'들어가기', aloneGo:'혼자 둘러보기', ask:'문의하기', langQ:'언어',
     nickA:['고요한', '포근한', '반짝이는', '따뜻한', '은은한', '다정한', '맑은', '하얀', '잔잔한', '느긋한', '수줍은', '환한', '겨울밤의', '눈 맞은', '새벽의', '기쁜', '작은', '푸른', '졸린', '노래하는'],
@@ -218,6 +237,8 @@ const STR = {
     keepSub:'나중에 카드를 지우려면 관리 링크를 따로 보관해 주세요. 받는 사람에게는 보내지 마세요.', keep:'관리 링크 복사', keepLink:'관리 링크', mine:'내가 보낸 카드', del:'카드 지우기', delAsk:'이 카드를 지울까요?', delSub:'받은 사람도 더는 볼 수 없고, 되돌릴 수 없어요.', delYes:'지우기', cancel:'그만두기', delDone:'카드를 지웠어요', delFail:'지우지 못했어요. 잠시 뒤 다시 해 주세요.',
     report:'신고하기', reportAsk:'이 카드를 신고할까요?', reportSub:'운영자가 내용을 확인하고, 문제가 있으면 카드를 내려요.', reportYes:'신고', reportDone:'신고를 받았어요. 확인할게요.', reportFail:'신고하지 못했어요. 잠시 뒤 다시 해 주세요.' },
   en:{ title:'Starlight Cathedral', loading:'On the way to Starlight Cathedral…',
+    photo:'Take a photo', photoHint:'Drag to turn. Pinch or scroll to zoom.', shoot:'Take photo', photoDone:'Your photo is ready', photoSave:'Save', photoAgain:'Retake', photoTip:'If saving does not work, press and hold the photo.', photoHold:'Press and hold the photo to save it.', photoFail:'The photo could not be made. Please try again.',
+    adText:'Looking for a job in Korea? Start with Dajoba.', adGo:'Visit Dajoba', adPray:'Find a good job in the new year · Dajoba', makers:'Made by', madeBy:'Starlight Cathedral was made by the Dajoba team.', adQr:'QR code to Dajoba',
     soundOn:'Play carols', soundNote:'You can turn it off in the menu.', hymn:'Play organ hymns',
     scarfQ:'Scarf color', scarfs:{ red:'Red', green:'Green', gold:'Gold' }, roomQ:'Which room?', room:n => `Room ${n}`, seats:(n, cap) => n >= cap ? 'Full' : `${n} of ${cap}`, checking:'Checking', again2:'Refresh', roomsFull:'All three rooms are full. Look around on your own, and others will appear when a place opens.', roomsFail:'We could not connect you with others. You can look around on your own, and they will appear once connected.', enterGo:'Enter', aloneGo:'Look around alone', ask:'Contact', langQ:'Language',
     nickA:['Quiet', 'Cozy', 'Twinkling', 'Warm', 'Gentle', 'Kind', 'Clear', 'Snowy', 'Calm', 'Easygoing', 'Shy', 'Bright', 'Wintry', 'Frosty', 'Early', 'Merry', 'Little', 'Blue', 'Sleepy', 'Singing'],
@@ -291,12 +312,12 @@ const TOON_K = 0.37;   // 툰 색은 미리 어둡게: 안 그러면 빛을 받�
 const tcol = h => col(h).multiplyScalar(TOON_K);
 
 /* 내 캐릭터가 나무·기둥 뒤로 가면, 앞을 가린 것만 내 주변을 성기게 뚫어서 보이게 한다 */
-const hole = { uC:{value:new T.Vector2(-999, -999)}, uR:{value:60}, uZ:{value:0}, uV:{value:new T.Vector2(1, 1)} };
-const HOLE_HEAD = 'uniform vec2 uC; uniform float uR; uniform float uZ;\n';
+const hole = { uC:{value:new T.Vector2(-999, -999)}, uR:{value:60}, uZ:{value:0}, uV:{value:new T.Vector2(1, 1)}, uF:{value:0} };   // uF: 발의 화면 높이. 그보다 아래 있는 계단은 나를 가린 것이 아니다
+const HOLE_HEAD = 'uniform vec2 uC; uniform float uR; uniform float uZ; uniform float uF;\n';
 const HOLE_CODE = `{
   float vz = ${(NEAR*FAR).toFixed(1)}/(${FAR.toFixed(1)} - ${(FAR - NEAR).toFixed(1)}*gl_FragCoord.z);
   float hd = length(gl_FragCoord.xy - uC)/uR;
-  if (vz < uZ - 0.7 && hd < 1.0){
+  if (vz < uZ - 0.7 && hd < 1.0 && gl_FragCoord.y > uF){
     vec2 p = mod(floor(gl_FragCoord.xy/2.0), 2.0);
     float th = (p.x*2.0 + abs(p.x - p.y)*1.0 + 0.5)/4.0;
     if (th > smoothstep(0.55, 1.0, hd)*0.9 + 0.08) discard;
@@ -458,7 +479,7 @@ const PLACES = {
     gate:{ x:3.4, z:-11, r:0.75, sign:[3.4, 3.05, -11.6], to:'nave', label:'enter', near:6 },
     cam:{ pitch:0.44, d:12.7, ahead:4.2, up:1.9, box:[-19, 20, -11.2, 30, 40] }, sun:[0, 0], bg:0x1b2550, fog:[0x28356b, 26, 105],
     hemi:[0xa9bcff, 0x8f9fd8, 0.62], key:[0xd5e0ff, 1.35, [-9, 17, 13]] },
-  nave:{ walk:{ x0:-9.7, x1:9.7, z0:-13.4, z1:23.6 }, obstacles:[], spawn:[0, 15, PI], back:[0, 15, PI],
+  nave:{ walk:{ x0:-9.7, x1:9.7, z0:-14.4, z1:23.6 }, obstacles:[], spawn:[0, 15, PI], back:[0, 15, PI],
     gate:{ x:0, z:23.4, r:0.8, sign:[0, 3.5, 23.7], to:'plaza', label:'leave', near:9.5 },
     // box: 카메라가 벽을 뚫고 나가지 않게 [x0, x1, z0, z1, 최고 높이]
     cam:{ pitch:0.4, d:11.2, ahead:4.6, up:2.1, box:[-9.8, 9.8, -16.3, 23.3, 7.2] }, sun:[0, 3.5], bg:0x2a3a78, fog:[0x6f6275, 34, 120],
@@ -766,14 +787,15 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
 
   /* 제대 */
   ST.add(box(8, 0.16, 4.6), 0, 0, Z0 + 2.3, '#a89690'); ST.add(box(7, 0.16, 3.9), 0, 0.16, Z0 + 1.95, '#b8a69e');
-  B.add(box(1.5, 0.014, 4.4), 0, 0.318, Z0 + 2.2, '#9c3336');
+  B.add(box(1.5, 0.014, 3.9), 0, 0.318, Z0 + 1.96, '#9c3336'); B.add(box(1.5, 0.16, 0.014), 0, 0.17, Z0 + 3.91, '#872b2f'); B.add(box(1.5, 0.014, 0.7), 0, 0.158, Z0 + 4.26, '#9c3336'); B.add(box(1.5, 0.16, 0.014), 0, 0.01, Z0 + 4.61, '#872b2f');
   B.add(box(2.6, 0.82, 0.9), 0, 0.32, Z0 + 1.9, LIGHT); B.add(box(2.9, 0.1, 1.1), 0, 1.14, Z0 + 1.9, '#f6eee2'); B.add(box(0.7, 0.75, 0.02), 0, 0.46, Z0 + 2.47, '#f6eee2'); B.add(starGeo(8, 0.2, 0.09, 0.03), 0, 0.85, Z0 + 2.49, GOLD);
   B.add(box(0.09, 1.5, 0.07), 0, 1.3, Z0 + 0.55, GOLD); B.add(box(0.8, 0.09, 0.07), 0, 2.25, Z0 + 0.55, GOLD);
   const candle = (x, y, z, h, lit = true) => { B.add(cyl(0.035, 0.04, h, 7), x, y, z, '#fbf1dc'); if (lit){ L.add(new T.ConeGeometry(0.025, 0.09, 6), x, y + h + 0.06, z, '#fff0b0'); glows.push([x, y + h + 0.07, z, 0.75, '#c8782e', 0.3]); } };
   [-1.15, -0.85, 0.85, 1.15].forEach((x, i) => { B.add(cyl(0.05, 0.1, 0.12, 8), x, 1.24, Z0 + 1.9, GOLD); candle(x, 1.36, Z0 + 1.9, i % 3 ? 0.26 : 0.38); });
   [-3, 3].forEach(x => { B.add(cyl(0.16, 0.24, 0.12, 8), x, 0.32, Z0 + 2.6, GOLD); B.add(cyl(0.035, 0.035, 1.2, 8), x, 0.4, Z0 + 2.6, GOLD); B.add(cyl(0.13, 0.06, 0.08, 8), x, 1.6, Z0 + 2.6, GOLD); candle(x, 1.68, Z0 + 2.6, 0.5); });
   pool.push({ x:0, z:Z0 + 3, w:9, c:'#ffa850', k:0.5, y:0.34 });
-  OB.push({ x:0, z:Z0 + 2.3, w:8, d:4.6 });
+  OB.push({ x:0, z:Z0 + 1.25, w:8, d:2.5 }, { x:-3, z:Z0 + 2.6, r:0.16 }, { x:3, z:Z0 + 2.6, r:0.16 });   // 제대 앞까지 올라갈 수 있다
+  P.floor = (x, z) => z < Z0 + 3.95 && Math.abs(x) < 3.55 ? 0.32 : z < Z0 + 4.65 && Math.abs(x) < 4.05 ? 0.16 : 0;   // 단 두 칸의 높이
 
   /* 왼쪽: 성모상과 초 봉헌대 */
   const MX = -8, MZ = Z0 + 1.7;
@@ -787,17 +809,18 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
   [-1, 1].forEach(s => B.add(cyl(0.04, 0.07, 0.36, 7), MX + s*0.17, 1.98, MZ + 0.1, ROBE, { rx:0.75, rz:s*0.62 })); B.add(ball(0.06, 8), MX, 2.22, MZ + 0.31, '#f3ddcb', { sy:1.5 });
   for (let i = 0; i < 9; i++){ const a = i/8*PI; L.add(ball(0.028, 6), MX + Math.cos(a)*0.34, 2.6 + Math.sin(a)*0.34, MZ - 0.1, '#ffe7a8'); glows.push([MX + Math.cos(a)*0.34, 2.6 + Math.sin(a)*0.34, MZ, 0.3, '#8a6a2a', 0.5]); }
   P.candles = [];
-  for (let r = 0; r < 3; r++){ B.add(box(1.9, 0.06, 0.24), MX, 0.5 + r*0.2, MZ + 1.5 - r*0.26, '#4a3a3a'); for (let i = 0; i < 9; i++){ const x = MX - 0.8 + i*0.2, y = 0.56 + r*0.2, z = MZ + 1.5 - r*0.26; B.add(cyl(0.05, 0.04, 0.09, 7), x, y, z, '#b23a40'); P.candles.push([x, y + 0.09, z]); } }
-  [-0.9, 0.9].forEach(x => [0.95, 1.55].forEach(z => B.add(cyl(0.025, 0.025, z < 1 ? 0.9 : 0.5, 6), MX + x, 0, MZ + z, '#4a3a3a')));
+  const ROW = 15, SW = 3.3;   // 한 줄 초 수, 봉헌대 폭
+  for (let r = 0; r < 3; r++){ B.add(box(SW, 0.06, 0.24), MX, 0.5 + r*0.2, MZ + 1.5 - r*0.26, '#4a3a3a'); for (let i = 0; i < ROW; i++){ const x = MX + (i - (ROW - 1)/2)*0.215, y = 0.56 + r*0.2, z = MZ + 1.5 - r*0.26; B.add(cyl(0.05, 0.04, 0.09, 7), x, y, z, '#b23a40'); P.candles.push([x, y + 0.09, z]); } }
+  [-SW/2 + 0.05, 0, SW/2 - 0.05].forEach(x => [0.95, 1.55].forEach(z => B.add(cyl(0.025, 0.025, z < 1 ? 0.9 : 0.5, 6), MX + x, 0, MZ + z, '#4a3a3a')));
   /* 봉헌 초의 불꽃: 켜지는 순서대로 한 덩어리에 담고, 앞에서부터 몇 개까지 그릴지만 바꾼다 */
-  const order = P.candles.map((c, i) => [(i*7) % 27, c]).sort((a, b) => a[0] - b[0]).map(o => o[1]), FM = new Batch(litM, true);
+  const order = P.candles.map((c, i) => [(i*17) % P.candles.length, c]).sort((a, b) => a[0] - b[0]).map(o => o[1]), FM = new Batch(litM, true);
   order.forEach(([x, y, z]) => FM.add(new T.ConeGeometry(0.022, 0.08, 6), x, y + 0.04, z, '#fff0b0'));
-  const flames = FM.mesh(G, false), flameV = FM.p.length/3/27, fGlow = glowPoints(order.map(([x, y, z]) => [x, y + 0.05, z, 0.55, '#c8782e', 0.35]), G);
+  const flames = FM.mesh(G, false), flameV = FM.p.length/3/order.length, fGlow = glowPoints(order.map(([x, y, z]) => [x, y + 0.05, z, 0.55, '#c8782e', 0.35]), G);
   const fresh = new T.Group(); fresh.visible = false; G.add(fresh); { const one = new Batch(litM, true); one.add(new T.ConeGeometry(0.022, 0.08, 6), 0, 0.04, 0, '#fff0b0'); one.mesh(fresh, false); } const freshGlow = glowPoints([[0, 0.05, 0, 1.1, '#f0a040', 0.2]], fresh); freshGlow.gain.value = 0;
   P.flames = { order, fresh, glow:freshGlow.gain, show(n){ flames.geometry.setDrawRange(0, n*flameV); fGlow.geometry.setDrawRange(0, n); } };
-  pool.push({ x:MX, z:MZ + 2.2, w:4.4, c:'#ff9c48', k:0.55 }, { x:MX, y:2.2, z:MZ - 0.55, w:2.6, d:3.2, c:'#ffb868', k:0.3, rx:0 });
-  OB.push({ x:MX, z:MZ + 0.5, w:2.2, d:2.4 });
-  const standHit = new T.Mesh(box(2.2, 3, 2.4), new T.MeshBasicMaterial({ visible:false })); standHit.position.set(MX, 0, MZ + 0.5); G.add(standHit); P.stand = { x:MX, z:MZ + 1.98, hit:standHit };
+  pool.push({ x:MX, z:MZ + 2.2, w:5.6, c:'#ff9c48', k:0.55 }, { x:MX, y:2.2, z:MZ - 0.55, w:2.6, d:3.2, c:'#ffb868', k:0.3, rx:0 });
+  OB.push({ x:MX, z:MZ + 0.5, w:SW + 0.2, d:2.4 });
+  const standHit = new T.Mesh(box(SW + 0.2, 3, 2.4), new T.MeshBasicMaterial({ visible:false })); standHit.position.set(MX, 0, MZ + 0.5); G.add(standHit); P.stand = { x:MX, w:SW/2 - 0.2, z:MZ + 1.98, hit:standHit };
 
   /* 오른쪽: 구유 */
   const CX = 8, CZ = Z0 + 2.1;
@@ -883,9 +906,10 @@ function dressAvatar(av, look){ av.look = { scarf:safeScarf(look && look.scarf) 
 function removeAvatar(av){ scene.remove(av.holder); }
 
 const _v = new V3(), _q = new Q(), _e = new T.Euler();
+const floorAt = (at, x, z) => PLACES[at].floor ? PLACES[at].floor(x, z) : 0;
 function animateAvatar(av, dt){
   const pose = POSES[av.pose] || POSES.stand, k = 1 - Math.exp(-10*dt), sw = Math.sin(av.walkPhase)*av.moveAmp;
-  av.breath += dt;
+  av.breath += dt; const H = av.holder.position; H.y += (floorAt(av === me ? place : av.place, H.x, H.z) - H.y)*(1 - Math.exp(-14*dt));   // 계단
   av.shadow.visible = av.pose !== 'sit' && av.pose !== 'pray';   // 앉으면 의자 밑으로 비쳐 얼룩처럼 보인다
   _v.set(pose.p[0], pose.p[1] + Math.abs(Math.cos(av.walkPhase))*0.028*av.moveAmp, pose.p[2]);
   av.char.position.lerp(_v, k); av.char.quaternion.slerp(pose.q, k);
@@ -931,6 +955,18 @@ function placeMe(name, [x, z, ry]){
   camSnap = true; yaw = 0; pitch = P.cam.pitch;
 }
 // 모두 같은 자리에서 시작하므로 조금씩 비켜 세운다
+/* 제대 뒤, 십자가 앞에서 사람들을 바라보는 신부님. 배경이라 움직이거나 말하지 않고 이름표도 없다. 예식을 흉내 내는 동작은 넣지 않는다 */
+{ const P = PLACES.nave, b = new Batch(avM('#e0b458', '#f7ecd2'), true), L3 = pts => new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), 24), GOLDY = '#dca844', WHITE = '#fffaf0', CAPE = '#f7e9c6', HAIR = '#a39a94';
+  b.add(L3([[0.245, 0], [0.25, 0.02], [0.215, 0.3], [0.17, 0.6], [0, 0.62]]), 0, 0, 0, WHITE, { sz:0.84 });
+  b.add(L3([[0.285, 0.2], [0.29, 0.215], [0.265, 0.36], [0.215, 0.56], [0.15, 0.72], [0.075, 0.8], [0, 0.81]]), 0, 0, 0, CAPE, { sz:0.86 }); b.add(new T.TorusGeometry(0.283, 0.014, 6, 32).rotateX(PI/2), 0, 0.212, 0, GOLDY, { sz:0.86 });
+  b.add(new T.BoxGeometry(0.075, 0.26, 0.012), 0, 0.335, 0.24, GOLDY, { rx:-0.16 });
+  [-1, 1].forEach(s => { b.add(new T.CylinderGeometry(0.062, 0.085, 0.3, 14), s*0.13, 0.55, 0.15, CAPE, { rx:1.05, rz:s*0.62 }); b.add(new T.CylinderGeometry(0.04, 0.045, 0.08, 10), s*0.045, 0.51, 0.255, WHITE, { rx:1.1, rz:s*0.6 }); b.add(new T.SphereGeometry(0.036, 12, 10), s*0.016, 0.545, 0.29, SKIN, { sy:1.7, sx:0.6 }); });
+  b.add(new T.TorusGeometry(0.082, 0.028, 8, 20).rotateX(PI/2), 0, 0.8, 0.005, WHITE); b.add(new T.SphereGeometry(0.165, 22, 16), 0, 0.965, 0, SKIN, { sy:0.97 });
+  b.add(new T.SphereGeometry(0.176, 22, 14, 0, PI*2, 0, PI*0.5), 0, 0.972, -0.016, HAIR, { rx:-0.42 }); b.add(new T.SphereGeometry(0.174, 20, 12, PI*0.06, PI*0.88, PI*0.3, PI*0.42).rotateY(PI), 0, 0.965, 0, HAIR);
+  [-1, 1].forEach(s => { b.add(new T.SphereGeometry(0.0185, 10, 8), s*0.058, 0.957, 0.15, '#3a2a3a', { sy:1.35, sz:0.5 }); b.add(new T.SphereGeometry(0.03, 10, 8), s*0.1, 0.92, 0.118, '#ffab9a', { sy:0.62, sz:0.5, ry:s*0.65 }); });
+  b.add(new T.BoxGeometry(1.4, 0.42, 0.62), 0, -0.21, 0, '#a89690');   // 제대에 가리지 않게 딛고 선 단
+  const g = new T.Group(), sh = new T.Mesh(AV_GEO.shadow, shadowM); b.mesh(g, false); sh.position.y = 0.025; sh.renderOrder = 3; g.add(sh); g.position.set(0, 0.8, -16.02); g.scale.setScalar(1.14); P.group.add(g); }
+
 function aside(at, [x, z, ry]){ if (net.on) for (let i = 0; i < 20; i++){ const a = Math.random()*PI*2, d = Math.random()*1.3, X = x + Math.sin(a)*d, Z = z + Math.cos(a)*d; if (walkable(X, Z, at)) return [X, Z, ry]; } return [x, z, ry]; }
 function go(name){ if (!fade) fade = { t:0, to:name, done:false }; path = null; arrive = null; }
 
@@ -1015,9 +1051,9 @@ function updateCamera(dt){
   camera.updateMatrixWorld();
   const P = PLACES[place]; if (P.sky) P.sky.position.copy(camera.position); if (P.snow) P.snow.value.copy(camTarget);
   // 나를 가린 것 뚫기
-  _p.set(p.x, 0.62, p.z).applyMatrix4(camera.matrixWorldInverse); const d = -_p.z; _p.applyMatrix4(camera.projectionMatrix);
+  _v.set(p.x, p.y, p.z).project(camera); _p.set(p.x, p.y + 0.62, p.z).applyMatrix4(camera.matrixWorldInverse); const d = -_p.z; _p.applyMatrix4(camera.projectionMatrix);
   const pr = renderer.getPixelRatio(); uPx.value = viewH*pr/(2*Math.tan(camera.fov*PI/360));
-  hole.uC.value.set((_p.x*0.5 + 0.5)*viewW*pr, (_p.y*0.5 + 0.5)*viewH*pr); hole.uV.value.set(viewW*pr, viewH*pr); hole.uZ.value = d; hole.uR.value = 1.05*uPx.value/d;
+  hole.uC.value.set((_p.x*0.5 + 0.5)*viewW*pr, (_p.y*0.5 + 0.5)*viewH*pr); hole.uV.value.set(viewW*pr, viewH*pr); hole.uF.value = (_v.y*0.5 + 0.5)*viewH*pr; hole.uZ.value = d; hole.uR.value = 1.05*uPx.value/d;
 }
 
 /* ---------- 매 프레임 ---------- */
@@ -1054,7 +1090,7 @@ function update(dt){
   }
   me.moveAmp += ((moved > 0 ? 1 : 0) - me.moveAmp)*(1 - Math.exp(-10*dt));
   me.walkPhase += dt*12.5*me.moveAmp;
-  me.pose = mode === 'walk' ? 'stand' : mode; ring.visible = mode !== 'pray';
+  me.pose = myPose(); ring.visible = mode !== 'pray' && mode !== 'photo';
   updateQuiet(dt); netTick(dt);
   animateAvatar(me, dt);
   others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); if (av.holder.visible = av.place === place) animateAvatar(av, dt); });
@@ -1063,7 +1099,7 @@ function update(dt){
 }
 
 /* 안내 버튼: 할 수 있는 일 가까이 가면 그 위에 뜬다 */
-const spotBox = document.getElementById('spots'), menuBtn = document.getElementById('menuBtn');
+const spotBox = document.getElementById('spots'), menuBtn = document.getElementById('menuBtn'), photoBtn = document.getElementById('photoBtn'), photoUI = document.getElementById('photoUI');
 const distTo = (x, z) => Math.hypot(me.holder.position.x - x, me.holder.position.z - z);
 const SPOTS = [
   { key:() => PLACES[place].gate.label, on:() => distTo(PLACES[place].gate.x, PLACES[place].gate.z) < PLACES[place].gate.near, at:() => PLACES[place].gate.sign, act:goGate },
@@ -1075,6 +1111,7 @@ const SPOTS = [
 SPOTS.forEach(s => { s.el = document.createElement('button'); s.el.type = 'button'; s.el.className = 'spot'; s.el.hidden = true; s.el.addEventListener('click', () => { if (!fade && !uiOpen && mode === 'walk') s.act(); }); spotBox.appendChild(s.el); });
 function updateSpots(){
   const idle = entered && !fade && !debugCam && !uiOpen && mode === 'walk'; if (menuBtn.hidden === idle) menuBtn.hidden = !idle;
+  const snap = idle && place === 'plaza', framing = mode === 'photo' && !uiOpen; if (photoBtn.hidden === snap) photoBtn.hidden = !snap; if (photoUI.hidden === framing) photoUI.hidden = !framing;
   SPOTS.forEach(s => {
     const on = !!(idle && s.on()); if (s.el.hidden === on) s.el.hidden = !on; if (!on) return;
     const k = s.key(); if (s.text !== k){ s.text = k; s.el.textContent = tr(k); }
@@ -1092,6 +1129,7 @@ function freeSeat(x, z){ let b = null, bd = 1e9; PLACES.nave.seats.forEach((s, i
 function goSeat(s){ walkTo(s.x, s.front, false, () => { if (distTo(s.x, s.front) > 0.5) return; if (taken.has(PLACES.nave.seats.indexOf(s))) toast(tr('seatTaken')); else sitDown(s); }); }
 function sitDown(s){ seat = s; mode = 'sit'; path = null; openPray(); }
 function standUp(){ if (!seat) return; const s = seat; resetMode(); me.holder.position.set(s.x, 0, s.front); }
+const myPose = () => mode === 'walk' || mode === 'photo' ? 'stand' : mode;
 function resetMode(){
   if (prayer) endPrayer();
   mode = 'walk'; seat = null; lighting = null; viewGoal = null;
@@ -1134,7 +1172,7 @@ function openPanel(label, kids, { esc = null, cls = '', closeBtn = true } = {}){
   panelEl.replaceChildren(box); panelEl.hidden = false; box.focus({ preventScroll:true }); return box;
 }
 function closePanel(){ uiOpen = false; onEsc = null; panelEl.hidden = true; panelEl.replaceChildren(); if (focus0 && focus0.isConnected && focus0 !== document.body) focus0.focus({ preventScroll:true }); focus0 = null; if (!entered) setTimeout(() => { if (!uiOpen && !entered) openEntry(); }, 400); }   // 카드부터 본 사람은 창을 닫으면 첫 화면으로
-window.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing){ if (onEsc){ e.preventDefault(); onEsc(); } else if (mode === 'pray') showPrayBar(); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing){ if (onEsc){ e.preventDefault(); onEsc(); } else if (mode === 'pray') showPrayBar(); else if (mode === 'photo') endPhoto(); } });
 
 /* 기도 준비 */
 const PRAY_MIN = [1, 3, 5, 0];   // 0 = 자유
@@ -1181,7 +1219,7 @@ function finishPrayer(){
   endPrayer(); mode = 'sit'; if (view0){ viewGoal = view0.slice(); view0 = null; }
   const stay = () => { closePanel(); openPray(); };
   openPanel(tr('peace'), [el('h2', { className:'big', text:tr('peace') }), el('p', { text:tr('peaceSub') }),
-    el('div', { className:'col' }, btn('toCard', () => { closePanel(); toPlaza(openWriter); }, 'main'), btn('toPlaza', () => { closePanel(); toPlaza(); }), btn('stay', stay, 'text'))], { esc:stay, cls:'low center', closeBtn:false });
+    el('div', { className:'col' }, btn('toCard', () => { closePanel(); toPlaza(openWriter); }, 'main'), btn('toPlaza', () => { closePanel(); toPlaza(); }), btn('stay', stay, 'text')), dajobaLink('btn text', tr('adPray'))], { esc:stay, cls:'low center', closeBtn:false });
 }
 $('prayEnd').textContent = tr('finish');
 $('prayEnd').addEventListener('click', () => { if (prayer) finishPrayer(); });
@@ -1194,9 +1232,9 @@ const seoulDay = () => new Date(Date.now() + 9*3600e3).toISOString().slice(0, 10
 let litAll = 0, litDay = seoulDay(), litAt = 0;   // 오늘 모두가 켠 초(서버 합계). 서버가 안 되면 내가 켠 것만 더해 보인다
 const gotLit = r => { if (r && Number.isSafeInteger(r.n) && r.n >= 0){ litAll = r.n; litDay = seoulDay(); return true; } return false; };
 async function loadCandles(){ if (Date.now() - litAt < 60000 && litDay === seoulDay()) return; litAt = Date.now(); if (litDay !== seoulDay()){ litAll = 0; litDay = seoulDay(); } try { gotLit(await ask('/candle')); } catch {} if (!lighting) showCandles(); }
-const BASE_LIT = 9; let litNow = 0;
+const BASE_LIT = 15; let litNow = 0;
 function showCandles(){ litNow = Math.min(PLACES.nave.flames.order.length, BASE_LIT + litAll); PLACES.nave.flames.show(litNow); }
-function goCandle(){ const s = PLACES.nave.stand, F = PLACES.nave.flames, i = litNow < F.order.length ? litNow : Math.floor(Math.random()*F.order.length), x = clamp(F.order[i][0] + 0.12, s.x - 0.75, s.x + 0.75); walkTo(x, s.z, false, () => { if (distTo(x, s.z) < 0.6) startCandle(i); }); }
+function goCandle(){ const s = PLACES.nave.stand, F = PLACES.nave.flames, i = litNow < F.order.length ? litNow : Math.floor(Math.random()*F.order.length), x = clamp(F.order[i][0] + 0.12, s.x - s.w, s.x + s.w); walkTo(x, s.z, false, () => { if (distTo(x, s.z) < 0.6) startCandle(i); }); }
 function startCandle(i){ mode = 'light'; me.holder.rotation.y = PI; lighting = { t:0, i, done:false }; }
 function updateCandle(dt){
   const F = PLACES.nave.flames, L = lighting; L.t += dt; me.holder.rotation.y = angLerp(me.holder.rotation.y, PI, 1 - Math.exp(-10*dt));
@@ -1361,7 +1399,7 @@ function sentCard(c, { id, key }){
     el('div', { className:'col' },
       copyBtn('copy', url, () => { link.focus(); link.select(); }, 'main'),
       navigator.share ? btn('share', () => navigator.share({ title:tr('shareText'), url }).catch(() => {})) : null,
-      el('div', { className:'row mid' }, btn('saveImg', () => saveCard(c), 'text'), btn('again', openWriter, 'text'))),
+      el('div', { className:'row mid' }, btn('saveImg', () => saveCard(c, () => sentCard(c, { id, key })), 'text'), btn('again', openWriter, 'text'))),
     el('div', { className:'keep' }, el('p', { text:tr('keepSub') }), copyBtn('keep', mine, () => { link.value = mine; link.focus(); link.select(); }))], { esc:closePanel, cls:'center' });
 }
 /* 트리에 걸린 카드: 쓴 사람이 '트리에도 걸기'를 켠 것만 */
@@ -1410,7 +1448,42 @@ function cardImage(c){
   if (c.to){ x.font = F(700, 42); x.fillText(tr('dear', c.to), pad, y); y += top; } x.font = F(400, 38); rows.forEach(l => { x.fillText(l, pad, y); y += 60; }); if (c.from){ x.font = F(700, 38); x.textAlign = 'right'; x.fillText(tr('sign', c.from), W - pad, y + 46); }
   return cv;
 }
-function saveCard(c){ cardImage(c).toBlob(b => { const u = URL.createObjectURL(b), a = el('a', { href:u, download:'starlight-card.png' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }, 'image/png'); }
+const IN_APP = /KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent), PHONE = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// 그림 저장: 폰은 공유 창(갤러리에 바로 저장), 그 밖에는 내려받기
+async function savePicture(blob, name){
+  const file = new File([blob], name, { type:'image/png' });
+  if (PHONE && navigator.canShare && navigator.canShare({ files:[file] })){ try { await navigator.share({ files:[file] }); return; } catch (e){ if (e.name === 'AbortError') return; } }
+  const u = URL.createObjectURL(blob), a = el('a', { href:u, download:name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000);
+}
+// 카톡·인스타 안에서는 내려받기가 막혀 있어 그림을 띄우고 길게 누르게 한다
+function showPicture(blob, title, tip, back, ...buttons){ const u = URL.createObjectURL(blob), img = el('img', { src:u, alt:tr(title) }); setTimeout(() => URL.revokeObjectURL(u), 600000); return openPanel(tr(title), [img, el('p', { text:tr(tip) }), el('div', { className:'row mid' }, ...buttons)], { esc:back, cls:'shot', closeBtn:false }); }
+function saveCard(c, back){ cardImage(c).toBlob(b => { if (!b) return; if (IN_APP) showPicture(b, 'saveImg', 'photoHold', back, btn('back', back, 'main')); else savePicture(b, 'starlight-card.png'); }, 'image/png'); }
+
+/* ========== 사진 찍기 ==========
+   광장에서만. 이름표·말풍선·버튼 없이 풍경과 캐릭터만 담는다(다른 사람의 말이 사진에 남지 않게) */
+function startPhoto(){
+  if (mode !== 'walk' || fade || uiOpen) return; path = null; arrive = null; mode = 'photo'; view0 = [yaw, pitch, zoom]; viewGoal = [yaw, 0.16, 0.56]; me.holder.rotation.y = yaw + 0.25;   // 카메라를 바라본다
+}
+function endPhoto(){ if (mode !== 'photo') return; if (uiOpen) closePanel(); mode = 'walk'; viewGoal = view0; view0 = null; }
+function shoot(){
+  updateCamera(0); renderer.render(scene, camera);   // 그린 직후에 베껴야 한다
+  const src = renderer.domElement, c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0);
+  const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  c.toBlob(b => { if (mode !== 'photo') return; if (!b){ toast(tr('photoFail')); return; }
+    const name = `starlight-${new Date(Date.now() - new Date().getTimezoneOffset()*6e4).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}.png`;
+    showPicture(b, 'photoDone', IN_APP ? 'photoHold' : 'photoTip', closePanel, btn('photoAgain', closePanel), IN_APP ? null : btn('photoSave', () => savePicture(b, name), 'main')).append(btn('close', endPhoto, 'text')); }, 'image/png');
+}
+function photoText(){ photoBtn.setAttribute('aria-label', tr('photo')); photoBtn.title = tr('photo'); $('photoHint').textContent = tr('photoHint'); $('photoEnd').textContent = tr('close'); $('shutter').setAttribute('aria-label', tr('shoot')); }
+photoText(); photoBtn.addEventListener('click', startPhoto); $('photoEnd').addEventListener('click', endPhoto); $('shutter').addEventListener('click', shoot);
+
+/* ========== 다잡아 연결 ==========
+   받은 카드 화면, 기도를 마친 화면, 메뉴에만 둔다. 기도 중에는 넣지 않는다. 주소 끝의 표시로 다잡아가 방문자를 센다 */
+const DAJOBA = 'https://www.dajoba.kr/?utm_source=xmas_cathedral&utm_medium=qr&utm_campaign=xmas2026';
+// 위 주소의 QR(37칸, 한 줄을 16진수로). 주소를 바꾸면 QR도 새로 만들어야 한다
+const QR = '1fd7dba97f 1058ac7941 1746c77c5d 1750cb6e5d 174db71f5d 104ec3dd41 1fd555557f 1e587200 16e09f924b 1928ee0522 1a6a097d10 73c1119cc 11fffaecf7 825325f7b 17d2875cd6 93362e6f3 1cb45c82c 153de9fe87 1167a152ef 1938ee717a cfd3e91b1 49b177188 24ed97460 1134b43cdc 17d2e86ef4 919de5bf3 fe533d4be 1634a0c3a1 5db46e9f6 19e56915 1fd03d9957 105fbc0712 17442291fa 175e232b57 175000efd0 1042563cf4 1fda714cdf';
+const qrSrc = () => { let d = ''; QR.split(' ').forEach((h, y) => [...parseInt(h, 16).toString(2).padStart(37, '0')].forEach((b, x) => { if (b === '1') d += `M${x + 4} ${y + 4}h1v1h-1z`; })); return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h45v45H0z"/><path fill="#111" d="${d}"/></svg>`); };
+const dajobaLink = (cls, ...kids) => el('a', { href:DAJOBA, target:'_blank', rel:'noopener noreferrer', className:cls }, ...kids);   // noreferrer: 카드 링크가 새 나가지 않게
+const dajobaAd = () => dajobaLink('ad late', el('img', { src:qrSrc(), alt:tr('adQr') }), el('span', {}, tr('adText'), el('small', { lang:'vi', text:'Bạn đang tìm việc ở Hàn Quốc?' }), el('b', { text:tr('adGo') })));
 
 let shownOk; const shown = new Promise(r => { shownOk = r; });   // 로딩 화면이 걷힌 뒤
 /* 받은 카드: 트리에서 내려와 펼쳐진다 */
@@ -1420,7 +1493,7 @@ async function receiveCard(id){
   const wait = c.locked;
   const card = cardEl(wait ? { ...c, msg:'', to:'', from:'' } : c), reply = () => { done(); draft = { ...emptyCard(), to:c.from }; openWriter(); };
   openPanel(tr('arrive'), [card, wait ? el('p', { className:'wait' }, el('b', { text:tr('locked') }), tr('dday', Math.ceil((OPEN_AT() - Date.now())/864e5))) : null,
-    el('div', { className:'row mid late' }, btn('tour', done), wait ? null : btn('reply', reply, 'main')), wait ? null : el('div', { className:'late' }, btn('report', () => reportCard({ id }, done), 'text'))], { esc:done, cls:'bare', closeBtn:false });
+    el('div', { className:'row mid late' }, btn('tour', done), wait ? null : btn('reply', reply, 'main')), wait ? null : el('div', { className:'late' }, btn('report', () => reportCard({ id }, done), 'text')), dajobaAd()], { esc:done, cls:'bare', closeBtn:false });
   // 트리에 걸린 자리에서 출발
   _p.set(PLACES.plaza.tree.x + 1.2, 3.1, PLACES.plaza.tree.z + 1.4).project(camera);
   const b = card.getBoundingClientRect(), dx = (_p.x*0.5 + 0.5)*viewW - b.left - b.width/2, dy = (0.5 - _p.y*0.5)*viewH - b.top - b.height/2, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1520,7 +1593,7 @@ function netTick(dt){
   const p = me.holder.position, s = net.sent;
   if (dt > 0){ const far = Math.hypot(p.x - net.px, p.z - net.pz) > 1, k = 1 - Math.exp(-20*dt); net.vx = far ? 0 : net.vx + ((p.x - net.px)/dt - net.vx)*k; net.vz = far ? 0 : net.vz + ((p.z - net.pz)/dt - net.vz)*k; } net.px = p.x; net.pz = p.z;
   if (!net.id) return; net.gap += dt;
-  const want = seat ? PLACES.nave.seats.indexOf(seat) : null, pose = mode === 'walk' ? 'stand' : mode;
+  const want = seat ? PLACES.nave.seats.indexOf(seat) : null, pose = myPose();
   if (!seat && net.seat === null && net.gap >= 0.12){
     const kind = path && path.length ? 'path' + pathNo : me.moveAmp > 0.3 && Math.hypot(net.vx, net.vz) > 0.3 ? 'keys' : 'still', dir = Math.atan2(net.vx, net.vz);
     if (!s || s.place !== place || s.kind !== kind || (kind === 'keys' && (net.gap > 1 || Math.abs(wrapAng(dir - s.dir)) > 0.22)) || (kind === 'still' && (Math.hypot(p.x - s.x, p.z - s.z) > 0.03 || (net.gap > 0.3 && Math.abs(wrapAng(me.holder.rotation.y - s.ry)) > 0.1)))){
@@ -1687,7 +1760,7 @@ const MAIL = 'cljs9839@gmail.com', ROOMS = 3, brandEl = $('brand');
 const radios = (name, cls, items, now, pick) => el('div', { className:'seg ' + cls, role:'radiogroup', 'aria-label':name }, ...items.map(([v, kids, off]) => el('label', {}, el('input', { type:'radio', name:cls, value:v, checked:v === now, disabled:!!off, onchange:() => pick(v) }), el('span', {}, ...kids))));
 function setLang(l){
   lang = l; store.set('lang', l); document.documentElement.lang = l; document.title = brandEl.textContent = tr('title');
-  $('prayEnd').textContent = tr('finish'); menuBtn.setAttribute('aria-label', tr('menu')); SPOTS.forEach(s => { s.text = null; }); chatText();
+  $('prayEnd').textContent = tr('finish'); menuBtn.setAttribute('aria-label', tr('menu')); photoText(); SPOTS.forEach(s => { s.text = null; }); chatText();
 }
 const langSeg = (cls, then) => radios(tr('langQ'), cls, [['ko', '한국어'], ['en', 'English']].map(([v, t]) => [v, [el('div', { text:t, lang:v })]]), lang, v => { setLang(v); then(); panelEl.querySelector(`input[value=${v}]`)?.focus({ preventScroll:true }); });
 
@@ -1708,8 +1781,8 @@ function updateChat(){
   const laid = [];   // 이미 놓은 말풍선과 겹치면 그 위로 올린다(내 것부터)
   [me, ...others].forEach(av => {
     const nick = av === me ? net.id && net.nick : av.net && av.net.nick, b = av.bubble, t = b ? clock - av.sayAt : 99, p = av.holder.position;
-    let here = !!nick && av.place === place && !fade && !lobby.on && entered && mode !== 'pray';
-    if (here){ _p.set(p.x, av.pose === 'sit' || av.pose === 'pray' ? 1.4 : 1.28, p.z).project(camera); here = _p.z < 1 && Math.abs(_p.x) < 1.1 && Math.abs(_p.y) < 1.2; }
+    let here = !!nick && av.place === place && !fade && !lobby.on && entered && mode !== 'pray' && mode !== 'photo';
+    if (here){ _p.set(p.x, av.pose === 'sit' || av.pose === 'pray' ? 1.4 : 1.28 + p.y, p.z).project(camera); here = _p.z < 1 && Math.abs(_p.x) < 1.1 && Math.abs(_p.y) < 1.2; }
     const show = here && t < SAY + 0.4 && chatShown && place === 'plaza', named = here && !show;
     // 말풍선이 없을 때는 이름만
     if (named && !av.tag){ av.tag = el('div', { className:'tag' + (av === me ? ' mine' : '') }); bubbleBox.prepend(av.tag); }
@@ -1780,7 +1853,7 @@ function openMenu(){
   openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), net.id ? el('p', { text:tr('myName', nickOf(net.nick)) }) : null, el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('p', { className:'q', text:tr('langQ') }), langSeg('duo', openMenu),
     soundCheck('soundOn'),
     net.chat ? el('label', { className:'check' }, el('input', { type:'checkbox', checked:chatShown, onchange:e => { chatShown = e.target.checked; store.set('chat', chatShown ? '1' : '0'); } }), el('span', {}, tr('chatShow'), el('small', { text:tr('chatNote') }))) : null,
-    el('p', { className:'q', text:tr('how') }), el('ul', {}, ...tr('hows').map(t => el('li', { text:t }))), el('p', {}, mailLink())], { esc:done, cls:'menu' });
+    el('p', { className:'q', text:tr('how') }), el('ul', {}, ...tr('hows').map(t => el('li', { text:t }))), el('p', { className:'q', text:tr('makers') }), el('p', {}, tr('madeBy') + ' ', dajobaLink('', tr('adGo'))), el('p', {}, mailLink())], { esc:done, cls:'menu' });
 }
 // 옷 바꾸기: 첫 화면처럼 내 캐릭터를 앞에서 보며 고른다
 function openDress(){
