@@ -19,6 +19,89 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 .spot{position:fixed;left:0;top:0;padding:8px 15px;border:1px solid rgba(255,217,138,.55);border-radius:999px;background:rgba(19,26,56,.82);color:var(--ink);font:400 15px var(--f);white-space:nowrap;cursor:pointer;will-change:transform}
 .spot:hover{background:rgba(44,54,100,.95)}
 .spot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#spots .spot{position:fixed}
+/* 기도 중: 가장자리를 어둡게 하고 글만 천천히 */
+#quiet{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 34%,rgba(6,7,22,.72) 100%)}
+#line{position:fixed;left:50%;bottom:max(17vh,120px);width:min(86vw,560px);transform:translateX(-50%);margin:0;text-align:center;font-size:19px;line-height:1.8;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;text-shadow:0 1px 10px #080a1e,0 0 2px #080a1e;opacity:0;transition:opacity 2.4s;pointer-events:none}
+#line.on{opacity:1}
+#prayBar{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:16px;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;white-space:nowrap}
+#prayBar.on,#prayBar:focus-within{opacity:1;visibility:visible}
+#prayTime{font-size:15px;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #080a1e}
+#toast{position:fixed;left:50%;top:max(22px,env(safe-area-inset-top));max-width:88vw;transform:translateX(-50%);padding:10px 18px;border-radius:12px;background:rgba(19,26,56,.9);font-size:15px;line-height:1.5;text-align:center;word-break:keep-all;opacity:0;transition:opacity .5s;pointer-events:none}
+#toast.on{opacity:1}
+/* 창 */
+#panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(9,12,34,.5);overflow:auto}
+#panel:has(.low){align-items:flex-end;background:none;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.sheet{position:relative;width:min(100%,440px);max-height:100%;overflow:auto;padding:26px 24px 22px;border-radius:16px;background:#1d2650;box-shadow:0 18px 60px rgba(5,7,24,.55);outline:none;word-break:keep-all}
+.sheet h2{margin:0 0 12px;font-size:21px;line-height:1.4}
+.sheet h2.big{font-size:27px}
+.sheet p{margin:0 0 14px;font-size:15px;line-height:1.7;color:#d3d5e6}
+.sheet .q{margin-bottom:8px}
+.sheet.center{text-align:center}
+.x{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;color:var(--ink);font:400 26px/1 var(--f);cursor:pointer}
+.btn{min-height:44px;padding:9px 18px;border:1px solid rgba(246,239,224,.4);border-radius:10px;background:none;color:var(--ink);font:400 16px/1.4 var(--f);cursor:pointer}
+.btn:hover{background:rgba(246,239,224,.1)}
+.btn.main{border-color:var(--gold);background:var(--gold);color:#2a2140;font-weight:700}
+.btn.main:hover{background:#ffe5ae}
+.btn.text{border-color:transparent;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(246,239,224,.45)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.x:focus-visible,.sheet input:focus-visible,.sheet textarea:focus-visible,.seg input:focus-visible+span,.arts input:focus-visible+img,.inside:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:18px}
+.row .btn{flex:1}
+.row.mid{justify-content:center}.row.mid .btn,.row.end .btn{flex:0 1 auto;min-width:124px}
+.row.end{justify-content:flex-end}
+.col{display:grid;gap:10px;margin-top:16px}
+.col .row{margin:0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.seg label,.arts label{position:relative;cursor:pointer}
+.seg input,.arts input{position:absolute;opacity:0;inset:0;margin:0}
+.seg span{display:grid;place-items:center;min-height:44px;padding:4px;border:1px solid rgba(246,239,224,.3);border-radius:10px;font-size:15px;text-align:center}
+.seg input:checked+span{border-color:var(--gold);color:var(--gold);background:rgba(255,217,138,.12)}
+.field{display:block;margin:0 0 14px}
+.field>span{display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px;color:#d3d5e6}
+.field i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.8}
+.sheet input[type=text],.sheet .field input,.sheet textarea,.sheet input[readonly]{display:block;width:100%;padding:10px 12px;border:1px solid rgba(246,239,224,.28);border-radius:10px;background:#141b3d;color:var(--ink);font:400 16px/1.6 var(--f);resize:none}
+.sheet ::placeholder{color:#a3a8c8}
+.sheet small{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:#b4b9d4}
+@media (min-width:460px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;cursor:pointer}
+.check input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--gold)}
+.check small{margin-top:2px}
+.sheet .err{margin:-6px 0 10px;color:#ffb3a1;font-size:14px}.sheet .err:empty{display:none}
+.sheet .trial{padding:9px 12px;border-radius:10px;background:rgba(255,217,138,.13);color:#ffe5ae;font-size:14px}
+.arts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.arts img{display:block;width:100%;aspect-ratio:4/3;border-radius:6px;opacity:.72}
+.arts input:checked+img{opacity:1;box-shadow:0 0 0 2px #1d2650,0 0 0 4px var(--gold)}
+.check+.check{margin-top:14px}
+.check:has(input:checked) .open-note{padding:9px 12px;border-radius:10px;background:rgba(255,217,138,.13);color:#ffe5ae}
+.sheet .ask{max-width:min(86vw,400px);margin:16px 0 0;text-align:center;color:#ffe5ae;text-shadow:0 1px 8px #080a1e}
+/* 트리에 걸린 카드 */
+.hung{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.hung button{display:flex;flex-direction:column;min-width:0;padding:0;border:0;border-radius:6px;overflow:hidden;background:#fbf5e8;color:#3a2f3c;font:400 14px/1.55 var(--f);text-align:left;cursor:pointer}
+.hung button:disabled{cursor:default}
+.hung button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hung img{display:block;width:100%;aspect-ratio:4/3}
+.hung div{flex:1;width:100%;box-sizing:border-box;padding:10px 12px 12px}
+.hung b,.hung em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal}
+.hung em{margin-top:4px;text-align:right}
+.hung span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.mini{width:132px;border-radius:5px;margin-bottom:14px;transform:rotate(-3deg)}
+/* 펼쳐지는 카드 */
+.sheet.bare{--w:min(86vw,400px,50vh);width:auto;overflow:visible;padding:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center}
+.card{position:relative;width:var(--w);perspective:1300px;margin-top:0;transition:margin-top 1.5s cubic-bezier(.45,0,.2,1)}
+.card.open{margin-top:calc(var(--w)*.75)}
+.inside{height:calc(var(--w)*.75);overflow:hidden;padding:24px 26px;background:#fbf5e8;color:#3a2f3c;border-radius:4px;box-shadow:0 14px 40px rgba(5,7,24,.5);transition:height 1.2s .5s}
+.card.open .inside{height:max(calc(var(--w)*.75),min(38vh,330px));overflow:auto;border-radius:0 0 4px 4px}
+.sheet .inside p{margin:0 0 12px;color:inherit;font-size:16px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet .inside .to,.sheet .inside .from{font-weight:700}.sheet .inside .from{margin:18px 0 0;text-align:right}
+.cover{position:absolute;left:0;top:0;width:100%;height:calc(var(--w)*.75);transform-origin:50% 0;transform-style:preserve-3d;transition:transform 1.7s cubic-bezier(.45,0,.2,1)}
+.card.open .cover{transform:rotateX(180deg)}
+.cover img,.cover .back{position:absolute;inset:0;width:100%;height:100%;border-radius:4px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cover .back{transform:rotateX(180deg)} /* 펼친 뒤에도 그림이 위에 남는다 */
+.sheet .wait{margin:20px 0 0;text-align:center;font-size:15px;text-shadow:0 1px 8px #080a1e}.wait b{display:block;font-size:18px;color:var(--ink)}
+.late{animation:late .7s 4.4s both}
+@keyframes late{from{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.late{animation:none}.card,.inside,.cover,#line{transition-duration:.01s;transition-delay:0s}}
 #fade{position:fixed;inset:0;background:#0b1026;opacity:0;pointer-events:none}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--night);font-size:17px;transition:opacity .5s}
 #loading.off{opacity:0;pointer-events:none}
@@ -27,7 +110,12 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 </head>
 <body>
 <div id="scene"></div>
-<button id="spot" class="spot" type="button" hidden></button>
+<div id="spots"></div>
+<div id="quiet"></div>
+<p id="line" aria-live="polite"></p>
+<div id="prayBar"><span id="prayTime"></span><button id="prayEnd" class="btn" type="button"></button></div>
+<div id="toast" role="status"></div>
+<div id="panel" hidden></div>
 <div id="fade"></div>
 <div id="perf" hidden></div>
 <div id="loading"><span id="loadingText">별빛 성당으로 가는 길…</span></div>
@@ -44,11 +132,33 @@ const params = new URLSearchParams(location.search);
 
 /* ---------- 문구표: 화면 글자는 여기에만 둔다 ---------- */
 const STR = {
-  ko: { loading:'별빛 성당으로 가는 길…', enter:'성당 안으로', leave:'광장으로' },
-  en: { loading:'On the way to Starlight Cathedral…', enter:'Enter the cathedral', leave:'Back to the square' },
+  ko:{ loading:'별빛 성당으로 가는 길…', enter:'성당 안으로', leave:'광장으로', close:'닫기',
+    pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', sit:'앉아서 기도하기', light:'초 켜기',
+    prayTitle:'기도하기', prayTime:'얼마나 머무를까요?', min:n => `${n}분`, free:'자유롭게', intent:'기도 지향 (선택)', intentHint:'누구를 위해, 무엇을 위해', intentNote:'이 기기에만 저장되고 어디에도 보내지 않아요.', reading:'짧은 글 함께 보기', prayStart:'기도 시작', standUp:'일어나기',
+    left:t => `${t} 남음`, passed:t => `${t}째`, finish:'마치기', peace:'평화를 빕니다', peaceSub:'오늘 품은 마음이 오래 따뜻하기를.', stay:'조금 더 앉아 있기', toCard:'카드 쓰러 가기', toPlaza:'광장으로 돌아가기',
+    lit:n => `초를 켰어요. 오늘 이 기기에서 켠 초 ${n}개`,
+    lines:['눈을 감고, 천천히 숨을 쉬어 봅니다.', '올 한 해, 여기까지 온 나에게 고맙다고 말해 줍니다.', '떠오르는 얼굴이 있다면 그 사람의 이름을 가만히 불러 봅니다.', '그 사람의 겨울이 춥지 않기를.', '고마웠지만 말하지 못한 일을 하나 떠올립니다.', '늦었지만, 마음으로 먼저 전합니다.', '힘들었던 날도 지나왔습니다. 그것으로 충분합니다.', '멀리 있는 이들이 따뜻한 곳에서 잠들기를.', '오늘 혼자인 이에게 작은 불빛 하나가 닿기를.', '내일은 조금 더 다정한 사람이 되고 싶습니다.', '바라는 것을 하나, 마음속에 적어 봅니다.', '이 고요함을 주머니에 넣어 가져갑니다.'],
+    writeTitle:'크리스마스 카드', design:'카드 그림', designs:{ church:'눈 내린 성당', crib:'아기 예수 구유', tree:'트리', star:'별', angel:'천사', candle:'촛불' },
+    to:'받는 사람 (선택)', msg:'메시지', msgHint:'전하고 싶은 마음을 적어 주세요', from:'보내는 사람 (선택)', xmas:'12월 25일 0시에 열리게 하기', xmasNote:'받는 사람의 기기 시각으로 25일이 되면 열려요.',
+    hang:'트리에도 걸기', hangNote:'켜면 모르는 사람도 누구나 이 카드를 읽을 수 있어요. 메시지와 함께 받는 사람, 보내는 사람 이름도 그대로 공개돼요.', hangXmas:'25일 0시 전에는 그림만 보이고, 그 뒤에 글과 이름이 공개돼요.', hangAsk:'보내면 이 카드가 트리에 걸려 글과 이름이 모두에게 공개돼요.', hangDone:'트리에도 걸었어요.', hangSent:'링크가 없어도 누구나 읽을 수 있어요.',
+    treeTitle:'트리에 걸린 마음들', treeSub:'누군가 건네는 따뜻한 인사를 천천히 읽어 보세요.', treeNone:'아직 걸린 카드가 없어요. 첫 카드를 걸어 보세요.', treeTrial:'아직 시험 중이라 이 브라우저에서 건 카드만 보여요.', treeFail:'카드를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', treeLocked:'25일 0시에 열려요', more:'더 보기', back:'목록으로', preview:'미리보기', needMsg:'메시지를 적어 주세요.',
+    edit:'고치기', send:'카드 보내기', sendFail:'카드를 만들지 못했어요. 잠시 뒤 다시 해 주세요.', sentTitle:'카드가 준비됐어요', sentSub:'링크를 받은 사람만 카드를 열 수 있어요.', trial:'아직 시험 중이라 이 링크는 지금 쓰는 브라우저에서만 열려요.', copy:'링크 복사', copied:'복사했어요', copyFail:'링크를 길게 눌러 복사해 주세요.', share:'공유하기', shareText:'별빛 성당에서 크리스마스 카드가 왔어요', saveImg:'이미지 저장', again:'카드 또 쓰기', link:'카드 링크',
+    dear:n => `${n}에게`, sign:n => `${n} 드림`, reply:'나도 답장 카드 보내기', tour:'성당 둘러보기', arrive:'카드가 도착했어요', locked:'이 카드는 12월 25일 0시에 열려요', dday:n => n > 1 ? `${n}일 남았어요` : '하루도 안 남았어요', lost:'카드를 찾지 못했어요', lostSub:'링크가 끝까지 복사됐는지 확인해 주세요.' },
+  en:{ loading:'On the way to Starlight Cathedral…', enter:'Enter the cathedral', leave:'Back to the square', close:'Close',
+    pickCard:'Write a card', seeTree:'See the cards', sit:'Sit and pray', light:'Light a candle',
+    prayTitle:'A quiet moment', prayTime:'How long would you like to stay?', min:n => `${n} min`, free:'No limit', intent:'Intention (optional)', intentHint:'For whom, or for what', intentNote:'Kept on this device only. It is never sent anywhere.', reading:'Show short reflections', prayStart:'Begin', standUp:'Stand up',
+    left:t => `${t} left`, passed:t => t, finish:'Finish', peace:'Peace be with you', peaceSub:'May what you hold today stay warm for a long time.', stay:'Stay a little longer', toCard:'Write a card', toPlaza:'Back to the square',
+    lit:n => `Your candle is lit. Candles from this device today: ${n}`,
+    lines:['Close your eyes and breathe slowly.', 'Thank yourself for making it this far this year.', 'If a face comes to mind, quietly say their name.', 'May their winter not be cold.', 'Think of one kindness you never said thank you for.', 'It may be late, but send it first from the heart.', 'You came through the hard days too. That is enough.', 'May those far away fall asleep somewhere warm.', 'May one small light reach someone who is alone today.', 'Tomorrow, I would like to be a little kinder.', 'Write down one wish inside your heart.', 'Put this stillness in your pocket and take it with you.'],
+    writeTitle:'Christmas card', design:'Picture', designs:{ church:'Snowy church', crib:'Nativity', tree:'Tree', star:'Star', angel:'Angel', candle:'Candles' },
+    to:'To (optional)', msg:'Message', msgHint:'Write what you would like to say', from:'From (optional)', xmas:'Open at midnight on December 25', xmasNote:'It opens when their own device reaches the 25th.',
+    hang:'Hang it on the tree too', hangNote:'Anyone, including strangers, will be able to read this card. The message and both names will be public.', hangXmas:'Until midnight on the 25th only the picture is shown. The message and names become public after that.', hangAsk:'Once sent, this card hangs on the tree. Its message and names will be public.', hangDone:'It is on the tree too.', hangSent:'Anyone can read it without the link.',
+    treeTitle:'Wishes on the tree', treeSub:'Take your time with these warm words from others.', treeNone:'No cards yet. Hang the first one.', treeTrial:'Still in testing: only cards hung from this browser appear here.', treeFail:'The cards could not be loaded. Please try again in a moment.', treeLocked:'Opens on the 25th', more:'Show more', back:'Back to the cards', preview:'Preview', needMsg:'Please write a message.',
+    edit:'Edit', send:'Send card', sendFail:'The card could not be made. Please try again in a moment.', sentTitle:'Your card is ready', sentSub:'Only people with the link can open it.', trial:'This is still a trial: the link opens only in the browser you are using now.', copy:'Copy link', copied:'Copied', copyFail:'Press and hold the link to copy it.', share:'Share', shareText:'A Christmas card has arrived from Starlight Cathedral', saveImg:'Save image', again:'Write another', link:'Card link',
+    dear:n => `Dear ${n},`, sign:n => `From ${n}`, reply:'Send a card back', tour:'Look around', arrive:'A card has arrived', locked:'This card opens at midnight on December 25', dday:n => n > 1 ? `${n} days to go` : 'Less than a day to go', lost:'We could not find this card', lostSub:'Please check that the whole link was copied.' },
 };
 const lang = /^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en';
-const tr = k => STR[lang][k];
+const tr = (k, ...a) => { const v = STR[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 document.documentElement.lang = lang;
 document.getElementById('loadingText').textContent = tr('loading');
 
@@ -153,6 +263,7 @@ function fadeWhole(m, extra){
 }
 const stoneLines = blocks(1.5, 0.7, 0.13, 'stone'), toonO = { vertexColors:true, gradientMap:grad, toneMapped:false };
 const plainF = fadeWhole(new T.MeshToonMaterial(toonO)), stoneF = fadeWhole(new T.MeshToonMaterial(toonO), stoneLines), litF = fadeWhole(new T.MeshBasicMaterial({ vertexColors:true, toneMapped:false }));
+const vaultM = seeThrough(new T.MeshBasicMaterial({ vertexColors:true, side:T.DoubleSide, toneMapped:false }));   // 성당 천장: 기도할 때 어두워진다
 stoneM.extensions = brickM.extensions = stoneF.extensions = { derivatives:true };
 const litM = seeThrough(new T.MeshBasicMaterial({ vertexColors:true, side:T.DoubleSide, toneMapped:false }));   // 스스로 빛나는 것(창문, 불꽃)
 
@@ -219,14 +330,15 @@ function glowPoints(list, parent){   // [x, y, z, 크기(m), 색, 깜빡임 0~1]
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
   g.setAttribute('a', new T.Float32BufferAttribute(a, 3));
+  const gain = { value:1 };   // 전체 밝기(카드 반짝임, 막 켠 초)
   const pts = new T.Points(g, new T.ShaderMaterial({
-    uniforms:{ t:uTime, px:uPx, map:{value:glowTex}, ...hole }, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
-    vertexShader:`attribute vec3 color; attribute vec3 a; uniform float t; uniform float px; uniform vec2 uC; uniform vec2 uV; uniform float uR; uniform float uZ; varying vec3 vC; varying float vF; void main(){ float w = 0.5 + 0.5*sin(t*(1.6 + a.z*0.35) + a.z*5.0); vC = color*(1.0 - a.y*w); vec4 mv = modelViewMatrix*vec4(position, 1.0); gl_PointSize = min(a.x*px/-mv.z, 400.0); gl_Position = projectionMatrix*mv;
+    uniforms:{ gain, t:uTime, px:uPx, map:{value:glowTex}, ...hole }, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
+    vertexShader:`attribute vec3 color; attribute vec3 a; uniform float t; uniform float px; uniform float gain; uniform vec2 uC; uniform vec2 uV; uniform float uR; uniform float uZ; varying vec3 vC; varying float vF; void main(){ float w = 0.5 + 0.5*sin(t*(1.6 + a.z*0.35) + a.z*5.0); vC = color*(1.0 - a.y*w)*gain; vec4 mv = modelViewMatrix*vec4(position, 1.0); gl_PointSize = min(a.x*px/-mv.z, 400.0); gl_Position = projectionMatrix*mv;
       // 나보다 앞에 있는 불빛이 화면에서 나와 겹치면 끈다(빛 번짐이 캐릭터를 하얗게 덮지 않게)
       vF = smoothstep(0.3, 0.9, uZ + mv.z); float hd = length((gl_Position.xy/gl_Position.w*0.5 + 0.5)*uV - uC)/uR; vC *= 1.0 - vF*(1.0 - smoothstep(0.7, 1.5, hd)); }`,
     fragmentShader:'uniform sampler2D map; uniform vec2 uC; uniform float uR; varying vec3 vC; varying float vF; void main(){ float k = 1.0 - vF*(1.0 - smoothstep(0.5, 1.3, length(gl_FragCoord.xy - uC)/uR)); gl_FragColor = vec4(pow(vC, vec3(0.6))*texture2D(map, gl_PointCoord).a*k, 1.0); }',
   }));
-  pts.frustumCulled = false; pts.renderOrder = 5; parent.add(pts); return pts;
+  pts.frustumCulled = false; pts.renderOrder = 5; pts.gain = gain; parent.add(pts); return pts;
 }
 /* 바닥·벽에 번진 빛: 진짜 조명 대신 더하기 블렌딩 판을 모아서 한 번에 */
 function pools(list, parent){   // { x, y, z, w, d, c(색), k(세기), rx, ry }
@@ -262,7 +374,7 @@ const PLACES = {
     gate:{ x:3.4, z:-11, r:0.75, sign:[3.4, 3.05, -11.6], to:'nave', label:'enter', near:6 },
     cam:{ pitch:0.44, d:12.7, ahead:4.2, up:1.9, box:[-19, 20, -11.2, 30, 40] }, sun:[0, 0], bg:0x1b2550, fog:[0x28356b, 26, 105],
     hemi:[0xa9bcff, 0x8f9fd8, 0.62], key:[0xd5e0ff, 1.35, [-9, 17, 13]] },
-  nave:{ walk:{ x0:-9.7, x1:9.7, z0:-12, z1:23.6 }, obstacles:[], spawn:[0, 15, PI], back:[0, 15, PI],
+  nave:{ walk:{ x0:-9.7, x1:9.7, z0:-13.4, z1:23.6 }, obstacles:[], spawn:[0, 15, PI], back:[0, 15, PI],
     gate:{ x:0, z:23.4, r:0.8, sign:[0, 3.5, 23.7], to:'plaza', label:'leave', near:9.5 },
     // box: 카메라가 벽을 뚫고 나가지 않게 [x0, x1, z0, z1, 최고 높이]
     cam:{ pitch:0.4, d:11.2, ahead:4.6, up:2.1, box:[-9.8, 9.8, -16.3, 23.3, 7.2] }, sun:[0, 3.5], bg:0x2a3a78, fog:[0x6f6275, 34, 120],
@@ -410,12 +522,16 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
     const x = TRX + Math.cos(a)*r, z = TRZ + Math.sin(a)*r, c = BULB[i % 6]; L.add(ball(0.045, 6), x, y, z, c); glows.push([x, y, z, 0.62, c, 0.75]);
   }
   for (let i = 0; i < 34; i++){ const y = 1.15 + rnd()*4.4, a = rnd()*PI*2, r = coneR(y) + 0.02; B.add(ball(0.1, 10), TRX + Math.cos(a)*r, y, TRZ + Math.sin(a)*r, ['#d9473f', '#e8b84f', '#eef2ff'][i % 3]); }
-  // 걸려 있는 카드(2단계에서 누르면 카드 쓰기)
+  // 걸려 있는 카드: 트리에 다가가면 더 반짝이고, 누르면 카드 쓰기
+  const cardGlows = [];
   for (let i = 0; i < 16; i++){
     const a = i/16*PI*2 + 0.2, y = [1.35, 1.75, 2.75][i % 3], r = coneR(y) + 0.14, x = TRX + Math.cos(a)*r, z = TRZ + Math.sin(a)*r, ry = -a + PI/2;
     B.add(new T.BoxGeometry(0.3, 0.21, 0.02), x, y, z, '#fff6e2', { ry, rz:(rnd() - 0.5)*0.3 }); B.add(ball(0.035, 6), x + Math.cos(a)*0.02, y, z + Math.sin(a)*0.02, '#d9473f');
-    glows.push([x, y, z, 0.75, '#6a5222', 0.8]);
+    cardGlows.push([x, y, z, 0.95, '#8a6a2a', 0.85]);
   }
+  P.cardGlow = glowPoints(cardGlows, G).gain;
+  const treeHit = new T.Mesh(new T.ConeGeometry(2.2, 6.6, 10).translate(0, 3.9, 0), new T.MeshBasicMaterial({ visible:false })); treeHit.position.set(TRX, 0, TRZ); G.add(treeHit);
+  P.tree = { x:TRX, z:TRZ, hit:treeHit };
   pool.push({ x:TRX, z:TRZ, w:10.5, c:'#ffa648', k:0.62 });
 
   /* 가로등 */
@@ -510,10 +626,10 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
   const vp = vc.getPoints(12), vpos = [], vidx = [];
   vp.forEach((q, i) => { vpos.push(q.x, q.y + SPR, Z0, q.x, q.y + SPR, Z1); if (i < vp.length - 1) vidx.push(i*2, i*2+1, i*2+2, i*2+2, i*2+1, i*2+3); });
   const vg = new T.BufferGeometry(); vg.setAttribute('position', new T.Float32BufferAttribute(vpos, 3)); vg.setIndex(vidx); vg.computeVertexNormals();
-  L.add(vg, 0, 0, 0, v => new T.Color('#5468b4').lerp(new T.Color('#2c3c86'), clamp((v.y - SPR)/RISE, 0, 1)).convertSRGBToLinear());
+  const VL = new Batch(vaultM, true); VL.add(vg, 0, 0, 0, v => new T.Color('#5468b4').lerp(new T.Color('#2c3c86'), clamp((v.y - SPR)/RISE, 0, 1)).convertSRGBToLinear());
   for (let i = 0; i < 230; i++){
     const u = 0.04 + rnd()*0.92, q = vc.getPoint(u), t = vc.getTangent(u), z = Z0 + 0.6 + rnd()*(LEN - 1.2), k = 0.07 + rnd()*rnd()*0.17;
-    L.add(new T.ShapeGeometry(starShape(rnd() < 0.5 ? 5 : 4, k, k*0.4)).rotateZ(rnd()*6).rotateX(PI/2).rotateZ(Math.atan2(t.y, t.x)), q.x*0.985, q.y*0.985 + SPR, z, rnd() < 0.7 ? '#f6dc98' : '#dfe6ff');
+    VL.add(new T.ShapeGeometry(starShape(rnd() < 0.5 ? 5 : 4, k, k*0.4)).rotateZ(rnd()*6).rotateX(PI/2).rotateZ(Math.atan2(t.y, t.x)), q.x*0.985, q.y*0.985 + SPR, z, rnd() < 0.7 ? '#f6dc98' : '#dfe6ff');
   }
   const cols = [-6.6, -2.2, 2.2, 6.6, 11, 15.4, 19.8], SPAN = 4.4;
   [Z0 + 0.3, -11, ...cols, Z1 - 0.3].forEach(z => WL.add(archFrame(PX*2 - 0.5, RISE - 0.25, 0.26, 0.34), 0, SPR, z - 0.17, LIGHT));
@@ -553,14 +669,15 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
   });
 
   /* 장의자: 두 줄 × 7, 의자마다 두 자리 = 28자리 */
-  P.seats = [];
+  P.seats = []; P.pewHits = [];
   for (let r = 0; r < 7; r++) [-1, 1].forEach(s => {
     const x = s*2.85, z = 8.2 - r*1.9, w = 3.2;
     B.add(box(w, 0.07, 0.42), x, 0.4, z, WOOD2); B.add(box(w, 0.5, 0.06), x, 0.46, z + 0.23, WOOD, { rx:0.1 }); B.add(box(w + 0.02, 0.06, 0.12), x, 0.93, z + 0.28, WOOD2);
     [-1, 1].forEach(e => { B.add(box(0.08, 0.72, 0.55), x + e*w/2, 0, z + 0.04, WOOD); B.add(ball(0.07, 8), x + e*w/2, 0.75, z - 0.18, WOOD2); });
     if (r > 0) B.add(box(w - 0.2, 0.06, 0.18), x, 0.14, z + 0.62, '#8d3c3c');   // 무릎 받침
     OB.push({ x, z:z + 0.06, w:w + 0.08, d:0.5 });
-    [-0.75, 0.75].forEach(d => P.seats.push({ x:x + d, z, rot:PI }));
+    [-0.75, 0.75].forEach(d => P.seats.push({ x:x + d, z:z - 0.02, rot:PI, front:z - 0.48 }));   // front: 앉기 전에 서는 곳
+    const ph = new T.Mesh(box(w + 0.1, 1, 0.56), new T.MeshBasicMaterial({ visible:false })); ph.position.set(x, 0, z + 0.05); G.add(ph); P.pewHits.push(ph);
   });
 
   /* 제대 */
@@ -588,9 +705,15 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
   P.candles = [];
   for (let r = 0; r < 3; r++){ B.add(box(1.9, 0.06, 0.24), MX, 0.5 + r*0.2, MZ + 1.5 - r*0.26, '#4a3a3a'); for (let i = 0; i < 9; i++){ const x = MX - 0.8 + i*0.2, y = 0.56 + r*0.2, z = MZ + 1.5 - r*0.26; B.add(cyl(0.05, 0.04, 0.09, 7), x, y, z, '#b23a40'); P.candles.push([x, y + 0.09, z]); } }
   [-0.9, 0.9].forEach(x => [0.95, 1.55].forEach(z => B.add(cyl(0.025, 0.025, z < 1 ? 0.9 : 0.5, 6), MX + x, 0, MZ + z, '#4a3a3a')));
-  P.candles.forEach(([x, y, z], i) => { if ((i*7) % 27 < 11){ L.add(new T.ConeGeometry(0.022, 0.08, 6), x, y + 0.04, z, '#fff0b0'); glows.push([x, y + 0.05, z, 0.55, '#c8782e', 0.35]); } });
+  /* 봉헌 초의 불꽃: 켜지는 순서대로 한 덩어리에 담고, 앞에서부터 몇 개까지 그릴지만 바꾼다 */
+  const order = P.candles.map((c, i) => [(i*7) % 27, c]).sort((a, b) => a[0] - b[0]).map(o => o[1]), FM = new Batch(litM, true);
+  order.forEach(([x, y, z]) => FM.add(new T.ConeGeometry(0.022, 0.08, 6), x, y + 0.04, z, '#fff0b0'));
+  const flames = FM.mesh(G, false), flameV = FM.p.length/3/27, fGlow = glowPoints(order.map(([x, y, z]) => [x, y + 0.05, z, 0.55, '#c8782e', 0.35]), G);
+  const fresh = new T.Group(); fresh.visible = false; G.add(fresh); { const one = new Batch(litM, true); one.add(new T.ConeGeometry(0.022, 0.08, 6), 0, 0.04, 0, '#fff0b0'); one.mesh(fresh, false); } const freshGlow = glowPoints([[0, 0.05, 0, 1.1, '#f0a040', 0.2]], fresh); freshGlow.gain.value = 0;
+  P.flames = { order, fresh, glow:freshGlow.gain, show(n){ flames.geometry.setDrawRange(0, n*flameV); fGlow.geometry.setDrawRange(0, n); } };
   pool.push({ x:MX, z:MZ + 2.2, w:4.4, c:'#ff9c48', k:0.55 }, { x:MX, y:2.2, z:MZ - 0.55, w:2.6, d:3.2, c:'#ffb868', k:0.3, rx:0 });
-  OB.push({ x:MX, z:MZ + 0.6, w:2.2, d:2.6 });
+  OB.push({ x:MX, z:MZ + 0.5, w:2.2, d:2.4 });
+  const standHit = new T.Mesh(box(2.2, 3, 2.4), new T.MeshBasicMaterial({ visible:false })); standHit.position.set(MX, 0, MZ + 0.5); G.add(standHit); P.stand = { x:MX, z:MZ + 1.98, hit:standHit };
 
   /* 오른쪽: 구유 */
   const CX = 8, CZ = Z0 + 2.1;
@@ -605,7 +728,7 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
 
   pool.push({ x:0, z:Z1 - 1.6, w:5, c:'#ffc27a', k:0.4 });
 
-  B.mesh(G); ST.mesh(G); WL.mesh(G).castShadow = false; L.mesh(G, false); FB.mesh(G); FS.mesh(G); FL.mesh(G, false); glowPoints(glows, G); pools(pool, G);
+  VL.mesh(G, false); B.mesh(G); ST.mesh(G); WL.mesh(G).castShadow = false; L.mesh(G, false); FB.mesh(G); FS.mesh(G); FL.mesh(G, false); glowPoints(glows, G); pools(pool, G);
   const exit = new T.Mesh(box(2.8, 3.8, 0.5), new T.MeshBasicMaterial({ visible:false })); exit.position.set(0, 0, Z1 - 0.2); G.add(exit); P.gate.hit = exit;
 })();
 
@@ -613,10 +736,11 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
    모양(geometry)과 재질은 모든 캐릭터가 같이 쓴다. removeAvatar가 지우지 않는다 */
 const SCARF = { red:'#ef5350', green:'#3fae78', gold:'#f2bf4c' };
 const STAND_Y = 0.43;   // 서 있을 때 골반 높이
+const uDim = { value:0 };   // 기도 모드에서 어두워지는 정도 0~1
 const rimM = (base, shade, rim, k) => new T.ShaderMaterial({ side:T.DoubleSide,
-  uniforms:{ b:{value:col(base)}, s:{value:col(shade)}, r:{value:col(rim)}, k:{value:k} },
+  uniforms:{ dim:uDim, b:{value:col(base)}, s:{value:col(shade)}, r:{value:col(rim)}, k:{value:k} },
   vertexShader:'varying vec3 n; varying vec3 v; varying float wy; void main(){ vec4 m = modelViewMatrix*vec4(position, 1.0); n = normalMatrix*normal; v = -m.xyz; wy = normalize(mat3(modelMatrix)*normal).y; gl_Position = projectionMatrix*m; }',
-  fragmentShader:'uniform vec3 b; uniform vec3 s; uniform vec3 r; uniform float k; varying vec3 n; varying vec3 v; varying float wy; void main(){ vec3 N = normalize(n); if (!gl_FrontFacing) N = -N; float f = 1.0 - max(0.0, dot(N, normalize(v))); float l = smoothstep(0.1, 0.18, N.x*0.25 + wy*0.75); vec3 c = mix(s, b, l) + r*smoothstep(0.52, 0.72, f)*k*(0.45 + 0.55*smoothstep(-0.4, 0.7, wy)); gl_FragColor = vec4(c, 1.0);\n#include <encodings_fragment>\n}' });
+  fragmentShader:'uniform vec3 b; uniform vec3 s; uniform vec3 r; uniform float k; uniform float dim; varying vec3 n; varying vec3 v; varying float wy; void main(){ vec3 N = normalize(n); if (!gl_FrontFacing) N = -N; float f = 1.0 - max(0.0, dot(N, normalize(v))); float l = smoothstep(0.1, 0.18, N.x*0.25 + wy*0.75); vec3 c = mix(s, b, l) + r*smoothstep(0.52, 0.72, f)*k*(0.45 + 0.55*smoothstep(-0.4, 0.7, wy)); gl_FragColor = vec4(c*(1.0 - 0.6*dim), 1.0);\n#include <encodings_fragment>\n}' });
 const bodyM = rimM('#2b3564', '#1e2549', '#93a8ee', 0.6);
 const scarfM = Object.fromEntries(Object.entries(SCARF).map(([k, h]) => [k, rimM(h, '#' + new T.Color(h).multiplyScalar(0.72).getHexString(), '#fff0d0', 0.22)]));
 const AV_GEO = (() => {
@@ -642,6 +766,9 @@ const ringM = new T.MeshBasicMaterial({ color:0xffd98a, transparent:true, opacit
 /* 포즈는 데이터. p: 골반 위치, r: 몸 전체 회전, j: 관절 회전(x 음수 = 앞) */
 const POSES = {
   stand:{ p:[0, STAND_Y, 0], r:[0, 0, 0], j:{ lUp:[0.04, 0, 0.34], rUp:[0.04, 0, -0.34], lFore:[-0.16, 0, 0], rFore:[-0.16, 0, 0] } },
+  sit:{ p:[0, 0.57, 0.02], r:[0, 0, 0], j:{ spine:[0.04, 0, 0], lUp:[-0.5, 0, 0.16], rUp:[-0.5, 0, -0.16], lFore:[-0.75, 0.3, 0], rFore:[-0.75, -0.3, 0], lThigh:[-1.5, 0, 0.04], rThigh:[-1.5, 0, -0.04], lShin:[1.45, 0, 0], rShin:[1.45, 0, 0] } },
+  pray:{ p:[0, 0.57, 0.02], r:[0, 0, 0], j:{ spine:[0.16, 0, 0], head:[0.34, 0, 0], lUp:[-0.85, 0, -0.3], rUp:[-0.85, 0, 0.3], lFore:[-1.25, 0, -0.5], rFore:[-1.25, 0, 0.5], lThigh:[-1.5, 0, 0.04], rThigh:[-1.5, 0, -0.04], lShin:[1.45, 0, 0], rShin:[1.45, 0, 0] } },
+  light:{ p:[0, 0.43, 0], r:[0, 0, 0], j:{ spine:[0.16, 0, 0], head:[0.12, 0, 0], lUp:[0.04, 0, 0.34], rUp:[-1.25, 0, -0.1], lFore:[-0.16, 0, 0], rFore:[-0.35, 0, 0] } },
 };
 Object.values(POSES).forEach(p => { p.q = new Q().setFromEuler(new T.Euler(...p.r)); });
 const JOINTS = ['spine', 'head', 'lUp', 'lFore', 'rUp', 'rFore', 'lThigh', 'lShin', 'rThigh', 'rShin'];
@@ -699,7 +826,12 @@ const ring = new T.Mesh(AV_GEO.ring, ringM); ring.position.y = 0.03; ring.render
 const others = [];
 const marker = new T.Mesh(new T.RingGeometry(0.16, 0.21, 32).rotateX(-PI/2), new T.MeshBasicMaterial({ color:0xffe2a0, transparent:true, opacity:0, depthWrite:false, toneMapped:false })); marker.renderOrder = 4; scene.add(marker);
 
+/* 하는 일: walk 걷기, sit 앉음, pray 기도 중, light 초 켜는 중 */
+let uiOpen = false, mode = 'walk', seat = null, arrive = null, afterGo = null, dim = 0, view0 = null, viewGoal = null;
+const store = { get(k){ try { return localStorage.getItem('cathedral-' + k); } catch { return null; } }, set(k, v){ try { localStorage.setItem('cathedral-' + k, v); return true; } catch { return false; } } };
 function placeMe(name, [x, z, ry]){
+  if (mode !== 'walk') resetMode();
+  arrive = null;
   place = me.place = name; path = null; pathGate = false; gateArmed = false;
   const P = PLACES[name]; Object.entries(PLACES).forEach(([k, p]) => { p.group.visible = k === name; });
   me.holder.position.set(x, 0, z); me.holder.rotation.y = ry;
@@ -710,7 +842,7 @@ function placeMe(name, [x, z, ry]){
   renderer.shadowMap.needsUpdate = true; marker.material.opacity = 0;
   camSnap = true; yaw = 0; pitch = P.cam.pitch;
 }
-function go(name){ if (!fade) fade = { t:0, to:name, done:false }; path = null; }
+function go(name){ if (!fade) fade = { t:0, to:name, done:false }; path = null; arrive = null; }
 
 /* ---------- 걷기 ---------- */
 // 장애물 가장자리까지 거리(안쪽이면 음수), 몸 두께 포함
@@ -760,7 +892,7 @@ function findPath(tx, tz){
   while (i < pts.length){ let k = pts.length - 1; while (k > i && !clearLine(...a, ...pts[k])) k--; out.push(new V3(pts[k][0], 0, pts[k][1])); a = pts[k]; i = k + 1; }
   return out;
 }
-function walkTo(x, z, gate){ path = findPath(x, z); pathGate = !!(gate && path); if (path){ const e = path[path.length - 1]; marker.position.set(e.x, 0.035, e.z); marker.material.opacity = 0.95; marker.scale.setScalar(1); } }
+function walkTo(x, z, gate, then){ path = findPath(x, z); arrive = path ? then || null : null; pathGate = !!(gate && path); if (path){ const e = path[path.length - 1]; marker.position.set(e.x, 0.035, e.z); marker.material.opacity = 0.95; marker.scale.setScalar(1); } }
 const goGate = () => { const g = PLACES[place].gate; gateArmed = true; walkTo(g.x, g.z, true); };
 const angLerp = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))*t;
 
@@ -798,49 +930,378 @@ function update(dt){
     fade.t += dt;
     if (!fade.done && fade.t >= FADE){ const from = place; placeMe(fade.to, fade.to === 'plaza' && from === 'nave' ? PLACES.plaza.back : PLACES[fade.to].spawn); fade.done = true; }
     fadeEl.style.opacity = clamp(fade.t < FADE ? fade.t/FADE : 1 - (fade.t - FADE - 0.1)/FADE, 0, 1);
-    if (fade.t > FADE*2 + 0.1){ fade = null; fadeEl.style.opacity = 0; }
+    if (fade.t > FADE*2 + 0.1){ fade = null; fadeEl.style.opacity = 0; const f = afterGo; afterGo = null; if (f) f(); }
   }
   let moved = 0, dx = 0, dz = 0;
   if (!fade || fade.done){
     const p = me.holder.position;
-    if (keys.up || keys.down || keys.left || keys.right){ const f = (keys.up ? 1 : 0) - (keys.down ? 1 : 0), h = (keys.right ? 1 : 0) - (keys.left ? 1 : 0); dx = -Math.sin(yaw)*f + Math.cos(yaw)*h; dz = -Math.cos(yaw)*f - Math.sin(yaw)*h; path = null; pathGate = false; }
+    if (mode === 'walk' && !uiOpen && (keys.up || keys.down || keys.left || keys.right)){ const f = (keys.up ? 1 : 0) - (keys.down ? 1 : 0), h = (keys.right ? 1 : 0) - (keys.left ? 1 : 0); dx = -Math.sin(yaw)*f + Math.cos(yaw)*h; dz = -Math.cos(yaw)*f - Math.sin(yaw)*h; path = null; pathGate = false; arrive = null; }
     else if (path){
       while (path.length && Math.hypot(path[0].x - p.x, path[0].z - p.z) < 0.05) path.shift();
-      if (path.length){ dx = path[0].x - p.x; dz = path[0].z - p.z; } else path = null;
+      if (path.length){ dx = path[0].x - p.x; dz = path[0].z - p.z; } else { path = null; const f = arrive; arrive = null; if (f) f(); }
     }
     const l = Math.hypot(dx, dz);
     if (l > 0){
       const step = Math.min(WALK*dt, path && path.length ? l : Infinity);
       moved = tryStep(dx/l*step, dz/l*step);
-      if (moved < step*0.05){ path = null; pathGate = false; moved = 0; }
+      if (moved < step*0.05){ path = null; pathGate = false; arrive = null; moved = 0; }
       me.holder.rotation.y = angLerp(me.holder.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-12*dt));
     }
     // 문: 한 번 벗어났다가 다시 들어서야 넘어간다(들어오자마자 되돌아가지 않게)
     const g = PLACES[place].gate, gd = Math.hypot(p.x - g.x, p.z - g.z);
     if (gd > g.r + 0.5) gateArmed = true;
-    if (gateArmed && gd < g.r && !fade) go(g.to);
+    if (gateArmed && gd < g.r && !fade && mode === 'walk') go(g.to);
+    if (seat){ const k = 1 - Math.exp(-7*dt); p.x += (seat.x - p.x)*k; p.z += (seat.z - p.z)*k; me.holder.rotation.y = angLerp(me.holder.rotation.y, seat.rot, k); }
   }
   me.moveAmp += ((moved > 0 ? 1 : 0) - me.moveAmp)*(1 - Math.exp(-10*dt));
   me.walkPhase += dt*12.5*me.moveAmp;
+  me.pose = mode === 'walk' ? 'stand' : mode; ring.visible = mode !== 'pray';
+  updateQuiet(dt);
   animateAvatar(me, dt);
   others.forEach(av => { av.holder.visible = av.place === place; animateAvatar(av, dt); });
   updateCamera(dt);
-  updateSpot();
+  updateSpots();
 }
 
-/* 문 안내 버튼 */
-const spotEl = document.getElementById('spot'); let spotText = '';
-spotEl.addEventListener('click', () => { if (!fade) goGate(); });
-function updateSpot(){
-  const g = PLACES[place].gate, on = !fade && !debugCam && Math.hypot(me.holder.position.x - g.x, me.holder.position.z - g.z) < g.near;
-  spotEl.hidden = !on; if (!on) return;
-  if (spotText !== g.label){ spotText = g.label; spotEl.textContent = tr(g.label); }
-  _p.set(...g.sign).project(camera);
-  const w = spotEl.offsetWidth, h = spotEl.offsetHeight;
-  let x = (_p.x*0.5 + 0.5)*viewW, y = (0.5 - _p.y*0.5)*viewH;
-  if (_p.z > 1 || x < 0 || x > viewW || y < 0 || y > viewH){ x = viewW/2; y = viewH; }   // 문이 화면 밖이면 아래 가운데에
-  spotEl.style.transform = `translate(${clamp(x - w/2, 8, viewW - w - 8)}px,${clamp(y - h/2, 8, viewH - h - 22)}px)`;
+/* 안내 버튼: 할 수 있는 일 가까이 가면 그 위에 뜬다 */
+const spotBox = document.getElementById('spots');
+const distTo = (x, z) => Math.hypot(me.holder.position.x - x, me.holder.position.z - z);
+const SPOTS = [
+  { key:() => PLACES[place].gate.label, on:() => distTo(PLACES[place].gate.x, PLACES[place].gate.z) < PLACES[place].gate.near, at:() => PLACES[place].gate.sign, act:goGate },
+  { key:() => 'seeTree', on:() => place === 'plaza' && distTo(PLACES.plaza.tree.x, PLACES.plaza.tree.z) < 6.2, at:() => [PLACES.plaza.tree.x, 3.2, PLACES.plaza.tree.z], act:() => goTree(openTree) },
+  { up:54, key:() => 'pickCard', on:() => place === 'plaza' && distTo(PLACES.plaza.tree.x, PLACES.plaza.tree.z) < 6.2, at:() => [PLACES.plaza.tree.x, 3.2, PLACES.plaza.tree.z], act:() => goTree(openWriter) },
+  { key:() => 'light', on:() => place === 'nave' && distTo(PLACES.nave.stand.x, PLACES.nave.stand.z) < 3.4, at:() => [PLACES.nave.stand.x, 1.75, PLACES.nave.stand.z], act:goCandle },
+  { key:() => 'sit', on(){ const s = place === 'nave' && freeSeat(me.holder.position.x, me.holder.position.z); this.seat = s; return s && distTo(s.x, s.z) < 1.5; }, at(){ return [this.seat.x, 1.55, this.seat.z]; }, act(){ goSeat(this.seat); } },
+];
+SPOTS.forEach(s => { s.el = document.createElement('button'); s.el.type = 'button'; s.el.className = 'spot'; s.el.hidden = true; s.el.addEventListener('click', () => { if (!fade && !uiOpen && mode === 'walk') s.act(); }); spotBox.appendChild(s.el); });
+function updateSpots(){
+  const idle = !fade && !debugCam && !uiOpen && mode === 'walk';
+  SPOTS.forEach(s => {
+    const on = !!(idle && s.on()); if (s.el.hidden === on) s.el.hidden = !on; if (!on) return;
+    const k = s.key(); if (s.text !== k){ s.text = k; s.el.textContent = tr(k); }
+    _p.set(...s.at()).project(camera);
+    const w = s.el.offsetWidth, h = s.el.offsetHeight;
+    let x = (_p.x*0.5 + 0.5)*viewW, y = (0.5 - _p.y*0.5)*viewH;
+    if (_p.z > 1 || x < 0 || x > viewW || y < 0 || y > viewH){ x = viewW/2; y = viewH; }   // 화면 밖이면 아래 가운데에
+    s.el.style.transform = `translate(${clamp(x - w/2, 8, viewW - w - 8)}px,${clamp(y - h/2, 62, viewH - h - 22) - (s.up || 0)}px)`;
+  });
 }
+
+/* ========== 앉기·기도 ========== */
+const taken = new Set();   // 다른 사람이 앉은 자리 번호(4단계에서 서버가 채운다)
+function freeSeat(x, z){ let b = null, bd = 1e9; PLACES.nave.seats.forEach((s, i) => { if (taken.has(i)) return; const d = Math.hypot(s.x - x, s.z - z); if (d < bd){ bd = d; b = s; } }); return b; }
+function goSeat(s){ walkTo(s.x, s.front, false, () => { if (distTo(s.x, s.front) < 0.5) sitDown(s); }); }
+function sitDown(s){ seat = s; mode = 'sit'; path = null; openPray(); }
+function standUp(){ if (!seat) return; const s = seat; resetMode(); me.holder.position.set(s.x, 0, s.front); }
+function resetMode(){
+  if (prayer) endPrayer();
+  mode = 'walk'; seat = null; lighting = null; viewGoal = null;
+  if (view0){ [yaw, pitch, zoom] = view0; view0 = null; }
+}
+// 기도할 때: 장면 조명을 낮춰 촛불과 스테인드글라스만 남기고, 카메라를 낮춰 제대를 본다
+function updateQuiet(dt){
+  const to = mode === 'pray' ? 1 : 0;
+  if (dim !== to || dt === 0){
+    dim += clamp(to - dim, -dt/1.6, dt/2.6); const P = PLACES[place], e = dim*dim*(3 - 2*dim);
+    hemi.intensity = P.hemi[2]*(1 - 0.8*e); keyLight.intensity = P.key[1]*(1 - 0.88*e); uDim.value = e; vaultM.color.setScalar(1 - 0.84*e);
+    quietEl.style.opacity = e;
+  }
+  if (viewGoal){
+    const k = 1 - Math.exp(-1.6*dt); yaw = angLerp(yaw, viewGoal[0], k); pitch += (viewGoal[1] - pitch)*k; zoom += (viewGoal[2] - zoom)*k;
+    if (Math.abs(Math.sin((yaw - viewGoal[0])/2)) + Math.abs(pitch - viewGoal[1]) + Math.abs(zoom - viewGoal[2]) < 0.004) viewGoal = null;
+  }
+  const near = place === 'plaza' && distTo(PLACES.plaza.tree.x, PLACES.plaza.tree.z) < 6.2, g = PLACES.plaza.cardGlow;
+  g.value += ((near ? 3.2 : 1) - g.value)*(1 - Math.exp(-3*dt));
+  if (lighting) updateCandle(dt);
+  if (prayer) updatePrayer();
+}
+
+const $ = id => document.getElementById(id);
+// 요소 만들기: 글자는 textContent로만 넣는다
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => { if (v == null || v === false) return; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (k === 'text') n.textContent = v; else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v); });
+  n.append(...kids.filter(Boolean)); return n;
+}
+const btn = (key, fn, cls = '') => el('button', { type:'button', className:'btn ' + cls, text:tr(key), onclick:fn });
+
+/* 창: 한 번에 하나. 열려 있는 동안 걷기 입력은 쉰다 */
+const panelEl = $('panel'); let onEsc = null, focus0 = null;
+function openPanel(label, kids, { esc = null, cls = '', closeBtn = true } = {}){
+  if (!uiOpen) focus0 = document.activeElement;
+  uiOpen = true; onEsc = esc; Object.keys(keys).forEach(k => { keys[k] = false; });
+  const box = el('div', { className:'sheet ' + cls, role:'dialog', tabIndex:-1 }, ...kids); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', label);
+  if (esc && closeBtn) box.prepend(el('button', { type:'button', className:'x', 'aria-label':tr('close'), text:'×', onclick:esc }));
+  panelEl.replaceChildren(box); panelEl.hidden = false; box.focus({ preventScroll:true }); return box;
+}
+function closePanel(){ uiOpen = false; onEsc = null; panelEl.hidden = true; panelEl.replaceChildren(); if (focus0 && focus0.isConnected && focus0 !== document.body) focus0.focus({ preventScroll:true }); focus0 = null; }
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing){ if (onEsc){ e.preventDefault(); onEsc(); } else if (mode === 'pray') showPrayBar(); } });
+
+/* 기도 준비 */
+const PRAY_MIN = [1, 3, 5, 0];   // 0 = 자유
+let prayer = null, prayMin = 1, reading = true, intent = store.get('intent') || '';
+function openPray(){
+  const times = el('div', { className:'seg', role:'radiogroup' }); times.setAttribute('aria-label', tr('prayTime'));
+  PRAY_MIN.forEach(m => times.append(el('label', {}, el('input', { type:'radio', name:'min', checked:m === prayMin, onchange:() => { prayMin = m; } }), el('span', { text:m ? tr('min', m) : tr('free') }))));
+  const note = el('input', { type:'text', maxLength:60, value:intent, placeholder:tr('intentHint'), autocomplete:'off', oninput:e => { intent = e.target.value; store.set('intent', intent); } });
+  const leave = () => { closePanel(); standUp(); };
+  openPanel(tr('prayTitle'), [
+    el('h2', { text:tr('prayTitle') }), el('p', { className:'q', text:tr('prayTime') }), times,
+    el('label', { className:'field' }, el('span', { text:tr('intent') }), note, el('small', { text:tr('intentNote') })),
+    el('label', { className:'check' }, el('input', { type:'checkbox', checked:reading, onchange:e => { reading = e.target.checked; } }), el('span', { text:tr('reading') })),
+    el('div', { className:'row' }, btn('standUp', leave), btn('prayStart', startPrayer, 'main')),
+  ], { esc:leave, cls:'low' });
+}
+/* 기도 중: 남은 시간은 실제 시각으로 잰다(화면이 꺼졌다 켜져도 맞게) */
+const quietEl = $('quiet'), lineEl = $('line'), barEl = $('prayBar'), timeEl = $('prayTime');
+let wake = null, timeShift = 0;   // timeShift: 시험용으로 시간을 앞당긴다
+const nowMs = () => Date.now() + timeShift;
+async function keepAwake(){ try { if (prayer && navigator.wakeLock && document.visibilityState === 'visible'){ const w = await navigator.wakeLock.request('screen'); if (prayer) wake = w; else w.release(); } } catch { /* 안 되는 브라우저는 그냥 진행 */ } }
+document.addEventListener('visibilitychange', keepAwake);
+function startPrayer(){
+  closePanel(); mode = 'pray'; if (!view0) view0 = [yaw, pitch, zoom]; viewGoal = [0, 0.13, narrow ? 0.8 : 0.72];
+  const lines = []; if (intent.trim()) lines.push(intent.trim()); if (reading) lines.push(...tr('lines'));
+  prayer = { start:nowMs(), end:prayMin ? nowMs() + prayMin*60000 : 0, lines, shown:-1 };
+  showPrayBar(); keepAwake();
+}
+const LINE_MS = 13000, LINE_WAIT = 4000;
+function updatePrayer(){
+  const t = nowMs(), p = prayer;
+  if (p.end && t >= p.end){ finishPrayer(); return; }
+  const s = Math.max(0, Math.floor(p.end ? (p.end - t + 999)/1000 : (t - p.start)/1000)), txt = `${s/60|0}:${String(s % 60).padStart(2, '0')}`;
+  if (p.txt !== txt){ p.txt = txt; timeEl.textContent = tr(p.end ? 'left' : 'passed', txt); }
+  const u = t - p.start - LINE_WAIT, i = u < 0 ? -1 : Math.floor(u/LINE_MS), on = i >= 0 && i < p.lines.length && u % LINE_MS < LINE_MS - 2600;   // 한 번씩만 보여 주고 조용히 둔다
+  if (on && p.shown !== i){ p.shown = i; lineEl.textContent = p.lines[i]; }
+  lineEl.classList.toggle('on', on);
+  if (p.bar && t > p.bar){ p.bar = 0; barEl.classList.remove('on'); }
+}
+function showPrayBar(){ if (prayer){ prayer.bar = nowMs() + 5000; barEl.classList.add('on'); } }
+function endPrayer(){ prayer = null; lineEl.classList.remove('on'); barEl.classList.remove('on'); if (wake){ wake.release().catch(() => {}); wake = null; } }
+function finishPrayer(){
+  endPrayer(); mode = 'sit'; if (view0){ viewGoal = view0.slice(); view0 = null; }
+  const stay = () => { closePanel(); openPray(); };
+  openPanel(tr('peace'), [el('h2', { className:'big', text:tr('peace') }), el('p', { text:tr('peaceSub') }),
+    el('div', { className:'col' }, btn('toCard', () => { closePanel(); toPlaza(openWriter); }, 'main'), btn('toPlaza', () => { closePanel(); toPlaza(); }), btn('stay', stay, 'text'))], { esc:stay, cls:'low center', closeBtn:false });
+}
+$('prayEnd').textContent = tr('finish');
+$('prayEnd').addEventListener('click', () => { if (prayer) finishPrayer(); });
+// 광장으로. 카드를 쓰러 가면 트리 앞에서 시작한다
+function toPlaza(then){ if (fade) return; go('plaza'); if (then) afterGo = () => goTree(then); }
+
+/* ========== 초 켜기 ========== */
+let lighting = null;
+const seoulDay = () => new Date(Date.now() + 9*3600e3).toISOString().slice(0, 10);
+const candlesToday = () => { const [d, n] = (store.get('candles') || '').split('|'); return d === seoulDay() ? Math.max(0, parseInt(n, 10) || 0) : 0; };   // 4단계에서 서버의 전체 합계로 바꾼다
+const BASE_LIT = 9; let litNow = 0;
+function showCandles(){ litNow = Math.min(PLACES.nave.flames.order.length, BASE_LIT + candlesToday()); PLACES.nave.flames.show(litNow); }
+function goCandle(){ const s = PLACES.nave.stand, F = PLACES.nave.flames, i = litNow < F.order.length ? litNow : Math.floor(Math.random()*F.order.length), x = clamp(F.order[i][0] + 0.12, s.x - 0.75, s.x + 0.75); walkTo(x, s.z, false, () => { if (distTo(x, s.z) < 0.6) startCandle(i); }); }
+function startCandle(i){ mode = 'light'; me.holder.rotation.y = PI; lighting = { t:0, i, done:false }; }
+function updateCandle(dt){
+  const F = PLACES.nave.flames, L = lighting; L.t += dt; me.holder.rotation.y = angLerp(me.holder.rotation.y, PI, 1 - Math.exp(-10*dt));
+  const u = clamp((L.t - 0.9)/0.9, 0, 1);
+  if (L.t > 0.9 && !L.done){ L.done = true; F.fresh.visible = true; F.fresh.position.set(...F.order[L.i]); const n = candlesToday() + 1; store.set('candles', `${seoulDay()}|${n}`); toast(tr('lit', n)); }
+  if (L.done){ F.fresh.scale.setScalar(0.2 + 0.8*u); F.glow.value = u + Math.sin(Math.min(1, u)*PI)*1.6; }
+  if (L.t > 2.6){ F.fresh.visible = false; F.glow.value = 0; showCandles(); lighting = null; mode = 'walk'; }
+}
+const toastEl = $('toast'); let toastT = 0;
+function toast(s){ toastEl.textContent = s; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 4200); }
+
+/* ========== 카드 ========== */
+const CARD_MAX = { to:20, msg:300, from:20 }, OPEN_AT = () => new Date(2026, 11, 25).getTime();   // 보는 사람 기기의 12월 25일 0시
+/* 카드 보관소: 지금은 이 브라우저에만. 4단계에서 save/load 안쪽만 서버 호출로 바꾼다 */
+const cards = {
+  async save(c){ const id = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); if (!store.set('card-' + id, JSON.stringify({ ...c, at:Date.now() }))) throw new Error('store'); return id; },
+  async load(id){ if (!/^[\w-]{10,40}$/.test(id)) return null; try { return cleanCard(JSON.parse(store.get('card-' + id))); } catch { return null; } },
+  // 트리에 건 카드만, 새것부터. 0시 전 카드는 그림만 준다(서버도 글과 이름을 보내지 않는다)
+  async list(skip = 0){
+    const all = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (!k.startsWith('cathedral-card-')) continue; try { const raw = JSON.parse(localStorage.getItem(k)), c = cleanCard(raw); if (c && c.tree) all.push([+raw.at || 0, c]); } catch {} }
+    all.sort((a, b) => b[0] - a[0]); const shut = Date.now() < OPEN_AT();
+    return { items:all.slice(skip, skip + TREE_PAGE).map(([, c]) => c.xmas && shut ? { art:c.art, locked:true } : c), more:all.length > skip + TREE_PAGE };
+  },
+};
+const TREE_PAGE = 12;
+const cut = (s, n) => [...String(s ?? '')].slice(0, n).join('');
+function cleanCard(c){ if (!c || typeof c !== 'object') return null; const msg = cut(c.msg, CARD_MAX.msg).trim(); return msg ? { art:ART.includes(c.art) ? c.art : ART[0], to:cut(c.to, CARD_MAX.to).trim(), msg, from:cut(c.from, CARD_MAX.from).trim(), xmas:c.xmas === true, tree:c.tree === true } : null; }
+
+/* 카드 그림 6종: 전부 코드로 그린다(800×600) */
+const ART = ['church', 'crib', 'tree', 'star', 'angel', 'candle'], AW = 800, AH = 600;
+const PAINT = (() => {
+  const poly = (c, f, ...p) => { c.fillStyle = f; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); };
+  const disc = (c, f, x, y, r, ry = r) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, r, ry, 0, 0, 7); c.fill(); };
+  const shape = (c, f, fn) => { c.fillStyle = f; c.beginPath(); fn(c); c.fill(); };
+  const sky = (c, ...cs) => { const g = c.createLinearGradient(0, 0, 0, AH); cs.forEach((k, i) => g.addColorStop(i/(cs.length - 1), k)); c.fillStyle = g; c.fillRect(0, 0, AW, AH); };
+  const glow = (c, x, y, r, k, a = 1) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, k); g.addColorStop(1, k + '00'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, r*2, r*2); c.globalAlpha = 1; };
+  const star = (c, f, x, y, n, R, r, rot = 0) => poly(c, f, ...Array.from({ length:n*2 }, (_, i) => { const a = i*PI/n - PI/2 + rot, q = i % 2 ? r : R; return [x + Math.cos(a)*q, y + Math.sin(a)*q]; }));
+  const arch = (c, f, x, y, w, h) => shape(c, f, () => { c.moveTo(x - w/2, y); c.lineTo(x - w/2, y - h*0.55); c.quadraticCurveTo(x - w/2, y - h*0.85, x, y - h); c.quadraticCurveTo(x + w/2, y - h*0.85, x + w/2, y - h*0.55); c.lineTo(x + w/2, y); });
+  const snow = (c, n, f, seed) => { let s = seed; const R = () => (s = (s*16807) % 2147483647)/2147483647; for (let i = 0; i < n; i++) disc(c, f, R()*AW, R()*AH, 1.2 + R()*R()*4.5); };
+  const title = (c, f, y = 548, size = 46) => { c.fillStyle = f; c.textAlign = 'center'; c.font = `700 ${size}px 'Gowun Batang',serif`; c.fillText('Merry Christmas', AW/2, y); };
+  return {
+    church(c){
+      sky(c, '#16204a', '#34467f', '#7d88b8'); glow(c, 600, 120, 190, '#f5e9c8', 0.55); disc(c, '#f7efd6', 600, 120, 42); snow(c, 46, 'rgba(255,255,255,.55)', 11);
+      shape(c, '#5a6aa2', () => { c.moveTo(0, 400); c.quadraticCurveTo(190, 300, 420, 390); c.quadraticCurveTo(620, 320, 800, 380); c.lineTo(800, 600); c.lineTo(0, 600); });
+      const W = '#8a3f39', D = '#6e2f30', S = '#eef2ff';
+      poly(c, W, [270, 450], [270, 270], [380, 160], [490, 270], [490, 450]); poly(c, D, [490, 450], [490, 190], [570, 190], [570, 450]); poly(c, '#3a4676', [482, 194], [530, 62], [578, 194]); poly(c, S, [512, 112], [530, 62], [548, 112], [530, 100]);
+      c.strokeStyle = S; c.lineWidth = 15; c.lineCap = 'round'; c.beginPath(); c.moveTo(256, 282); c.lineTo(380, 158); c.lineTo(490, 268); c.stroke();
+      disc(c, '#e9d9b0', 380, 258, 36); disc(c, '#2a3f86', 380, 258, 30); star(c, '#ffdb84', 380, 258, 8, 27, 12);
+      glow(c, 380, 430, 150, '#ffc45e', 0.5); arch(c, '#ffd06a', 380, 450, 62, 112); [[306, 60], [454, 60]].forEach(([x, h]) => arch(c, '#ffc45e', x, 412, 28, h + 24)); [262, 350].forEach(y => arch(c, '#ffc45e', 530, y + 24, 24, 58));
+      shape(c, '#f3f6ff', () => { c.moveTo(0, 462); c.quadraticCurveTo(200, 420, 400, 450); c.quadraticCurveTo(620, 478, 800, 436); c.lineTo(800, 600); c.lineTo(0, 600); });
+      [[110, 462, 1.1], [196, 448, 0.72], [664, 456, 0.85], [736, 450, 1.2]].forEach(([x, y, k]) => [0, 1, 2].forEach(i => { const w = (62 - i*15)*k, t = y - i*38*k; poly(c, '#2f5a5f', [x - w, t], [x, t - 66*k], [x + w, t]); poly(c, '#f3f6ff', [x - w*0.45, t - 36*k], [x, t - 66*k], [x + w*0.45, t - 36*k], [x + w*0.12, t - 30*k], [x - w*0.16, t - 26*k]); }));
+      title(c, '#34467f');
+    },
+    crib(c){
+      sky(c, '#1c2352', '#3b3a72', '#8a5f6e'); snow(c, 30, 'rgba(255,240,205,.6)', 5);
+      poly(c, 'rgba(255,226,150,.2)', [400, 96], [250, 470], [550, 470]); glow(c, 400, 96, 170, '#ffe7a6', 0.8); star(c, '#fff2c4', 400, 96, 4, 74, 13); star(c, '#ffe08a', 400, 96, 4, 42, 13, PI/4);
+      shape(c, '#54416b', () => { c.moveTo(0, 440); c.quadraticCurveTo(240, 350, 470, 430); c.quadraticCurveTo(660, 370, 800, 420); c.lineTo(800, 600); c.lineTo(0, 600); });
+      poly(c, '#3c2632', [200, 470], [200, 290], [400, 188], [600, 290], [600, 470]); glow(c, 400, 400, 210, '#ffbf62', 0.95); poly(c, '#b07c3e', [168, 304], [400, 172], [632, 304], [616, 326], [400, 204], [184, 326]);
+      [214, 572].forEach(x => { c.fillStyle = '#7c5230'; c.fillRect(x, 300, 15, 172); });
+      const robe = (x, f, v, s) => { shape(c, f, () => { c.moveTo(x - 46, 470); c.quadraticCurveTo(x - 40, 372, x + s*6, 350); c.quadraticCurveTo(x + 42, 378, x + 48, 470); }); disc(c, v, x + s*8, 340, 31, 33); disc(c, '#f2d5bd', x + s*15, 345, 20, 22); };
+      robe(312, '#4c74c2', '#dfe8fb', 1); robe(488, '#8c5c3c', '#c89c62', -1);
+      poly(c, '#85572f', [354, 428], [446, 428], [430, 470], [370, 470]); disc(c, '#f0cf7a', 400, 426, 50, 15); disc(c, '#fbf6ea', 408, 414, 33, 13); disc(c, '#f2d5bd', 374, 409, 13);
+      shape(c, '#d9a558', () => { c.moveTo(0, 478); c.quadraticCurveTo(400, 450, 800, 478); c.lineTo(800, 600); c.lineTo(0, 600); }); title(c, '#4a2a35');
+    },
+    tree(c){
+      sky(c, '#0e4039', '#1a5c4c'); c.strokeStyle = 'rgba(240,210,130,.5)'; c.lineWidth = 3; c.strokeRect(26, 26, AW - 52, AH - 52); snow(c, 44, 'rgba(255,255,255,.4)', 23); glow(c, 400, 270, 300, '#f2c768', 0.3);
+      c.fillStyle = '#6b4327'; c.fillRect(378, 440, 44, 50);
+      [[452, 190, 150], [362, 152, 136], [276, 112, 124], [196, 74, 104]].forEach(([y, w, h], i) => { shape(c, i % 2 ? '#3c8a63' : '#2f7a58', () => { c.moveTo(400, y - h); c.quadraticCurveTo(400 + w*0.35, y - h*0.35, 400 + w, y - 8); c.quadraticCurveTo(400, y + 34, 400 - w, y - 8); c.quadraticCurveTo(400 - w*0.35, y - h*0.35, 400, y - h); });
+        c.strokeStyle = '#f2d488'; c.lineWidth = 4; c.beginPath(); c.moveTo(400 - w*0.72, y - 30); c.quadraticCurveTo(400, y + 12, 400 + w*0.72, y - 30); c.stroke(); for (let k = -2; k <= 2; k++) disc(c, ['#e2574c', '#f6c65a', '#f4f0e4'][(k + i + 5) % 3], 400 + k*w*0.27, y - 6 - k*k*5.2, 10); });
+      glow(c, 400, 88, 100, '#ffe9a8', 0.9); star(c, '#ffdf86', 400, 88, 5, 36, 15); title(c, '#f7e6b8', 552);
+    },
+    star(c){
+      sky(c, '#7d1f2b', '#a5313a'); const G = '#f0cd80'; glow(c, 400, 240, 330, '#ffbf70', 0.5);
+      for (let i = 0; i < 16; i++){ c.save(); c.translate(400, 240); c.rotate(i*PI/8); poly(c, 'rgba(255,220,150,.13)', [-9, -120], [0, -330], [9, -120]); c.restore(); }
+      star(c, '#fbe7b4', 400, 240, 8, 168, 62); star(c, G, 400, 240, 8, 118, 50, PI/8); star(c, '#fff6da', 400, 240, 8, 66, 30); disc(c, '#a5313a', 400, 240, 11);
+      [[110, 190, 24], [690, 170, 28], [196, 360, 18], [612, 372, 20], [70, 420, 14], [738, 400, 15], [250, 96, 14], [560, 80, 13]].forEach(([x, y, r], i) => { c.strokeStyle = 'rgba(240,205,128,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, y - r); c.stroke(); star(c, G, x, y, i % 2 ? 4 : 5, r, r*0.42); });
+      title(c, '#fbe7b4', 530, 50);
+    },
+    angel(c){
+      sky(c, '#b9cdea', '#dfe6f4', '#f8eee0'); snow(c, 46, 'rgba(255,255,255,.85)', 77); glow(c, 400, 210, 260, '#fff6d8', 0.95);
+      [-1, 1].forEach(s => [0, 1, 2].forEach(i => shape(c, ['#ffffff', '#eef2fb', '#dde5f5'][i], () => { const k = 1 - i*0.2; c.moveTo(400 + s*22, 250 + i*16); c.bezierCurveTo(400 + s*120*k, 120 + i*32, 400 + s*250*k, 110 + i*44, 400 + s*262*k, 176 + i*50); c.bezierCurveTo(400 + s*210*k, 320 + i*20, 400 + s*110*k, 345 + i*14, 400 + s*24, 324 + i*8); })));
+      shape(c, '#7d9bd2', () => { c.moveTo(400, 222); c.bezierCurveTo(452, 240, 470, 380, 506, 474); c.quadraticCurveTo(400, 506, 294, 474); c.bezierCurveTo(330, 380, 348, 240, 400, 222); });
+      shape(c, '#92addd', () => { c.moveTo(400, 222); c.bezierCurveTo(420, 300, 424, 400, 430, 488); c.quadraticCurveTo(400, 494, 370, 488); c.bezierCurveTo(376, 400, 380, 300, 400, 222); });
+      c.strokeStyle = '#f0cd80'; c.lineWidth = 7; c.beginPath(); c.moveTo(302, 462); c.quadraticCurveTo(400, 492, 498, 462); c.stroke();
+      [-1, 1].forEach(s => shape(c, '#6f8ec9', () => { c.moveTo(400 + s*34, 250); c.quadraticCurveTo(400 + s*88, 300, 400 + s*6, 344); c.quadraticCurveTo(400 + s*4, 322, 400 + s*20, 306); })); disc(c, '#f6dcc6', 400, 330, 12, 19);
+      disc(c, '#b98a56', 400, 186, 42, 44); disc(c, '#f6dcc6', 400, 194, 32, 35); c.strokeStyle = '#f0c65e'; c.lineWidth = 7; c.beginPath(); c.ellipse(400, 130, 46, 13, 0, 0, 7); c.stroke(); c.strokeStyle = '#8a6a52'; c.lineWidth = 3; [-1, 1].forEach(s => { c.beginPath(); c.arc(400 + s*13, 194, 6, 0.2, PI - 0.2); c.stroke(); });
+      title(c, '#5a74ad', 560);
+    },
+    candle(c){
+      sky(c, '#2b1b33', '#4d2a3e', '#6e3a3f'); const C = [[270, 250, 62], [400, 190, 70], [530, 282, 62]];
+      C.forEach(([x, y]) => glow(c, x, y - 40, 250, '#ffb45c', 0.5));
+      C.forEach(([x, y, w], i) => { c.fillStyle = ['#f4e3c6', '#fbf0dc', '#ecd8b8'][i]; c.fillRect(x - w/2, y, w, 470 - y); disc(c, '#fff8e6', x, y, w/2, 11); c.fillStyle = 'rgba(120,70,60,.16)'; c.fillRect(x + w*0.18, y + 4, w*0.32, 466 - y); shape(c, '#fff8e6', () => { c.moveTo(x - w/2, y); c.lineTo(x - w/2, y + 56); c.quadraticCurveTo(x - w*0.38, y + 74, x - w*0.28, y + 40); c.quadraticCurveTo(x - w*0.18, y + 16, x, y + 8); });
+        c.strokeStyle = '#4a2c2c'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 18); c.stroke(); [['#ff9d3e', 17, 66], ['#ffd873', 11, 46], ['#fffbe0', 5, 24]].forEach(([f, a, h]) => shape(c, f, () => { c.moveTo(x, y - 12 - h); c.bezierCurveTo(x + a*1.5, y - 12 - h*0.4, x + a, y - 10, x, y - 10); c.bezierCurveTo(x - a, y - 10, x - a*1.5, y - 12 - h*0.4, x, y - 12 - h); })); });
+      for (let i = 0; i < 22; i++){ const x = 120 + i*27, y = 474 - Math.sin(i/21*PI)*14; c.save(); c.translate(x, y); c.rotate((i % 2 ? 0.75 : -0.75) + (i - 11)*0.04); shape(c, i % 3 ? '#2f7a58' : '#3f936a', () => { c.moveTo(0, -42); c.quadraticCurveTo(27, 0, 0, 30); c.quadraticCurveTo(-27, 0, 0, -42); }); c.restore(); }
+      [[196, 470], [214, 482], [336, 462], [464, 464], [480, 478], [604, 470], [586, 482]].forEach(([x, y]) => { disc(c, '#d8423f', x, y, 12); disc(c, '#f28b7a', x - 4, y - 4, 3.5); }); title(c, '#f6dfb4', 558);
+    },
+  };
+})();
+const artUrl = {}; let fontsIn = null;
+async function cardArt(){
+  if (!fontsIn) fontsIn = Promise.race([Promise.all([document.fonts.load("700 46px 'Gowun Batang'", 'Merry'), document.fonts.load("400 30px 'Gowun Batang'", '가')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+  await fontsIn; ART.forEach(k => { if (!artUrl[k]) artUrl[k] = paintArt(k).toDataURL('image/jpeg', 0.9); }); return artUrl;
+}
+function paintArt(k){ const c = document.createElement('canvas'); c.width = AW; c.height = AH; PAINT[k](c.getContext('2d')); return c; }
+
+/* 카드 쓰기 */
+const emptyCard = () => ({ art:'church', to:'', msg:'', from:'', xmas:false, tree:false });
+let draft = emptyCard();
+function goTree(then){
+  const t = PLACES.plaza.tree, p = me.holder.position, a = Math.atan2(p.x - t.x, p.z - t.z), open = typeof then === 'function' ? then : openTree;
+  const x = t.x + Math.sin(a)*2.25, z = t.z + Math.cos(a)*2.25;
+  walkTo(x, z, false, () => { if (distTo(t.x, t.z) < 3.2) open(); });
+}
+async function openWriter(){
+  const art = await cardArt();
+  const pick = el('div', { className:'arts', role:'radiogroup' }); pick.setAttribute('aria-label', tr('design'));
+  ART.forEach(k => pick.append(el('label', {}, el('input', { type:'radio', name:'art', checked:draft.art === k, onchange:() => { draft.art = k; } }), el('img', { src:art[k], alt:tr('designs')[k], draggable:false }))));
+  const field = (key, name, area) => {
+    const n = CARD_MAX[name], count = el('i', {}), show = () => { count.textContent = `${[...draft[name]].length}/${n}`; };
+    const inp = el(area ? 'textarea' : 'input', { value:draft[name], autocomplete:'off', placeholder:area ? tr('msgHint') : '', rows:area ? 5 : null, oninput:e => {
+      if (!e.isComposing && [...e.target.value].length > n) e.target.value = cut(e.target.value, n);   // 한글 조합 중에는 자르지 않는다
+      draft[name] = cut(e.target.value, n); show(); if (area) err.textContent = ''; } });
+    inp.addEventListener('compositionend', () => { if ([...inp.value].length > n) inp.value = cut(inp.value, n); draft[name] = inp.value; show(); });
+    show(); return el('label', { className:'field' }, el('span', {}, tr(key), count), inp);
+  };
+  const err = el('p', { className:'err', role:'alert' }), msg = field('msg', 'msg', true);
+  const before = Date.now() < OPEN_AT(), note = el('small', { className:'open-note' });
+  const tell = () => { note.textContent = tr('hangNote') + (before && draft.xmas && draft.tree ? ' ' + tr('hangXmas') : ''); }; tell();
+  openPanel(tr('writeTitle'), [el('h2', { text:tr('writeTitle') }), pick, msg, err, el('div', { className:'two' }, field('to', 'to'), field('from', 'from')),
+    before ? el('label', { className:'check' }, el('input', { type:'checkbox', checked:draft.xmas, onchange:e => { draft.xmas = e.target.checked; tell(); } }), el('span', {}, tr('xmas'), el('small', { text:tr('xmasNote') }))) : null,
+    el('label', { className:'check' }, el('input', { type:'checkbox', checked:draft.tree, onchange:e => { draft.tree = e.target.checked; tell(); } }), el('span', {}, tr('hang'), note)),
+    el('div', { className:'row end' }, btn('preview', () => { const c = cleanCard(draft); if (!c){ err.textContent = tr('needMsg'); msg.querySelector('textarea').focus(); return; } previewCard(c); }, 'main')),
+  ], { esc:closePanel, cls:'write' });
+}
+/* 펼쳐지는 카드: 앞장이 위로 넘어가며 안쪽 글이 나온다 */
+function cardEl(c){
+  const inside = el('div', { className:'inside' }, c.to ? el('p', { className:'to', text:tr('dear', c.to) }) : null, el('p', { className:'msg', text:c.msg }), c.from ? el('p', { className:'from', text:tr('sign', c.from) }) : null); inside.tabIndex = 0;
+  return el('div', { className:'card' }, inside, el('div', { className:'cover' }, el('img', { src:artUrl[c.art], alt:tr('designs')[c.art], draggable:false }), el('img', { className:'back', src:artUrl[c.art], alt:'', draggable:false })));
+}
+const unfold = (box, ms) => setTimeout(() => { if (box.isConnected) box.classList.add('open'); }, ms);
+async function previewCard(c){
+  await cardArt(); const card = cardEl(c), err = el('p', { className:'err', role:'alert' }); let busy = false;
+  openPanel(tr('preview'), [card, c.tree ? el('p', { className:'ask', text:tr('hangAsk') + (c.xmas && Date.now() < OPEN_AT() ? ' ' + tr('hangXmas') : '') }) : null, err, el('div', { className:'row mid' }, btn('edit', openWriter), btn('send', async e => {
+    if (busy) return; busy = true; e.target.disabled = true;
+    try { sentCard(c, await cards.save(c)); } catch { busy = false; e.target.disabled = false; err.textContent = tr('sendFail'); }
+  }, 'main'))], { esc:openWriter, cls:'bare', closeBtn:false });
+  unfold(card, 700);
+}
+function sentCard(c, id){
+  const url = `${location.origin}${location.pathname}?card=${id}`, link = el('input', { type:'text', readOnly:true, value:url, 'aria-label':tr('link'), onfocus:e => e.target.select() }); link.setAttribute('aria-label', tr('link'));
+  draft = emptyCard();
+  openPanel(tr('sentTitle'), [el('img', { className:'mini', src:artUrl[c.art], alt:'' }), el('h2', { text:tr('sentTitle') }), el('p', { text:!c.tree ? tr('sentSub') : c.xmas && Date.now() < OPEN_AT() ? `${tr('hangDone')} ${tr('hangXmas')}` : `${tr('hangDone')} ${tr('hangSent')}` }), el('p', { className:'trial', text:tr('trial') }), link,
+    el('div', { className:'col' },
+      btn('copy', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(url); b.textContent = tr('copied'); } catch { link.focus(); link.select(); b.textContent = tr('copyFail'); } setTimeout(() => { b.textContent = tr('copy'); }, 2200); }, 'main'),
+      navigator.share ? btn('share', () => navigator.share({ title:tr('shareText'), url }).catch(() => {})) : null,
+      el('div', { className:'row mid' }, btn('saveImg', () => saveCard(c), 'text'), btn('again', openWriter, 'text')))], { esc:closePanel, cls:'center' });
+}
+/* 트리에 걸린 카드: 쓴 사람이 '트리에도 걸기'를 켠 것만 */
+async function openTree(keep){
+  const st = keep && keep.items ? keep : { items:[], more:false, top:0 }; await cardArt(); let bad = false;
+  const load = async () => { try { const r = await cards.list(st.items.length); st.items.push(...r.items); st.more = r.more; bad = false; } catch { bad = true; } };
+  if (st !== keep) await load();
+  const grid = el('div', { className:'hung' }), tail = el('div', { className:'row mid' }), note = el('p', { role:'status' });
+  const show = from => {
+    st.items.slice(from).forEach(c => grid.append(el('button', { type:'button', disabled:!!c.locked, onclick:() => { st.top = box.scrollTop; viewCard(c, st); } }, el('img', { src:artUrl[c.art], alt:tr('designs')[c.art], draggable:false }),
+      el('div', {}, c.locked ? el('span', { text:tr('treeLocked') }) : null, c.to ? el('b', { text:tr('dear', c.to) }) : null, c.msg ? el('span', { text:c.msg }) : null, c.from ? el('em', { text:tr('sign', c.from) }) : null))));
+    note.textContent = bad ? tr('treeFail') : st.items.length ? '' : tr('treeNone'); note.hidden = !note.textContent;
+    tail.replaceChildren(...(st.more ? [btn('more', async e => { e.currentTarget.disabled = true; const n = st.items.length; await load(); show(n); })] : []));
+  };
+  const box = openPanel(tr('treeTitle'), [el('h2', { text:tr('treeTitle') }), el('p', { text:tr('treeSub') }), el('p', { className:'trial', text:tr('treeTrial') }), el('div', { className:'col' }, btn('pickCard', openWriter, 'main')), grid, note, tail], { esc:closePanel });
+  show(0); note.style.marginTop = '18px'; box.scrollTop = st.top;
+}
+function viewCard(c, st){
+  const card = cardEl(c), back = () => openTree(st);
+  openPanel(tr('treeTitle'), [card, el('div', { className:'row mid' }, btn('back', back, 'main'))], { esc:back, cls:'bare', closeBtn:false }); unfold(card, 500);
+}
+/* 카드 한 장을 그림 파일로: 위는 그림, 아래는 글 */
+function cardImage(c){
+  const W = 1080, H0 = 810, pad = 96, cv = document.createElement('canvas'), x = cv.getContext('2d'), F = (w, s) => `${w} ${s}px 'Gowun Batang',serif`, rows = [];
+  x.font = F(400, 38);
+  c.msg.split('\n').forEach(p => { let l = ''; (p.match(/\s+|[^\sᄀ-ᇿ　-鿿가-힯]+|./gu) || []).forEach(w => { const put = q => { if (l && x.measureText(l + q).width > W - pad*2){ rows.push(l.trimEnd()); l = q.trimStart(); } else l += q; }; x.measureText(w).width > W - pad*2 ? [...w].forEach(put) : put(w); }); rows.push(l); });
+  const top = c.to ? 84 : 0; cv.width = W; cv.height = H0 + pad + top + rows.length*60 + (c.from ? 90 : 0) + pad;
+  x.fillStyle = '#fbf5e8'; x.fillRect(0, 0, W, cv.height); x.drawImage(paintArt(c.art), 0, 0, W, H0); x.fillStyle = '#3a2f3c'; let y = H0 + pad + 30;
+  if (c.to){ x.font = F(700, 42); x.fillText(tr('dear', c.to), pad, y); y += top; } x.font = F(400, 38); rows.forEach(l => { x.fillText(l, pad, y); y += 60; }); if (c.from){ x.font = F(700, 38); x.textAlign = 'right'; x.fillText(tr('sign', c.from), W - pad, y + 46); }
+  return cv;
+}
+function saveCard(c){ cardImage(c).toBlob(b => { const u = URL.createObjectURL(b), a = el('a', { href:u, download:'starlight-card.png' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }, 'image/png'); }
+
+let shownOk; const shown = new Promise(r => { shownOk = r; });   // 로딩 화면이 걷힌 뒤
+/* 받은 카드: 트리에서 내려와 펼쳐진다 */
+async function receiveCard(id){
+  const c = await cards.load(id); await cardArt(); await shown; const done = () => { history.replaceState(null, '', location.pathname); closePanel(); };
+  if (!c){ openPanel(tr('lost'), [el('h2', { text:tr('lost') }), el('p', { text:tr('lostSub') }), el('div', { className:'col' }, btn('tour', done, 'main'))], { esc:done, cls:'center', closeBtn:false }); return; }
+  const wait = c.xmas && Date.now() < OPEN_AT();
+  const card = cardEl(wait ? { ...c, msg:'', to:'', from:'' } : c), reply = () => { done(); draft = { ...emptyCard(), to:c.from }; openWriter(); };
+  openPanel(tr('arrive'), [card, wait ? el('p', { className:'wait' }, el('b', { text:tr('locked') }), tr('dday', Math.ceil((OPEN_AT() - Date.now())/864e5))) : null,
+    el('div', { className:'row mid late' }, btn('tour', done), wait ? null : btn('reply', reply, 'main'))], { esc:done, cls:'bare', closeBtn:false });
+  // 트리에 걸린 자리에서 출발
+  _p.set(PLACES.plaza.tree.x + 1.2, 3.1, PLACES.plaza.tree.z + 1.4).project(camera);
+  const b = card.getBoundingClientRect(), dx = (_p.x*0.5 + 0.5)*viewW - b.left - b.width/2, dy = (0.5 - _p.y*0.5)*viewH - b.top - b.height/2, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm && card.animate) card.animate([
+    { transform:`translate(${dx}px,${dy}px) scale(.06) rotate(-14deg)`, opacity:0 }, { transform:`translate(${dx}px,${dy + 10}px) scale(.09) rotate(12deg)`, opacity:1, offset:0.16 },
+    { transform:`translate(${dx*0.62 + 34}px,${dy*0.6}px) scale(.3) rotate(-11deg)`, offset:0.45 }, { transform:`translate(${dx*0.2 - 20}px,${dy*0.22}px) scale(.68) rotate(7deg)`, offset:0.75 }, { transform:'none', opacity:1 }],
+    { duration:2900, easing:'ease-in-out' });
+  if (!wait) unfold(card, calm ? 100 : 3300);
+}
+showCandles();
 
 /* ---------- 입력 ---------- */
 const ray = new T.Raycaster(), groundPlane = new T.Plane(new V3(0, 1, 0), 0), _hit = new V3();
@@ -848,7 +1309,7 @@ function aim(cx, cy){ const r = canvas.getBoundingClientRect(); ray.setFromCamer
 function groundAt(cx, cy){ aim(cx, cy); return ray.ray.intersectPlane(groundPlane, _hit); }
 const pointers = new Map(); let down = null, pinch0 = 0, zoom0 = 1;
 const pdist = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-const setZoom = z => { zoom = clamp(z, 0.5, 1.7); };
+const setZoom = z => { if (viewGoal) viewGoal = null; zoom = clamp(z, 0.5, 1.7); };
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
   if (pointers.size === 1) down = { x:e.clientX, y:e.clientY, moved:false };
@@ -859,7 +1320,7 @@ canvas.addEventListener('pointermove', e => {
   if (pointers.size === 2){ setZoom(zoom0*pinch0/Math.max(1, pdist())); return; }
   if (!down || down.pinch) return;
   if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) down.moved = true;
-  if (down.moved){ yaw -= mx*0.006; pitch = clamp(pitch + my*0.004, 0.06, 1.25); }   // 누른 채 끌면 시야를 돌린다(걷는 중에도)
+  if (down.moved){ viewGoal = null; yaw -= mx*0.006; pitch = clamp(pitch + my*0.004, 0.06, 1.25); }   // 누른 채 끌면 시야를 돌린다(걷는 중에도)
 });
 function endPointer(e){
   if (pointers.size === 1 && down && !down.moved && e.type === 'pointerup') tap(e.clientX, e.clientY);
@@ -868,9 +1329,13 @@ function endPointer(e){
 canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom*(1 + Math.sign(e.deltaY)*0.08)); }, { passive:false });
 function tap(cx, cy){
-  if (fade) return;
+  if (fade || uiOpen) return;
+  if (mode === 'pray'){ showPrayBar(); return; }
+  if (mode !== 'walk') return;
   aim(cx, cy);
-  if (ray.intersectObject(PLACES[place].gate.hit).length){ goGate(); return; }
+  const P = PLACES[place], hits = [[P.gate.hit, goGate], ...(P.tree ? [[P.tree.hit, goTree]] : []), ...(P.stand ? [[P.stand.hit, goCandle]] : []), ...(P.pewHits || []).map(h => [h, pt => { const s = freeSeat(pt.x, pt.z); if (s) goSeat(s); }])];
+  const first = ray.intersectObjects(hits.map(h => h[0]))[0];   // 가장 앞에 있는 것
+  if (first){ hits.find(h => h[0] === first.object)[1](first.point); return; }
   const g = groundAt(cx, cy); if (g) walkTo(g.x, g.z);
 }
 // 물리 키(e.code) 기준: 한글 입력 상태에서도 WASD가 듣는다
@@ -878,7 +1343,8 @@ const DIRS = { KeyW:'up', ArrowUp:'up', KeyS:'down', ArrowDown:'down', KeyA:'lef
 window.addEventListener('keydown', e => {
   if (e.target.matches && e.target.matches('input, textarea')) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const d = DIRS[e.code]; if (d){ keys[d] = true; e.preventDefault(); }
+  if (uiOpen) return;
+  const d = DIRS[e.code]; if (d){ if (mode === 'pray') showPrayBar(); keys[d] = true; e.preventDefault(); }
 });
 window.addEventListener('keyup', e => { const d = DIRS[e.code]; if (d) keys[d] = false; });
 window.addEventListener('blur', () => Object.keys(keys).forEach(k => { keys[k] = false; }));
@@ -908,11 +1374,13 @@ function frame(now){
 }
 for (let i = 0; i < 20; i++) update(1/30);
 requestAnimationFrame(frame);
-requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('loading').classList.add('off')));
+requestAnimationFrame(() => requestAnimationFrame(() => { document.getElementById('loading').classList.add('off'); setTimeout(shownOk, 900); }));
 
 /* ---------- 디버그 훅 ---------- */
+if (params.get('card')) receiveCard(params.get('card'));
+
 window.__gameDebug = {
-  state:() => ({ place, x:+me.holder.position.x.toFixed(2), z:+me.holder.position.z.toFixed(2), ry:+me.holder.rotation.y.toFixed(2), pose:me.pose, scarf:me.look.scarf, walking:!!path, yaw:+yaw.toFixed(2), pitch:+pitch.toFixed(2), moveAmp:+me.moveAmp.toFixed(2), zoom:+zoom.toFixed(2), fading:!!fade, walkable:walkable(me.holder.position.x, me.holder.position.z), calls:renderer.info.render.calls, tris:renderer.info.render.triangles }),
+  state:() => ({ place, x:+me.holder.position.x.toFixed(2), z:+me.holder.position.z.toFixed(2), ry:+me.holder.rotation.y.toFixed(2), pose:me.pose, mode, dim:+dim.toFixed(2), panel:uiOpen, lit:litNow, scarf:me.look.scarf, walking:!!path, yaw:+yaw.toFixed(2), pitch:+pitch.toFixed(2), moveAmp:+me.moveAmp.toFixed(2), zoom:+zoom.toFixed(2), fading:!!fade, walkable:walkable(me.holder.position.x, me.holder.position.z), calls:renderer.info.render.calls, tris:renderer.info.render.triangles }),
   // 화면 갱신을 기다리지 않고 게임 시간을 직접 진행
   step(sec, dt = 1/30){ for (let t = 0; t < sec; t += dt) update(dt); renderer.render(scene, camera); return this.state(); },
   look(yaw, pitch, dist){ debugCam = yaw == null ? null : { yaw, pitch, dist }; return this.step(0.05); },   // look(null)이면 원래 카메라
@@ -925,6 +1393,8 @@ window.__gameDebug = {
   clear(){ others.splice(0).forEach(removeAvatar); return this.step(0.05); },
   view(y, p){ yaw = y; if (p != null) pitch = p; return this.step(0.05); },   // 끌어서 돌린 것처럼
   zoom(z){ setZoom(z); return this.step(0.05); },
+  sit(i = 0){ sitDown(PLACES.nave.seats[i]); return this.step(1.5); }, skip(ms){ timeShift += ms; },   // skip: 기도 시간을 앞당긴다
+  candle:() => goCandle(), tree:() => goTree(), write:() => openWriter(), art:cardArt, cardImage,
   walkable:(x, z) => walkable(x, z), gate:() => goGate(), pause(v){ paused = v; },
   fps:(ms = 2000) => new Promise(r => { let n = 0; const t0 = performance.now(); (function f(t){ n++; if (t - t0 < ms) requestAnimationFrame(f); else r(+(n*1000/(t - t0)).toFixed(1)); })(t0); }),
 };
