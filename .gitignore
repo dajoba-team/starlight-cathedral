@@ -1,0 +1,13 @@
+.DS_Store
+.idea/
+node_modules/
+
+# 비밀값과 로컬 서버 상태
+.dev.vars
+.env
+.wrangler/
+.netlify/
+
+# 기획서 원본(내부 자료)
+*.pages
+*.docx

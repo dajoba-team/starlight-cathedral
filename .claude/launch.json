@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "static",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "5183", "--bind", "127.0.0.1"],
+      "port": 5183
+    },
+    {
+      "name": "lan",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "5184", "--bind", "0.0.0.0"],
+      "port": 5184
+    },
+    {
+      "name": "server",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd server && PATH=$HOME/.nvm/versions/node/v24.21.0/bin:$PATH npx wrangler dev --port 8797 --ip 0.0.0.0"],
+      "port": 8797
+    },
+    {
+      "name": "server-test",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd server && PATH=$HOME/.nvm/versions/node/v24.21.0/bin:$PATH npx wrangler dev --port 8800 --var ROOM_CAP:3"],
+      "port": 8800
+    }
+  ]
+}
