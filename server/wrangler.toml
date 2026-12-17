@@ -25,4 +25,4 @@ new_sqlite_classes = ["Room"]
 [[d1_databases]]
 binding = "DB"
 database_name = "starlight-cards"
-database_id = "00000000-0000-0000-0000-000000000000"   # 배포할 때 새로 만든 D1의 ID로 바꾼다
+database_id = "2dd8e2e8-670a-4f5a-a585-7131126c94bc"

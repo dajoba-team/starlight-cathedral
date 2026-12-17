@@ -17,6 +17,8 @@ npm run dev
 
 ## 배포할 때 (사용자 확인 후)
 
+2026-12-17에 처음 올렸다. 코드를 고친 뒤에는 `npx wrangler deploy`만 하면 된다. `SLACK_WEBHOOK`은 아직 넣지 않았다. 아래는 처음부터 새로 만들 때의 순서.
+
 1. `wrangler d1 create starlight-cards` → 나온 ID를 `wrangler.toml`에
 2. `wrangler d1 migrations apply starlight-cards --remote`
 3. `wrangler secret put SIGN_KEY`(새 값), `wrangler secret put SLACK_WEBHOOK`. **`DEV`는 넣지 않는다**
