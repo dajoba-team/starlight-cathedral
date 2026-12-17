@@ -2,8 +2,8 @@
 // WebSocket Hibernation을 쓰므로 조용할 땐 잠들고(요금 없음) 메시지가 오면 깬다. 잠들면 메모리가 사라지니
 // 접속자 정보는 소켓마다 serializeAttachment(최대 2KB)에 둔다. 타이머(setTimeout)는 잠들지 못하게 하므로 쓰지 않는다.
 //
-// 받는 것: join {sid, scarf, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / "ping"
-// 보내는 것: welcome {id, players} / join {p} / leave {id} / move / state / seat {id, i} 또는 {ok:false, i} / full
+// 받는 것: join {sid, scarf, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / outfit {scarf} / "ping"
+// 보내는 것: welcome {id, players} / join {p} / leave {id} / move / state / outfit / seat {id, i} 또는 {ok:false, i} / full
 //   p: 0 광장, 1 성당   to: 걸어갈 길의 꺾이는 점 [x, z, x, z…]   v: 방향키로 걸을 때 속도 [vx, vz]
 import { DurableObject } from 'cloudflare:workers';
 
@@ -78,6 +78,7 @@ export class Room extends DurableObject {
       Object.assign(a, { seat:m.i, pose:'sit', to:null, v:null }); this.tell({ t:'seat', id:a.id, i:m.i }, ws);
     }
     else if (m.t === 'unseat'){ if (a.seat !== null){ a.seat = null; a.pose = 'stand'; this.tell({ t:'seat', id:a.id, i:null }, ws); } }
+    else if (m.t === 'outfit'){ if (SCARF.has(m.scarf) && m.scarf !== a.scarf){ a.scarf = m.scarf; this.tell({ t:'outfit', id:a.id, scarf:a.scarf }, ws); } }
     else if (m.t === 'state'){
       if (!POSES.has(m.pose) || m.pose === a.pose || (m.pose === 'sit' || m.pose === 'pray') !== (a.seat !== null) || (m.pose === 'light' && a.p !== 1)) return;
       a.pose = m.pose; this.tell({ t:'state', id:a.id, pose:a.pose }, ws);

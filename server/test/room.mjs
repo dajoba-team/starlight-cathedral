@@ -29,6 +29,8 @@ try {
   a.send({ t:'move', p:0, x:2, z:7, ry:1, v:[1, -1] }); const m2 = await b.next('move'); ok(m2.x === 2 && m2.v.join() === '1,-1' && !m2.to && !(await b.next('move', 300)), '이상한 값은 버리고 옳은 것만');
   await sleep(300); const c = await enter(); const pa = c.me.players.find(p => p.id === a.me.id); ok(pa.age >= 250 && pa.age < 3000 && pa.v, '걷는 중인 사람의 위치와 지난 시간');
 
+  for (const scarf of ['pole', null, 'gold', 'green']) a.send({ t:'outfit', scarf }); const of = await b.next('outfit'); ok(of.id === a.me.id && of.scarf === 'green' && !await b.next('outfit', 300), '옷 바꾸기: 없는 색과 같은 색은 무시');
+
   console.log('자리'); a.send({ t:'seat', i:3 }); ok(!await b.next('seat', 300), '광장에서는 못 앉음');
   [a, b].forEach(x => x.send({ t:'move', p:1, x:0, z:5, ry:3 })); a.send({ t:'state', pose:'pray' }); ok(!await b.next('state', 300), '앉지 않고 기도 자세 안 됨');
   a.send({ t:'seat', i:3 }); ok((await b.next('seat')).i === 3, '앉기'); b.box.length = 0; b.send({ t:'seat', i:3 }); ok((await b.next('seat')).ok === false, '이미 앉은 자리 거절'); a.send({ t:'seat', i:28 }); a.send({ t:'seat', i:'1' });
