@@ -32,18 +32,20 @@
 | 블록 | 주요 이름 |
 |---|---|
 | 문구표, 렌더러 | `STR`/`tr()`, `NEAR`/`FAR`(가림 뚫기 계산에도 쓰임) |
-| 재질 | `tcol`, `toonV`, `seeThrough`(나를 가린 것 뚫기), `blocks`(벽돌·돌 무늬를 세계 좌표로) |
-| 합치기 | `Batch`: 같은 재질의 모양을 하나로 모아 draw call 하나. `glowPoints`(불빛 점), `pools`(바닥·벽에 번진 빛) |
-| 장소 | `PLACES.plaza` / `PLACES.nave`: 걷는 범위 `walk`, `obstacles`(원 또는 네모), `gate`(문), 카메라 `cam`, 안개·조명 값, 그림자 넓이 `shade`. 광장은 담 안 `yard`(약 47×51m)와 담 밖 숲속 산책로 `trails`(가운데 선, 폭은 `trailW`의 두 배)를 걷고, `walk`는 둘을 담는 네모. 장의자 자리 28개 `PLACES.nave.seats`, 봉헌 초 자리 45개 `.candles`, 제대 단의 높이 `floor(x, z)`(캐릭터는 `floorAt`으로 저절로 오르내림) |
+| 재질 | `tcol`, `toonV`, `seeThrough`(나를 가린 것 뚫기), `blocks`(벽돌·돌 무늬를 세계 좌표로. `worn`이면 벽돌 굽기 색·밝은 줄눈·젖은 얼룩·빗물 자국), `slates`(지붕 돌판, `roofM`), `NOISE`(셰이더용 잡음 `hn`/`vn`) |
+| 합치기 | `Batch`: 같은 재질의 모양을 하나로 모아 draw call 하나. `glowPoints`(불빛 점), `pools`(바닥·벽에 번진 빛), 공기 `beams`(창에서 내려오는 빛줄기), `dust`(떠다니는 먼지), `mist`(숲 밑 안개 고리) |
+| 장소 | `PLACES.plaza` / `PLACES.nave`: 걷는 범위 `walk`, `obstacles`(원 또는 네모), `gate`(문), 카메라 `cam`, 안개·조명 값, 그림자 넓이 `shade`. 광장은 담 안 `yard`(약 47×51m)와 담 밖 숲속 산책로 `trails`(가운데 선, 폭은 `trailW`의 두 배)를 걷고, `walk`는 둘을 담는 네모. 산책로 중 둘은 성당 둘레(옆→뒤→종탑 옆)와 뒤 호수의 돌다리를 건너 도는 길. 호수 `LK`/`LAKE`/`inLake`, 물길 `STREAM`(숲·가로등·땅 그림이 피해 감), 물은 `water()`(셰이더 하나, 양면), 돌다리 높이는 광장의 `floor`. 가운데 돌길 서쪽은 아이스링크: 범위 `iceD`(땅 그림과 셰이더 `iceM`이 같이 씀), 판정 `P.ice(x, z)`. 장의자 자리 28개 `PLACES.nave.seats`, 봉헌 초 자리 45개 `.candles`, 제대 단의 높이 `floor(x, z)`(캐릭터는 `floorAt`으로 저절로 오르내림) |
 | 캐릭터 | `AV_GEO`(모양 공유), `avM`/`bodyM`(부위별 색은 꼭짓점 색, 코트·모자만 재질이 칠함), `OUTFIT`(목도리 색별 코트 색), `POSES`, `createAvatar`, `dressAvatar`, `animateAvatar` |
-| 걷기 | `sd`(장애물까지 거리), `inWalk`(담 안이거나 산책로 위), `stepOK`, `tryStep`(벽 따라 미끄러짐), `findPath`(A* 길 찾기, 칸 표는 `gridOf`가 장소마다 한 번만 만듦), `placeMe`, `go`(장면 전환) |
-| 카메라·입력 | `updateCamera`, `tap`, `yaw`/`pitch`(누른 채 끌면 시야 회전), `cam.box`(카메라가 벽을 못 뚫게), `SPOTS`/`updateSpots`(가까이 가면 뜨는 안내 버튼: 문, 카드, 초, 앉기) |
+| 걷기 | `sd`(장애물까지 거리), `inWalk`(담 안이거나 산책로 위), `stepOK`, `tryStep`(벽 따라 미끄러짐), `findPath`(A* 길 찾기, 칸 표는 `gridOf`가 장소마다 한 번만 만듦), `skate`/`glide`(얼음 위: 천천히 속도가 붙고 손을 떼도 미끄러짐, 부딪히면 튕기며 `bumpT`만큼 비틀. 얼음 위 움직임은 길 대신 속도 `v`로 보냄, 3m/s 아래. 디버그 `slide(vx, vz)`), `placeMe`, `go`(장면 전환. 암전·버튼 없이 문에 들어서는 순간 바뀌고 문 바로 안/밖 `back`에 선다. 다른 곳으로 가는 길에 문 앞을 지나는 것은 안 들어감) |
+| 카메라·입력 | `updateCamera`, `tap`, `yaw`/`pitch`(누른 채 끌면 시야 회전), `cam.box`(카메라가 벽을 못 뚫게), `turned`(성당 뒤 z<-30.9로 가면 카메라가 반대편으로 돎), `SPOTS`/`updateSpots`(가까이 가면 뜨는 안내 버튼: 우체통, 카드, 초, 앉기. 문은 버튼 없음) |
 | 하는 일 | `mode`: `walk`/`sit`/`pray`/`light`/`photo`(서버에는 `myPose()`로 바꿔 보냄). `resetMode`가 어떤 상태에서든 걷기로 되돌린다. `walkTo(x, z, 문, 도착하면 할 일)` |
 | 기도 | `goSeat`→`sitDown`→`openPray`→`startPrayer`→`finishPrayer`. `updateQuiet`가 조명을 낮춘다(`dim`). 스스로 빛나는 것(`litM`, 창, 불빛)은 그대로 남는다 |
 | 초 | `goCandle`, `updateCandle`, `P.flames.show(n)`(불꽃 45개를 한 덩어리로 두고 앞에서 n개만 그림) |
 | 창 | `openPanel`/`closePanel`(한 번에 하나, 열려 있으면 `uiOpen`), `el()`로 요소 만들기(글자는 `text`) |
-| 카드 | `PAINT`(그림 6종, 캔버스 800×600), `openWriter`→`previewCard`→`sentCard`, `receiveCard`(`?card=`), `cleanCard`(받은 값 검사), `cardImage`(그림 저장), `openTree`→`viewCard`(트리에 걸린 카드 목록, `cards.list`) |
-| 그림 품질 | `QUALITY` 3단계(해상도, 눈 양, 불빛 크기, 그림자), `setQuality`, `watchPace`(느리면 한 단계씩 내림, 하루 기억). 주소 `?lite=0\|1\|2`로 고정 |
+| 카드 | `PAINT`(그림 6종, 캔버스 800×600), `openWriter`→`previewCard`→`sentCard`, `receiveCard`(`?card=`), `cleanCard`(받은 값 검사), `cardImage`(그림 저장), `openTree`→`viewCard`(트리에 걸린 카드 목록, `cards.list`). 성당 앞 빨간 우체통 `P.mailbox`/`goMailbox`도 `openWriter`를 연다. 트리 장식의 엽서는 실에 매단 열린 엽서(봉인 없음) |
+| 트리 양말 | 루돌프 양말 6개 `P.socks`(`SOCK` 자리), 그중 `SURPRISE` 하나(트리 뒤, 금빛으로 살짝 반짝임)만 축하 창(`goSock`, 찾으면 저장 키 `cathedral-sock`). 디버그 `sock(번호)` |
+| 빛 번짐 | `post`: 장면을 한 장에 그린 뒤 거의 다 찬 밝은 곳만 1/4·1/8로 줄여 흐려 얹고, 가장자리를 어둡게. 그리기는 늘 `draw()`로(`renderer.render`를 직접 부르지 않는다) |
+| 그림 품질 | `QUALITY` 3단계(해상도, 눈 양, 불빛 크기, 그림자, 빛 번짐 `post`는 2단계에서 끔), `setQuality`, `watchPace`(느리면 한 단계씩 내림, 하루 기억). 주소 `?lite=0\|1\|2`로 고정 |
 | 서버 호출 | `API`(주소), `ask(경로, 내용)`(실패하면 `{error}`를 던짐), `cards`(save/load/list/del/report), `loadCandles`, `noCard`(못 열 때 안내), `openManage`(`#manage=카드.표`), `confirmBox` |
 | 함께 보기 | `net`, `netStart`/`netConnect`/`netClosed`(늘려 가며 재접속), `netTick`(바뀐 것만 보냄), `netMessage`, `addRemote`/`dropRemote`, `remoteGoal`(길을 따라 지금 위치 계산), `updateRemote`, `taken`(남이 앉은 자리). 디버그 `net()`, `cut()`(끊어 보기) |
 | 첫 화면·메뉴 | `#loading`(SVG+CSS만, 3D보다 먼저 뜨고 적어도 1초 `LOAD_MS`), `openEntry`→`enter`(`entered`가 켜져야 걷기·안내 버튼·접속 시작), `loadRooms`/`drawRooms`, `lobby`(창에 안 가린 자리에 캐릭터 앞모습), `openMenu`→`openDress`/`openRooms`(`switchRoom`: 서 있던 자리 그대로 방만 옮김), `setLang`. 카드 링크로 오면 카드를 먼저 보여 주고 창을 닫을 때 첫 화면 |
@@ -170,6 +172,7 @@
 - 장애물은 "더 가까워지는 걸음"만 막는다(`stepOK`)
 - 소리는 사용자가 누른 뒤에만. 아이폰 무음 모드는 누르는 순간 `unmuteIOS`
 - PointLight를 늘리지 않는다. 불빛은 더하기 블렌딩 원판과 스프라이트
+- 빛 번짐은 밝기 0.955 이상만 고른다. 캐릭터 코트(약 0.94)가 빛나 보이면 안 되므로 옷 색을 더 밝게 바꾸면 `post`의 기준도 본다. 셰이더 변수 이름에 GLSL 예약어(`patch` 등)를 쓰지 않는다
 - InstancedMesh에 툰 재질을 쓸 땐 `setColorAt`에 원래 색(`TOON_K`를 두 번 곱하지 않게)
 
 ## 작업 방식
