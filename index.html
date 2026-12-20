@@ -395,7 +395,8 @@ function fadeWhole(m, extra){
   return m;
 }
 const stoneLines = blocks(1.5, 0.7, 0.13, 'stone'), toonO = { vertexColors:true, gradientMap:grad, toneMapped:false };
-const plainF = fadeWhole(new T.MeshToonMaterial(toonO)), stoneF = fadeWhole(new T.MeshToonMaterial(toonO), stoneLines), litF = fadeWhole(new T.MeshBasicMaterial({ vertexColors:true, toneMapped:false }));
+// 그림자는 양면으로: 산책로 곁 나무(열린 원뿔)의 그림자가 줄무늬로 깨지지 않게
+const plainF = fadeWhole(new T.MeshToonMaterial(Object.assign({ shadowSide:T.DoubleSide }, toonO))), stoneF = fadeWhole(new T.MeshToonMaterial(toonO), stoneLines), litF = fadeWhole(new T.MeshBasicMaterial({ vertexColors:true, toneMapped:false }));
 const vaultM = seeThrough(new T.MeshBasicMaterial({ vertexColors:true, side:T.DoubleSide, toneMapped:false }));   // 성당 천장: 기도할 때 어두워진다
 stoneM.extensions = brickM.extensions = stoneF.extensions = { derivatives:true };
 const litM = seeThrough(new T.MeshBasicMaterial({ vertexColors:true, side:T.DoubleSide, toneMapped:false }));   // 스스로 빛나는 것(창문, 불꽃)
@@ -495,7 +496,7 @@ function pools(list, parent){   // { x, y, z, w, d, c(색), k(세기), rx, ry }
 const hemi = new T.HemisphereLight(0xffffff, 0xffffff, 1); scene.add(hemi);
 const keyLight = new T.DirectionalLight(0xffffff, 1);
 keyLight.castShadow = true; keyLight.shadow.mapSize.set(2048, 2048);
-Object.assign(keyLight.shadow.camera, { left:-22, right:22, top:22, bottom:-22, near:1, far:90 });
+Object.assign(keyLight.shadow.camera, { left:-22, right:22, top:22, bottom:-22, near:1, far:160 });   // 넓이는 장소마다(shade) placeMe가 정한다
 keyLight.shadow.bias = -0.0006; keyLight.shadow.normalBias = 0.04;
 scene.add(keyLight); scene.add(keyLight.target);
 
@@ -503,10 +504,14 @@ scene.add(keyLight); scene.add(keyLight.target);
    walk: 걸을 수 있는 네모. obstacles: 원 { x, z, r } 또는 네모 { x, z, w, d }(캐릭터 몸 두께는 BODY로 더한다) */
 const BODY = 0.24;
 const PLACES = {
-  plaza:{ walk:{ x0:-11, x1:12.5, z0:-11.4, z1:13.5 }, obstacles:[], spawn:[1.2, 8.6, PI], back:[3.4, -9.4, 0],
+  // 광장: 담 안(yard)과 양옆 숲속 산책로(trails, 가운데 선에서 trailW 안쪽)를 걷는다. walk는 둘을 모두 담는 네모(서버 room.js의 WALK와 같게)
+  plaza:{ walk:{ x0:-44, x1:38.5, z0:-11.4, z1:39.4 }, yard:{ x0:-25.4, x1:21.6, z0:-11.4, z1:39.4 }, trailW:1.25,
+    trails:[[[-24, 2], [-31, 0.5], [-37.5, 4.5], [-41.5, 13], [-41, 22.5], [-36.5, 30.5], [-30, 33.5], [-24, 31]],
+      [[20.2, 6], [27, 4.5], [33, 9], [36, 17.5], [33.5, 25.5], [27.5, 28.5], [20.2, 26]]],
+    obstacles:[], spawn:[0.6, 22, PI], back:[3.4, -9.4, 0],
     gate:{ x:3.4, z:-11, r:0.75, sign:[3.4, 3.05, -11.6], to:'nave', label:'enter', near:6 },
-    cam:{ pitch:0.44, d:12.7, ahead:4.2, up:1.9, box:[-19, 20, -11.2, 30, 40] }, sun:[0, 0], bg:0x1b2550, fog:[0x28356b, 26, 105],
-    hemi:[0xa9bcff, 0x8f9fd8, 0.62], key:[0xd5e0ff, 1.35, [-9, 17, 13]] },
+    cam:{ pitch:0.44, d:12.7, ahead:4.2, up:1.9, box:[-48, 42, -11.2, 50, 40] }, sun:[-3, 14], shade:40, bg:0x1b2550, fog:[0x28356b, 32, 140],
+    hemi:[0xa9bcff, 0x8f9fd8, 0.62], key:[0xd5e0ff, 1.35, [-27, 51, 39]] },
   nave:{ walk:{ x0:-9.7, x1:9.7, z0:-14.4, z1:23.6 }, obstacles:[], spawn:[0, 15, PI], back:[0, 15, PI],
     gate:{ x:0, z:23.4, r:0.8, sign:[0, 3.5, 23.7], to:'plaza', label:'leave', near:9.5 },
     // box: 카메라가 벽을 뚫고 나가지 않게 [x0, x1, z0, z1, 최고 높이]
@@ -533,44 +538,50 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
   const starPts = glowPoints(stars, sky); starPts.renderOrder = -1;
 
   /* 바닥: 눈 덮인 광장과 쓸어 놓은 길 */
-  const S = 46, gtex = canvasTex(1024, 1024, (c, w) => {
-    const u = w/S, X = x => (x + S/2)*u, Z = z => (z + S/2)*u;
+  // 넓힌 광장(2026-12-20): 처음 배치를 성당 문 기준으로 두 배로 벌렸다. 성당·트리·가로등의 크기는 그대로
+  const Y = P.yard, TRX = -3.4, TRZ = 10.4, RING = 6.6;   // 트리 자리, 트리 둘레 돌바닥 반지름
+  const bez = (a, c, b, n) => Array.from({ length:n + 1 }, (_, i) => { const t = i/n, u = 1 - t; return [u*u*a[0] + 2*u*t*c[0] + t*t*b[0], u*u*a[1] + 2*u*t*c[1] + t*t*b[1]]; });
+  const seg = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax)*dx + (z - az)*dz)/(dx*dx + dz*dz), 0, 1); return Math.hypot(x - ax - dx*t, z - az - dz*t); };   // 걷기 코드의 segD보다 먼저 만들어지므로 따로 둔다
+  const lineD = (l, x, z) => Math.min(...l.slice(1).map((b, i) => seg(x, z, l[i], b)));
+  const mainPath = [...bez([1.2, 41], [-0.6, 29], [1.8, 20.4], 16), ...bez([1.8, 20.4], [4.6, 11], [CX, -12], 20).slice(1)];   // 남쪽 언덕길에서 성당 문까지
+  const links = [bez([-25, 1.7], [-14, 2], [-8.6, 7.2], 12), bez([-25, 31.7], [-12, 31], [0.6, 25], 12), bez([21.4, 5.7], [12, 5], [3.5, 3], 12), bez([21.4, 26.5], [10, 27], [0.8, 23], 12)];   // 산책로 입구에서 돌길까지
+  const GX = -3, GZ = 14, S = 92, gtex = canvasTex(2048, 2048, (c, w) => {
+    const u = w/S, X = x => (x - GX + S/2)*u, Z = z => (z - GZ + S/2)*u;
     c.fillStyle = '#dfe7fb'; c.fillRect(0, 0, w, w);
-    for (let i = 0; i < 900; i++){ c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(168,184,226,.12)'; c.beginPath(); c.ellipse(rnd()*w, rnd()*w, 8 + rnd()*40, 5 + rnd()*16, rnd()*3, 0, PI*2); c.fill(); }
-    const stroke = (lw, st) => { c.lineWidth = lw*u; c.strokeStyle = st; c.lineCap = 'round'; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(X(1.2), Z(22)); c.quadraticCurveTo(X(1.2), Z(9), X(2.6), Z(4)); c.quadraticCurveTo(X(3.9), Z(0), X(CX), Z(-12)); c.stroke(); };
-    const ring = (r, st) => { c.fillStyle = st; c.beginPath(); c.arc(X(0), Z(-1), r*u, 0, PI*2); c.fill(); };
-    stroke(3.3, '#cdd6f0'); ring(4.6, '#cdd6f0'); stroke(2.7, '#a9aec8'); ring(4.2, '#a9aec8');
+    for (let i = 0; i < 3600; i++){ c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(168,184,226,.12)'; c.beginPath(); c.ellipse(rnd()*w, rnd()*w, 8 + rnd()*40, 5 + rnd()*16, rnd()*3, 0, PI*2); c.fill(); }
+    const line = (l, lw, st) => { c.lineWidth = lw*u; c.strokeStyle = st; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); l.forEach(([x, z], i) => c[i ? 'lineTo' : 'moveTo'](X(x), Z(z))); c.stroke(); };
+    // 산책로: 쓸어 놓은 눈길(돌은 깔지 않는다)
+    [...P.trails, ...links].forEach(l => line(l, 3, 'rgba(160,172,214,.7)')); [...P.trails, ...links].forEach(l => line(l, 2.3, '#c2cae7'));
+    const ring = (r, st) => { c.fillStyle = st; c.beginPath(); c.arc(X(TRX), Z(TRZ), r*u, 0, PI*2); c.fill(); };
+    line(mainPath, 3.3, '#cdd6f0'); ring(RING + 0.4, '#cdd6f0'); line(mainPath, 2.7, '#a9aec8'); ring(RING, '#a9aec8');
     // 길 위의 돌
     c.save(); c.globalCompositeOperation = 'source-atop';
-    for (let i = 0; i < 5200; i++){
-      const x = -5 + rnd()*13, z = -13 + rnd()*36, px = X(x)|0, pz = Z(z)|0;
-      const onRing = Math.hypot(x, z + 1) < 4.1;
-      const t = z > 4 ? 1.2 + Math.max(0, (9 - z)/5)*1.4*(z < 9 ? 1 : 0) : 2.6 + (4 - z)/16*0.9;
-      if (!onRing && Math.abs(x - t) > 1.25) continue;
+    for (let i = 0; i < 12000; i++){
+      const x = -10.5 + rnd()*17, z = -13 + rnd()*55;
+      if (Math.hypot(x - TRX, z - TRZ) > RING - 0.1 && lineD(mainPath, x, z) > 1.25) continue;
       c.fillStyle = ['rgba(141,146,178,.55)', 'rgba(190,196,220,.5)', 'rgba(120,126,164,.4)'][rnd()*3|0];
-      c.beginPath(); c.ellipse(px, pz, 4 + rnd()*4, 3 + rnd()*2.5, rnd()*3, 0, PI*2); c.fill();
+      c.beginPath(); c.ellipse(X(x)|0, Z(z)|0, 4 + rnd()*4, 3 + rnd()*2.5, rnd()*3, 0, PI*2); c.fill();
     }
     c.restore();
   });
   const ground = new T.Mesh(new T.PlaneGeometry(S, S).rotateX(-PI/2), new T.MeshToonMaterial({ color:tcol('#ffffff'), map:gtex, gradientMap:grad, toneMapped:false }));
-  ground.receiveShadow = true; G.add(ground);
+  ground.position.set(GX, 0, GZ); ground.receiveShadow = true; G.add(ground);
   const outer = new T.Mesh(new T.RingGeometry(20, 190, 40, 1).rotateX(-PI/2), new T.MeshToonMaterial({ color:tcol('#dfe7fb'), gradientMap:grad, toneMapped:false })); outer.position.y = -0.06; G.add(outer);
 
   /* 먼 언덕과 마을 불빛 */
-  [[-52, -62, 34, 9], [-14, -82, 46, 12], [38, -74, 40, 11], [64, -44, 30, 8], [-70, -30, 26, 7], [-74, 14, 32, 9], [72, 12, 34, 10], [-46, 66, 36, 10], [44, 72, 40, 12], [2, 104, 60, 14]].forEach(([x, z, r, h]) => B.add(ball(1, 20), x, -1, z, '#aab8e6', { sx:r, sy:h, sz:r*0.6 }));
+  [[-52, -62, 34, 9], [-14, -82, 46, 12], [38, -74, 40, 11], [64, -44, 30, 8], [-70, -30, 26, 7], [-74, 14, 32, 9], [72, 12, 34, 10], [-46, 66, 36, 10], [44, 72, 40, 12], [2, 104, 60, 14]].forEach(([x, z, r, h]) => B.add(ball(1, 20), x*1.45 - 3, -1, z*1.45 + 8, '#aab8e6', { sx:r*1.2, sy:h*1.2, sz:r*0.72 }));   // 광장을 넓히며 바깥으로 밀었다
   for (let i = 0; i < 58; i++){
-    const north = i < 26, f = north ? 1 : -1, left = i % 2, x = left ? (north ? -17 : -9) - rnd()*26 : (north ? 20 : 13) + rnd()*24, z = north ? -20 - rnd()*26 : 30 + rnd()*34, s = 1.6 + rnd()*1.2;   // f: 불 켜진 창이 광장을 본다
+    const north = i < 26, f = north ? 1 : -1, left = i % 2, x = left ? (north ? -30 : -14) - rnd()*32 : (north ? 26 : 17) + rnd()*30, z = north ? -24 - rnd()*30 : 52 + rnd()*38, s = 1.6 + rnd()*1.2;   // f: 불 켜진 창이 광장을 본다
     B.add(box(s*1.3, s, s), x, 0, z, ['#6f5a72', '#7b6570', '#5c5f86'][i % 3]);
     B.add(new T.ConeGeometry(s*1.12, s*0.75, 4).rotateY(PI/4), x, s*1.35, z, SNOW);
     if (rnd() < 0.85){ L.add(new T.PlaneGeometry(s*0.24, s*0.3), x - s*0.28, s*0.5, z + f*(s/2 + 0.02), '#ffc773'); glows.push([x - s*0.28, s*0.5, z + f*(s/2 + 0.1), 1.7, '#8a4f18']); }
     if (rnd() < 0.5) L.add(new T.PlaneGeometry(s*0.24, s*0.3), x + s*0.28, s*0.5, z + f*(s/2 + 0.02), '#ffb65c');
   }
   /* 언덕길: 광장 남쪽에서 마을로 내려가는 굽은 길과 가로등(걸어서 나가지는 않는다) */
-  const roadX = z => 1.2 + Math.sin((z - 22)*0.075)*5.5*clamp((z - 22)/12, 0, 1), roadP = [], roadI = [];
-  for (let i = 0; i <= 40; i++){ const z = 21.5 + i*1.6, x = roadX(z); roadP.push(x - 1.5, -0.035, z, x + 1.5, -0.035, z); if (i < 40) roadI.push(i*2, i*2+2, i*2+1, i*2+1, i*2+2, i*2+3); }
+  const roadX = z => 1.2 + Math.sin((z - 40)*0.075)*5.5*clamp((z - 40)/12, 0, 1), roadP = [], roadI = [];
+  for (let i = 0; i <= 40; i++){ const z = 39.5 + i*1.6, x = roadX(z); roadP.push(x - 1.5, -0.035, z, x + 1.5, -0.035, z); if (i < 40) roadI.push(i*2, i*2+2, i*2+1, i*2+1, i*2+2, i*2+3); }
   const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(roadP, 3)); rg.setIndex(roadI); rg.computeVertexNormals(); B.add(rg, 0, 0, 0, '#9fa5c2');
-  const roadLamps = [18.5, 25, 31.5, 38, 45, 53].map((z, i) => [roadX(z) + (i % 2 ? 2.3 : -2.3), z]);
+  const roadLamps = [43, 49.5, 56, 62.5, 69.5, 77.5].map((z, i) => [roadX(z) + (i % 2 ? 2.3 : -2.3), z]);
 
   /* 성당: 벽돌 고딕. 가운데가 아니라 오른쪽에 종탑 하나, 정면엔 별 모양 창 */
   const FW = 9.4, EAVE = 6.2, APEX = 11.2, D = 15;
@@ -637,7 +648,7 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
   glows.push([CX, 1.6, CZ + 0.2, 5.5, '#8a4d18']);
 
   /* 큰 트리: 가운데 */
-  const TRX = 0, TRZ = -1;
+  // 자리(TRX, TRZ)는 바닥을 그릴 때 정했다
   ST.add(cyl(1.5, 1.62, 0.34, 18), TRX, 0, TRZ, '#b9b7cc'); B.add(cyl(1.36, 1.5, 0.1, 18), TRX, 0.33, TRZ, SNOW); B.add(cyl(0.24, 0.32, 1.1, 8), TRX, 0.3, TRZ, WOOD);
   OB.push({ x:TRX, z:TRZ, r:1.62 });
   const tiers = [[1.0, 2.45, 2.15], [2.2, 2.05, 1.95], [3.35, 1.62, 1.8], [4.45, 1.18, 1.55], [5.4, 0.72, 1.25]];
@@ -667,8 +678,9 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
   P.tree = { x:TRX, z:TRZ, hit:treeHit };
   pool.push({ x:TRX, z:TRZ, w:10.5, c:'#ffa648', k:0.62 });
 
-  /* 가로등 */
-  const lamps = [[-3.6, 11.4], [5.6, 10.6], [-7.4, 4.6], [8.8, 4.2], [-8.4, -4.2], [9.6, -4.4], [0.2, -9.4], [6.9, -9.2], ...roadLamps];
+  /* 가로등: 광장 안, 산책로 가장자리(번갈아), 언덕길 */
+  const trailLamps = P.trails.flatMap(l => l.slice(1, -1).map(([x, z], k) => { const [ax, az] = l[k], [bx, bz] = l[k + 2], n = Math.hypot(bx - ax, bz - az), s = k % 2 ? 1.8 : -1.8; return [x - (bz - az)/n*s, z + (bx - ax)/n*s]; }));
+  const lamps = [[-10.6, 35.2], [7.8, 33.6], [-18.2, 21.6], [14.2, 20.8], [-20.2, 6.5], [15.8, 1.2], [-3, -6.4], [10.4, -6], [5.6, 16], [-2.8, 26], [3.4, 30], [-11.5, 13], [-12, -3], [9.5, 12.5], [12.5, -2], ...trailLamps, ...roadLamps];
   const FB = new Batch(plainF), FL = new Batch(litF, true);   // 나를 가리면 통째로 흐려지는 것
   lamps.forEach(([x, z]) => {
     FB.post = FL.post = [x, z, 0.2, 3.4];
@@ -678,18 +690,30 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
     OB.push({ x, z, r:0.17 });
   });
 
-  /* 둘레: 낮은 돌담과 눈 덮인 나무 */
+  /* 둘레: 낮은 돌담(산책로 입구와 언덕길 쪽은 터 둔다)과 눈 덮인 나무 */
   const wall = (x, z, w, d) => { ST.add(box(w, 0.55, d), x, 0, z, '#8f93b4'); B.add(box(w + 0.1, 0.1, d + 0.1), x, 0.55, z, SNOW); OB.push({ x, z, w, d }); };
-  wall(-11.2, 1.5, 0.4, 23); wall(12.7, 1.5, 0.4, 23); wall(-6.6, 13, 8.8, 0.4); wall(8.6, 13, 8, 0.4);
-  wall(-7.3, -11.6, 8, 0.4);
+  const run = (a, b, at, ns) => { if (ns) wall((a + b)/2, at, b - a, 0.4); else wall(at, (a + b)/2, 0.4, b - a); };   // a~b 구간에 담 하나
+  const WX0 = Y.x0 - 0.2, WX1 = Y.x1 + 0.2, WZ1 = Y.z1 + 0.4;
+  [[-11.8, -0.2], [3.6, 29.9], [33.4, WZ1]].forEach(([a, b]) => run(a, b, WX0));          // 서쪽: 위·아래 산책로 입구
+  [[-11.8, 3.9], [7.4, 24.8], [28.3, WZ1]].forEach(([a, b]) => run(a, b, WX1));           // 동쪽
+  run(WX0 - 0.2, -1.4, WZ1, true); run(4, WX1 + 0.2, WZ1, true);                         // 남쪽: 언덕길로 내려가는 곳
+  run(WX0 - 0.2, CX - 10.3, -11.6, true); run(CX + 11.8, WX1 + 0.2, -11.6, true);        // 북쪽: 성당 양옆
   const pine = (x, z, s, P = B) => {
     P.add(cyl(0.13, 0.17, 0.7, 6), x, 0, z, WOOD, { s });
     [[0.4, 1.15, 1.5], [1.15, 0.9, 1.35], [1.85, 0.6, 1.2]].forEach(([y, r, h], i) => P.add(new T.ConeGeometry(r, h, 10, 2, true).translate(0, h/2, 0), x, y*s, z, (v, l) => l.y > h*0.4 ? SNOW : l.y > 0.1 ? '#8fb3bd' : '#3c6b6a', { s, ry:i }));
   };
-  [[-13.2, 9, 1.3], [-14.6, 5, 1.6], [-13, 1.2, 1.2], [-14.4, -3, 1.7], [-13, -7.4, 1.4], [-9.4, -14.2, 1.7], [-5.4, -14.6, 1.4], [-12.8, -12.6, 1.8], [14.6, 9.4, 1.4], [15.8, 5.2, 1.7], [14.4, 1, 1.3], [16, -3.4, 1.8], [14.9, -8, 1.5], [-8.6, 15.4, 1.3], [-13, 14, 1.5], [10, 15.6, 1.4], [15, 14.4, 1.6], [-9.4, 8.4, 0.8], [10.8, 8.2, 0.85],
-    [-6, 20, 1.5], [8, 21, 1.7], [-10, 25, 1.9], [12, 27, 1.6], [-4.5, 29, 1.3], [14, 34, 2], [-8, 36, 1.8], [-18, 20, 1.8], [20, 19, 1.9], [-20, 8, 1.7], [21, 2, 1.6], [-21, -8, 1.9]].forEach(([x, z, s], i) => { const near = i === 17 || i === 18; if (near){ FB.post = [x, z, s, 3*s]; OB.push({ x, z, r:0.45 }); } pine(x, z, s, near ? FB : B); });
-  // 눈사람 같은 새 소품은 기획서에 없어 두지 않는다. 눈 더미만
-  for (let i = 0; i < 16; i++){ const s = i % 2 ? 1 : -1; B.add(ball(0.6, 10), s > 0 ? 12.2 - rnd()*0.5 : -10.8 + rnd()*0.5, -0.12, -9 + rnd()*20, SNOW, { sy:0.5, sx:0.8 + rnd()*0.7, sz:1 + rnd()*0.8 }); }
+  // 숲: 담 밖과 산책로 양옆에 촘촘히, 멀수록 듬성듬성. 길·성당·언덕길 자리는 비운다
+  const toYard = (x, z) => Math.hypot(Math.max(Y.x0 - x, 0, x - Y.x1), Math.max(Y.z0 - z, 0, z - Y.z1));
+  for (let gx = -60; gx <= 54; gx += 3.3) for (let gz = -22; gz <= 52; gz += 3.3){
+    const x = gx + (rnd() - 0.5)*2.6, z = gz + (rnd() - 0.5)*2.6, tr = Math.min(...P.trails.map(l => lineD(l, x, z))), yd = toYard(x, z), d = Math.min(yd, tr), keep = rnd(), s = 1.25 + rnd()*0.75;
+    if (yd < 1.7 || tr < P.trailW + 1.5 || (z < -9.5 && x > CX - 12.5 && x < CX + 14) || (z > Y.z1 - 2 && Math.abs(x - roadX(z)) < 4.2)) continue;
+    if (keep >= (d < 7 ? 0.9 : d < 14 ? 0.55 : 0.22)) continue;
+    const S2 = s + Math.min(d, 20)*0.02; if (tr < 8){ FB.post = [x, z, 1.15*S2, 3.1*S2]; pine(x, z, S2, FB); } else pine(x, z, S2);   // 산책로 곁 나무는 카메라와 나 사이에 오면 통째로 흐리게
+  }
+  // 광장 안의 작은 나무: 바로 옆에 설 수 있으니 가리면 통째로 흐리게
+  [[-19, 14, 0.85], [16.5, 13, 0.8], [-18, 34, 0.9], [15, 35, 0.85], [-17, -6.5, 0.8], [15.5, -6.5, 0.85]].forEach(([x, z, s]) => { FB.post = [x, z, s, 3*s]; OB.push({ x, z, r:0.45 }); pine(x, z, s, FB); });
+  // 눈사람 같은 새 소품은 기획서에 없어 두지 않는다. 눈 더미만(담 안쪽, 산책로 입구는 비움)
+  for (let i = 0; i < 40; i++){ const s = i % 2 ? 1 : -1, z = -9 + rnd()*46, gaps = s > 0 ? [5.6, 26.5] : [1.7, 31.7]; if (gaps.some(g => Math.abs(z - g) < 3)) continue; B.add(ball(0.6, 10), s > 0 ? Y.x1 - 0.3 - rnd()*0.5 : Y.x0 + 0.3 + rnd()*0.5, -0.12, z, SNOW, { sy:0.5, sx:0.8 + rnd()*0.7, sz:1 + rnd()*0.8 }); }
 
   B.mesh(G); BR.mesh(G); ST.mesh(G); L.mesh(G, false); FB.mesh(G); FL.mesh(G, false);
   P.lights = glowPoints(glows, G).gain; pools(pool, G);
@@ -979,7 +1003,8 @@ function placeMe(name, [x, z, ry]){
   scene.fog = new T.Fog(P.fog[0], P.fog[1], P.fog[2]);   // r128은 안개를 sRGB 변환 뒤에 섞으므로 col()을 거치지 않는다
   hemi.color.copy(col(P.hemi[0])); hemi.groundColor.copy(col(P.hemi[1])); hemi.intensity = P.hemi[2];
   keyLight.color.copy(col(P.key[0])); keyLight.intensity = P.key[1]; keyLight.target.position.set(P.sun[0], 0, P.sun[1]); keyLight.target.updateMatrixWorld(); keyLight.position.set(...P.key[2]).add(keyLight.target.position);
-  renderer.shadowMap.needsUpdate = true; marker.material.opacity = 0; if (name === 'nave') setTimeout(loadCandles);
+  { const c = keyLight.shadow.camera, h = P.shade || 22; c.left = c.bottom = -h; c.right = c.top = h; c.updateProjectionMatrix(); }
+  renderer.shadowMap.needsUpdate = true; marker.material.opacity = 0; if (name === 'nave') setTimeout(loadCandles); setTimeout(() => gridOf(name), 400);   // 처음 누를 때 멈칫하지 않게 미리
   camSnap = true; yaw = 0; pitch = P.cam.pitch;
 }
 // 모두 같은 자리에서 시작하므로 조금씩 비켜 세운다
@@ -1005,7 +1030,10 @@ function sd(o, x, z){
   const dx = Math.abs(x - o.x) - o.w/2, dz = Math.abs(z - o.z) - o.d/2;
   return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0) - BODY;
 }
-const inWalk = (x, z, at = place) => { const w = PLACES[at].walk; return x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1; };
+const inRect = (w, x, z) => x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1;
+const segD = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax)*dx + (z - az)*dz)/(dx*dx + dz*dz), 0, 1); return Math.hypot(x - ax - dx*t, z - az - dz*t); };
+const trailD = (P, x, z) => Math.min(...P.trails.map(l => Math.min(...l.slice(1).map((b, i) => segD(x, z, l[i], b)))));   // 산책로 가운데 선까지 거리
+const inWalk = (x, z, at = place) => { const P = PLACES[at]; return inRect(P.walk, x, z) && (!P.yard || inRect(P.yard, x, z) || trailD(P, x, z) < P.trailW); };
 const walkable = (x, z, at = place) => inWalk(x, z, at) && PLACES[at].obstacles.every(o => sd(o, x, z) > 0);
 // 장애물은 "더 가까워지는 걸음"만 막는다: 이미 안에 들어와 있어도 빠져나올 수 있게
 const stepOK = (x0, z0, x1, z1, at = place) => inWalk(x1, z1, at) && PLACES[at].obstacles.every(o => { const d = sd(o, x1, z1); return d > 0 || d > sd(o, x0, z0); });
@@ -1015,13 +1043,20 @@ function tryStep(dx, dz){   // 막히면 벽을 따라 미끄러진다
   return 0;
 }
 /* 길 찾기: 0.25m 칸 A*. 누른 곳이 장의자 뒤라도 돌아서 간다 */
-const CELL = 0.25;
+const CELL = 0.25, freeGrid = {};
+// 걸을 수 있는 칸 표. 장애물은 움직이지 않으므로 장소마다 한 번만 만든다(광장이 넓어져 누를 때마다 다시 세면 폰에서 느림)
+function gridOf(at){
+  if (freeGrid[at]) return freeGrid[at];
+  const w = PLACES[at].walk, nx = Math.floor((w.x1 - w.x0)/CELL), nz = Math.floor((w.z1 - w.z0)/CELL), free = new Uint8Array(nx*nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) free[j*nx + i] = walkable(w.x0 + (i + 0.5)*CELL, w.z0 + (j + 0.5)*CELL, at) ? 1 : 0;
+  return freeGrid[at] = free;
+}
 function clearLine(ax, az, bx, bz, at = place){ const n = Math.ceil(Math.hypot(bx - ax, bz - az)/0.1); for (let i = 1; i <= n; i++) if (!walkable(ax + (bx - ax)*i/n, az + (bz - az)*i/n, at)) return false; return true; }
 function findPath(tx, tz){
   const w = PLACES[place].walk, p = me.holder.position, nx = Math.floor((w.x1 - w.x0)/CELL), nz = Math.floor((w.z1 - w.z0)/CELL);
   const X = i => w.x0 + (i + 0.5)*CELL, Z = j => w.z0 + (j + 0.5)*CELL, cellOf = (x, z) => clamp(Math.floor((z - w.z0)/CELL), 0, nz - 1)*nx + clamp(Math.floor((x - w.x0)/CELL), 0, nx - 1);
   if (walkable(tx, tz) && clearLine(p.x, p.z, tx, tz)) return [new V3(tx, 0, tz)];
-  const free = new Uint8Array(nx*nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) free[j*nx + i] = walkable(X(i), Z(j)) ? 1 : 0;
+  const free = gridOf(place);
   const near = (x, z) => { let b = -1, bd = 1e9; for (let c = 0; c < free.length; c++) if (free[c]){ const d = (X(c % nx) - x)**2 + (Z(c/nx|0) - z)**2; if (d < bd){ bd = d; b = c; } } return b; };
   let s = cellOf(p.x, p.z), g = cellOf(tx, tz), exact = walkable(tx, tz);
   if (!free[s]) s = near(p.x, p.z); if (!free[g]){ g = near(tx, tz); exact = false; } if (s < 0 || g < 0) return null;
