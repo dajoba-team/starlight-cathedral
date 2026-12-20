@@ -34,9 +34,9 @@
 | 문구표, 렌더러 | `STR`/`tr()`, `NEAR`/`FAR`(가림 뚫기 계산에도 쓰임) |
 | 재질 | `tcol`, `toonV`, `seeThrough`(나를 가린 것 뚫기), `blocks`(벽돌·돌 무늬를 세계 좌표로) |
 | 합치기 | `Batch`: 같은 재질의 모양을 하나로 모아 draw call 하나. `glowPoints`(불빛 점), `pools`(바닥·벽에 번진 빛) |
-| 장소 | `PLACES.plaza` / `PLACES.nave`: 걷는 범위 `walk`, `obstacles`(원 또는 네모), `gate`(문), 카메라 `cam`, 안개·조명 값. 장의자 자리 28개 `PLACES.nave.seats`, 봉헌 초 자리 45개 `.candles`, 제대 단의 높이 `floor(x, z)`(캐릭터는 `floorAt`으로 저절로 오르내림) |
+| 장소 | `PLACES.plaza` / `PLACES.nave`: 걷는 범위 `walk`, `obstacles`(원 또는 네모), `gate`(문), 카메라 `cam`, 안개·조명 값, 그림자 넓이 `shade`. 광장은 담 안 `yard`(약 47×51m)와 담 밖 숲속 산책로 `trails`(가운데 선, 폭은 `trailW`의 두 배)를 걷고, `walk`는 둘을 담는 네모. 장의자 자리 28개 `PLACES.nave.seats`, 봉헌 초 자리 45개 `.candles`, 제대 단의 높이 `floor(x, z)`(캐릭터는 `floorAt`으로 저절로 오르내림) |
 | 캐릭터 | `AV_GEO`(모양 공유), `avM`/`bodyM`(부위별 색은 꼭짓점 색, 코트·모자만 재질이 칠함), `OUTFIT`(목도리 색별 코트 색), `POSES`, `createAvatar`, `dressAvatar`, `animateAvatar` |
-| 걷기 | `sd`(장애물까지 거리), `stepOK`, `tryStep`(벽 따라 미끄러짐), `findPath`(A* 길 찾기), `placeMe`, `go`(장면 전환) |
+| 걷기 | `sd`(장애물까지 거리), `inWalk`(담 안이거나 산책로 위), `stepOK`, `tryStep`(벽 따라 미끄러짐), `findPath`(A* 길 찾기, 칸 표는 `gridOf`가 장소마다 한 번만 만듦), `placeMe`, `go`(장면 전환) |
 | 카메라·입력 | `updateCamera`, `tap`, `yaw`/`pitch`(누른 채 끌면 시야 회전), `cam.box`(카메라가 벽을 못 뚫게), `SPOTS`/`updateSpots`(가까이 가면 뜨는 안내 버튼: 문, 카드, 초, 앉기) |
 | 하는 일 | `mode`: `walk`/`sit`/`pray`/`light`/`photo`(서버에는 `myPose()`로 바꿔 보냄). `resetMode`가 어떤 상태에서든 걷기로 되돌린다. `walkTo(x, z, 문, 도착하면 할 일)` |
 | 기도 | `goSeat`→`sitDown`→`openPray`→`startPrayer`→`finishPrayer`. `updateQuiet`가 조명을 낮춘다(`dim`). 스스로 빛나는 것(`litM`, 창, 불빛)은 그대로 남는다 |
@@ -64,6 +64,8 @@
 - r128은 안개를 sRGB 변환 뒤에 섞으므로 안개 색은 `col()`을 거치지 않는다(거치면 먼 언덕이 까맣게 됨)
 - 좌표: 캐릭터 정면 +Z, `yaw` 0이면 카메라가 +Z 쪽에서 -Z를 봄. 방향키는 보는 방향 기준. 키 약 1.2m, 걷는 속도 2.6m/s
 - 시야가 사방으로 돌므로 배경은 뒤쪽까지 만든다(성당은 입구 벽과 천장까지, 광장은 남쪽 언덕길까지)
+- 광장 숲은 `rnd`로 자리를 정한다. 산책로에서 8m 안의 나무는 `FB`(통째로 흐리게)에 넣는다. 산책로나 담 입구를 옮기면 `PLACES.plaza.trails`, 담의 터진 구간, 눈 더미의 `gaps`를 같이 바꾼다
+- 광장 그림자는 넓은 범위(`shade` 40m)를 한 장(2048)에 굽는다. 넓히면 그림자가 흐려지니 `shade`와 `key` 빛 거리, 그림자 `far`를 같이 본다
 
 ## 참고 프로젝트: 폴크닉
 
