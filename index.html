@@ -1078,6 +1078,27 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
     let R = Math.hypot(w, d)/2 + 0.6;
     const glass = () => WARM[rnd()*3|0];
     let bi = 0; const bulb = (p, sz = 0.4) => glows.push([...p, sz, lightC[bi++ % lightC.length], 0.3]);
+    // 지붕 눈은 집 자리로 정한 따로 된 난수(숲 자리를 정하는 rnd 순서를 바꾸지 않게). snowy: 이 집에 눈이 얼마나 쌓였나
+    let ss = Math.abs(Math.floor(x*73.13 + z*19.71)) % 2147483646 + 1; const sr = () => (ss = ss*16807 % 2147483647)/2147483647;
+    sr(); sr(); const snowy = sr();
+    // 지붕 한쪽의 눈: 용마루에서 처마 쪽으로 덮고, 아래 끝은 들쭉날쭉. 군데군데 혀처럼 더 미끄러져 내려와 처마 밖으로 늘어진다
+    const snowSlab = (len, d, sd, top, dx, dy, nx, ny) => {
+      const Z = d + 0.62, g = new T.BoxGeometry(1, 1, 1, 4, 1, 10), P = g.attributes.position;
+      const f = Math.min(1.02, 0.34 + snowy*0.62 + (sr() - 0.5)*0.22), amp = len*(0.06 + sr()*0.12), th0 = 0.08 + snowy*0.08 + sr()*0.04;
+      const p1 = sr()*6.3, p2 = sr()*6.3, p3 = sr()*6.3, k1 = 1.6 + sr()*1.4;
+      const slide = []; for (let k = 0, n = 1 + (sr()*2.4|0); k < n; k++) slide.push([(sr() - 0.5)*Z*0.8, 0.22 + sr()*0.35, len*(0.15 + sr()*0.45)]);
+      for (let i = 0; i < P.count; i++){
+        const u = 1 - Math.pow(0.5 - P.getX(i), 1.6), t = P.getY(i) + 0.5, zz = sd*P.getZ(i)*Z, zn = zz/(Z/2);   // u: 처마 쪽에 칸을 더 촘촘히
+        const wave = 0.5*Math.sin(zz*k1 + p1) + 0.3*Math.sin(zz*4.3 + p2) + 0.2*Math.sin(zz*9.7 + p3) + 0.12*Math.sin(zz*17.3 + p1*2);
+        let E = len*f + amp*wave; slide.forEach(([cz, w, l]) => E += l*Math.exp(-(((zz - cz)/w)**2)));
+        E = Math.max(0.35, Math.min(E, len + 0.5));
+        const xs = u*E, th = th0*(1 - 0.5*u*u*u)*(1 + 0.3*Math.sin(zz*3.1 + p2 + u*5))*(1 - 0.7*zn**8), yn = 0.12 + t*th;
+        let X = top[0] + dx*xs + nx*yn, Y = top[1] + dy*xs + ny*yn;
+        const over = xs - (len - 0.08); if (over > 0){ Y -= over*over*2.6 + over*0.6; X -= sd*over*0.3; }   // 처마 밖: 아래로 휘며 늘어짐
+        P.setXYZ(i, X, Y, zz);
+      }
+      g.computeVertexNormals(); return g;
+    };
     // 한 동: ox, oz 만큼 옆으로 옮긴 박공집(앞이 +z)
     function block(ox, oz, w, d, h, rh, main){
       const L2 = (lx, ly, lz) => at(lx + ox, ly, lz + oz), M = g => g.translate(ox, 0, oz);
@@ -1095,8 +1116,7 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
         const dx = sd*ca, dy = -sa, nx = sd*sa, ny = ca, top = [0, h + rh];
         const mid = l => [top[0] + dx*l, top[1] + dy*l];
         const [cx, cy] = mid(len/2); put(HR, M(new T.BoxGeometry(len, 0.14, d + 0.7).rotateZ(-sd*ang).translate(cx + nx*0.07, cy + ny*0.07, 0)), '#34364c');
-        const f = 0.5 + rnd()*0.3, [sx, sy] = mid(len*f/2); put(FB, M(new T.BoxGeometry(len*f, 0.14, d + 0.64).rotateZ(-sd*ang).translate(sx + nx*0.2, sy + ny*0.2, 0)), SNOW);
-        const [ex, ey] = mid(len*f); put(FB, M(new T.CylinderGeometry(0.1, 0.1, d + 0.64, 6).rotateX(PI/2).translate(ex + nx*0.18, ey + ny*0.16, 0)), SNOW);
+        rnd(); put(FB, M(snowSlab(len, d, sd, top, dx, dy, nx, ny)), SNOW);   // rnd(): 예전 눈 길이 몫(뒤의 순서 유지)
         const [fx, fy] = mid(len); put(FB, M(box(0.07, 0.22, d + 0.72).translate(fx, fy - 0.2, 0)), TRIMC);
         [-1, 1].forEach(fb => { const [bx, by] = mid(len/2); put(FB, M(new T.BoxGeometry(len, 0.24, 0.07).rotateZ(-sd*ang).translate(bx - nx*0.04, by - ny*0.04, fb*(d/2 + 0.36))), TRIMC); });
         // 처마 전구
@@ -1105,7 +1125,7 @@ Object.values(PLACES).forEach(p => { p.group = new T.Group(); p.group.visible = 
         const n = Math.ceil(len/0.34); for (let i = 0; i <= n; i++){ const [px, py] = mid(len*i/n); bulb(L2(px, py + 0.1, d/2 + 0.45)); }
         if (deco.has('icicle') && main) for (let t = -d/2 - 0.2; t <= d/2 + 0.21; t += 0.24){ const l = 2 + (rnd()*4|0); for (let k = 0; k < l; k++) glows.push([...L2(fx + sd*0.02, fy - 0.34 - k*0.13, t), 0.26, '#fff2d6', 0.6]); }
       });
-      put(FB, M(new T.CylinderGeometry(0.13, 0.13, d + 0.7, 6).rotateX(PI/2).translate(0, h + rh + 0.16, 0)), SNOW);   // 용마루의 눈
+      const rr = 0.09 + snowy*0.07; put(FB, M(new T.CylinderGeometry(rr, rr, d + 0.6, 6).scale(1.25, 1, 1).rotateX(PI/2).translate(0, h + rh + 0.1 + rr*0.5, 0)), SNOW);   // 용마루의 눈
       return { L2, M };
     }
     // 창: 흰 틀(네 변) + 불 켜진 유리 + 2×2 창살 + 돌 창턱 + 진한 벽돌 인방
