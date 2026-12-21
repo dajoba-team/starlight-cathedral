@@ -41,13 +41,13 @@ try {
 
   console.log('자리'); a.send({ t:'seat', i:3 }); ok(!await b.next('seat', 300), '광장에서는 못 앉음');
   [a, b].forEach(x => x.send({ t:'move', p:1, x:0, z:5, ry:3 })); a.send({ t:'state', pose:'pray' }); ok(!await b.next('state', 300), '앉지 않고 기도 자세 안 됨');
-  a.send({ t:'seat', i:3 }); ok((await b.next('seat')).i === 3, '앉기'); b.box.length = 0; b.send({ t:'seat', i:3 }); ok((await b.next('seat')).ok === false, '이미 앉은 자리 거절'); a.send({ t:'seat', i:28 }); a.send({ t:'seat', i:'1' });
+  a.send({ t:'seat', i:3 }); ok((await b.next('seat')).i === 3, '앉기'); b.box.length = 0; b.send({ t:'seat', i:3 }); ok((await b.next('seat')).ok === false, '이미 앉은 자리 거절'); a.send({ t:'seat', i:20 }); a.send({ t:'seat', i:'1' });
   a.send({ t:'state', pose:'pray' }); ok((await b.next('state')).pose === 'pray', '기도 자세'); b.box.length = 0; a.send({ t:'move', p:1, x:0, z:5, ry:3 }); ok(!await b.next('move', 300), '앉아 있는 동안 이동 무시');
   a.send({ t:'unseat' }); ok((await b.next('seat')).i === null, '일어나기'); b.send({ t:'seat', i:3 }); ok((await a.next('seat')).i === 3, '빈 자리에 앉기');
   [a, c].forEach(x => { x.box.length = 0; }); a.send({ t:'move', p:1, x:0, z:5, ry:3 }); a.send({ t:'seat', i:9 }); c.send({ t:'move', p:1, x:0, z:5, ry:3 }); await sleep(100); c.send({ t:'seat', i:9 }); await sleep(400); ok(c.box.some(m => m.t === 'seat' && m.ok === false) && !a.box.some(m => m.t === 'seat'), '동시에 앉으면 한 명만');
 
   console.log('정원과 다시 들어오기'); const s = sid(), d = await enter({ sid:s, p:1, x:0, z:5 }); const e = client(); await e.open; e.send(J()); ok(await e.shut() === 4001, '5번째는 꽉 참');
-  d.send({ t:'seat', i:20 }); await a.next('seat'); const d2 = await enter({ sid:s, p:1, x:0, z:5 }); ok(d2.me.nick.join() === d.me.nick.join(), '다시 와도 같은 이름'); ok(d2.me && await d.shut() === 4004, '같은 사람이 다시 오면 옛 접속을 치움'); d2.box.length = 0; d2.send({ t:'seat', i:20 }); ok(!await d2.next('seat', 300), '앉았던 자리에 다시 앉음');
+  d.send({ t:'seat', i:12 }); await a.next('seat'); const d2 = await enter({ sid:s, p:1, x:0, z:5 }); ok(d2.me.nick.join() === d.me.nick.join(), '다시 와도 같은 이름'); ok(d2.me && await d.shut() === 4004, '같은 사람이 다시 오면 옛 접속을 치움'); d2.box.length = 0; d2.send({ t:'seat', i:12 }); ok(!await d2.next('seat', 300), '앉았던 자리에 다시 앉음');
   const oth = await enter({}, 2); ok(oth.me.players.length === 0, '다른 방은 따로');
 
   console.log('막아야 하는 것'); for (const [w, code, why] of [['{oops', 1007, '깨진 JSON'], ['null', 1007, 'null'], ['"x"'.padEnd(3000), 1009, '큰 메시지']]){ const x = client(2); await x.open; x.send(w); ok(await x.shut() === code, why + '이면 끊음'); }

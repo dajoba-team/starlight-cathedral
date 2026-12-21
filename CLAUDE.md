@@ -34,10 +34,10 @@
 | 문구표, 렌더러 | `STR`/`tr()`, `NEAR`/`FAR`(가림 뚫기 계산에도 쓰임) |
 | 재질 | `tcol`, `toonV`, `seeThrough`(나를 가린 것 뚫기), `blocks`(벽돌·돌 무늬를 세계 좌표로. `worn`이면 벽돌 굽기 색·밝은 줄눈·젖은 얼룩·빗물 자국), `slates`(지붕 돌판, `roofM`), `NOISE`(셰이더용 잡음 `hn`/`vn`) |
 | 합치기 | `Batch`: 같은 재질의 모양을 하나로 모아 draw call 하나. `glowPoints`(불빛 점), `pools`(바닥·벽에 번진 빛), 공기 `beams`(창에서 내려오는 빛줄기), `dust`(떠다니는 먼지), `mist`(숲 밑 안개 고리) |
-| 장소 | `PLACES.plaza` / `PLACES.nave`: 걷는 범위 `walk`, `obstacles`(원 또는 네모), `gate`(문), 카메라 `cam`, 안개·조명 값, 그림자 넓이 `shade`. 광장은 담 안 `yard`(약 47×51m)와 담 밖 숲속 산책로 `trails`(가운데 선, 폭은 `trailW`의 두 배)를 걷고, `walk`는 둘을 담는 네모. 산책로 중 둘은 성당 둘레(옆→뒤→종탑 옆)와 뒤 호수의 돌다리를 건너 도는 길. 호수 `LK`/`LAKE`/`inLake`, 물길 `STREAM`(숲·가로등·땅 그림이 피해 감), 물은 `water()`(셰이더 하나, 양면), 돌다리 높이는 광장의 `floor`. 둘레는 산타 마을: `house(x, z, 바라볼 곳, 옵션)`(붉은 벽돌집. 벽 `HB`는 `blocks(…, turn)`으로 돌린 벽에도 결이 맞음, 지붕 `HR`=`slates(true)`, 기초·모서리돌 `HS`. 한 동은 `block`, 창은 `win`, 모양은 `SHAPE`, 장식은 `DECO` 12가지 중 `decoOf()`가 셋. 자리는 `HOUSES`에 남겨 숲이 피해 감, 모두 나를 가리면 통째로 흐려지는 재질), 산타의 집 `SH`와 썰매·순록 5마리, `reindeer(x, z, 방향, 옵션)`, 서쪽 순록 우리, 담 안 마켓 오두막 `stall` 7개(동쪽 4, 남쪽 3, 장애물), 언덕길 전구 줄. 가운데 돌길 서쪽은 아이스링크: 범위 `iceD`(땅 그림과 셰이더 `iceM`이 같이 씀), 판정 `P.ice(x, z)`. 장의자 자리 28개 `PLACES.nave.seats`, 봉헌 초 자리 45개 `.candles`, 제대 단의 높이 `floor(x, z)`(캐릭터는 `floorAt`으로 저절로 오르내림) |
+| 장소 | `PLACES.plaza` / `PLACES.nave`: 걷는 범위 `walk`, `obstacles`(원 또는 네모), 카메라 `cam`, 안개·조명 값, 그림자 넓이 `shade`. 광장은 담 안 `yard`(약 47×51m)와 담 밖 숲속 산책로 `trails`(가운데 선, 폭은 `trailW`의 두 배)를 걷고, `walk`는 둘을 담는 네모. 산책로 중 둘은 성당 둘레(옆→뒤→종탑 옆)와 뒤 호수의 돌다리를 건너 도는 길. 호수 `LK`/`LAKE`/`inLake`, 물길 `STREAM`(숲·가로등·땅 그림이 피해 감), 물은 `water()`(셰이더 하나, 양면), 돌다리 높이는 광장의 `floor`. 둘레는 산타 마을: `house(x, z, 바라볼 곳, 옵션)`(붉은 벽돌집. 벽 `HB`는 `blocks(…, turn)`으로 돌린 벽에도 결이 맞음, 지붕 `HR`=`slates(true)`, 기초·모서리돌 `HS`. 한 동은 `block`, 창은 `win`, 모양은 `SHAPE`, 장식은 `DECO` 12가지 중 `decoOf()`가 셋. 자리는 `HOUSES`에 남겨 숲이 피해 감, 모두 나를 가리면 통째로 흐려지는 재질), 산타의 집 `SH`와 썰매·순록 5마리, `reindeer(x, z, 방향, 옵션)`, 서쪽 순록 우리, 담 안 마켓 오두막 `stall` 7개(동쪽 4, 남쪽 3, 장애물), 언덕길 전구 줄. 가운데 돌길 서쪽은 아이스링크: 범위 `iceD`(땅 그림과 셰이더 `iceM`이 같이 씀), 판정 `P.ice(x, z)`. **성당은 광장 북쪽에 있는 건물 하나**(12-22): 크기·자리는 `CATH`(문 가운데 `CX`/`CZ`, 정면 폭 `FW` 14m, 깊이 약 17m, 안 바닥 높이 `FY`, 안쪽 벽 `Z0`~`Z1`, 창 자리 `bays`, 계단 `steps`). 바깥(광장 무리)은 속이 빈 벽돌 껍데기에 계단 세 칸과 열린 문, 안(성당 무리)은 `G.position`을 문 가운데·바닥 높이로 옮겨 x는 가운데 기준으로 짓고 다 지은 뒤 자리 정보만 광장 좌표로 바꾼다. 두 장소는 `walk`·`obstacles`·`floor`·`rooms`(성당 안과 계단 네모)를 같이 쓴다(`gridKey`). 천장은 막힌 크림빛 둥근 천장에 금빛 리브·마디와 성근 금별(`vaultM`, 리브·샹들리에는 `RB`로 그림자 없음). 장의자 자리 20개 `PLACES.nave.seats`, 봉헌 초 자리 45개 `.candles`(불꽃 `order`는 안 좌표라 `goCandle`이 `CX`를 더함), 계단·제대 단의 높이 `floor(x, z)`(캐릭터는 `floorAt`으로 저절로 오르내림) |
 | 캐릭터 | `AV_GEO`(모양 공유), `avM`/`bodyM`(부위별 색은 꼭짓점 색, 코트·모자만 재질이 칠함), `OUTFIT`(목도리 색별 코트 색), `POSES`, `createAvatar`, `dressAvatar`, `animateAvatar` |
-| 걷기 | `sd`(장애물까지 거리), `inWalk`(담 안이거나 산책로 위), `stepOK`, `tryStep`(벽 따라 미끄러짐), `findPath`(A* 길 찾기, 칸 표는 `gridOf`가 장소마다 한 번만 만듦), `skate`/`glide`(얼음 위: 천천히 속도가 붙고 손을 떼도 미끄러짐, 부딪히면 튕기며 `bumpT`만큼 비틀. 얼음 위 움직임은 길 대신 속도 `v`로 보냄, 3m/s 아래. 디버그 `slide(vx, vz)`), `placeMe`, `go`(장면 전환. 암전·버튼 없이 문에 들어서는 순간 바뀌고 문 바로 안/밖 `back`에 선다. 다른 곳으로 가는 길에 문 앞을 지나는 것은 안 들어감) |
-| 카메라·입력 | `updateCamera`, `tap`, `yaw`/`pitch`(누른 채 끌면 시야 회전), `cam.box`(카메라가 벽을 못 뚫게), `turned`(성당 뒤 z<-30.9로 가면 카메라가 반대편으로 돎), `SPOTS`/`updateSpots`(가까이 가면 뜨는 안내 버튼: 우체통, 카드, 초, 앉기. 문은 버튼 없음) |
+| 걷기 | `sd`(장애물까지 거리), `inWalk`(담 안이거나 산책로 위), `stepOK`, `tryStep`(벽 따라 미끄러짐), `findPath`(A* 길 찾기, 칸 표는 `gridOf`가 장소마다 한 번만 만듦), `skate`/`glide`(얼음 위: 천천히 속도가 붙고 손을 떼도 미끄러짐, 부딪히면 튕기며 `bumpT`만큼 비틀. 얼음 위 움직임은 길 대신 속도 `v`로 보냄, 3m/s 아래. 디버그 `slide(vx, vz)`), `placeMe`, `updateZone`(문턱을 넘으면 `enterPlace`로 `place`만 바뀜. 순간이동·암전 없음, 들어갈 때와 나올 때 선을 조금 다르게), `enterPlace`(그림자 다시 굽기: 안에서는 바깥 것이 그림자를 안 드리우고, 밖에서는 안의 것이 그림자를 안 받음), `updateEnv`(조명·안개·하늘색·카메라 값 `camC`를 두 장소 사이에서 천천히 옮기고 기도할 때 어둡게) |
+| 카메라·입력 | `updateCamera`, `tap`, `yaw`/`pitch`(누른 채 끌면 시야 회전), `cam.box`(카메라가 벽을 못 뚫게), `turned`(성당 뒤 z<-31.8로 가면 카메라가 반대편으로 돎), `SPOTS`/`updateSpots`(가까이 가면 뜨는 안내 버튼: 우체통, 카드, 초, 앉기. 문은 버튼 없음) |
 | 하는 일 | `mode`: `walk`/`sit`/`pray`/`light`/`photo`(서버에는 `myPose()`로 바꿔 보냄). `resetMode`가 어떤 상태에서든 걷기로 되돌린다. `walkTo(x, z, 문, 도착하면 할 일)` |
 | 기도 | `goSeat`→`sitDown`→`openPray`→`startPrayer`→`finishPrayer`. `updateQuiet`가 조명을 낮춘다(`dim`). 스스로 빛나는 것(`litM`, 창, 불빛)은 그대로 남는다 |
 | 초 | `goCandle`, `updateCandle`, `P.flames.show(n)`(불꽃 45개를 한 덩어리로 두고 앞에서 n개만 그림) |
@@ -55,15 +55,15 @@
 | 음악 | `SONGS`(악보 8곡: 선율 `m`, 화음 `c`), `LISTS`(장소별 곡), `score`(악보를 음 목록으로), `makeBand`(소리 만들기, `to(장소)`로 줄였다가 바꿈), `updateMusic`(켤지 끌지 매 프레임 판단), `wakeSound`/`unmuteIOS`, `setSound`. 저장 키 `cathedral-sound`, `cathedral-hymn` |
 | 24~25일 연출 | `showAt(시각)`(지금 하는 연출과 지난 초), `updateShow`(종·빛·글자), `gold`(내려오는 금빛), `merry`, `P.bell`·`starGlow`·`lights`, 소리는 `band.toll/lower/cue`. 시험: 주소 `?xmas=0`(0시 8초 전), `?xmas=21`, 디버그 `xmas(시, 지난 초)`. 앉거나 기도할 때는 글자를 띄우지 않고 종은 성가를 켠 경우만 작게 |
 | 봇·측정 | `setBots(수, 장소)`, `updateBot`, `startBench`(`BENCH` 단계 목록). 주소 `?bots=19`, `?bench`. 개발용 화면이라 글자를 문구표에 두지 않는다 |
-| 디버그 | `__gameDebug`: 위 작업 방식의 것 + `at(장소, x, z)`, `goto(x, z)`, `gate()`, `scarf(색)`, `add(색, x, z)`, `clear()`, `zoom(n)`, `view(yaw, pitch)`, `walk(세기, 위상)`, `sit(자리)`, `skip(밀리초)`(기도 시간 앞당기기), `candle()`, `tree()`, `write()`, `bots(수, 장소)`, `lite(단계)`, `bench()`, `cost()`(한 장면을 그리는 시간 ms). 주소 `?place=nave`, `?scarf=gold` |
+| 디버그 | `__gameDebug`: 위 작업 방식의 것 + `at(장소, x, z)`, `goto(x, z)`, `gate()`(문으로 걸어 들어가거나 나옴), `eye(x, y, z, 볼 x, y, z)`(카메라를 아무 데나 두고 멈춘 채 한 장), `scarf(색)`, `add(색, x, z)`, `clear()`, `zoom(n)`, `view(yaw, pitch)`, `walk(세기, 위상)`, `sit(자리)`, `skip(밀리초)`(기도 시간 앞당기기), `candle()`, `tree()`, `write()`, `bots(수, 장소)`, `lite(단계)`, `bench()`, `cost()`(한 장면을 그리는 시간 ms). 주소 `?place=nave`, `?scarf=gold` |
 
-- 배경 소품은 새 Mesh를 만들지 말고 `Batch`에 넣는다(지금 장면 전체가 내 캐릭터 포함 약 28 draw call). 움직이는 소품만 따로 만든다
+- 배경 소품은 새 Mesh를 만들지 말고 `Batch`에 넣는다(광장과 성당 안을 함께 그려 내 캐릭터 포함 약 55~65 draw call). 움직이는 소품만 따로 만든다
 - 그림자는 장면이 바뀔 때 한 번만 굽는다(`shadowMap.autoUpdate = false`). 그림자를 드리우는 것을 나중에 추가하면 `needsUpdate = true`
 - 더하기 블렌딩 불빛도 나를 가리면 꺼져야 한다(`glowPoints`의 `vF`). 빛나는 것을 새로 만들면 `hole` 값을 같이 쓴다. 안 그러면 캐릭터가 하얗게 덮인다
 - 나를 가리는 것은 두 가지로 처리한다. 트리·벽처럼 큰 것은 내 주변만 뚫고(`seeThrough`), 가로등·기둥·작은 나무처럼 가늘거나 바로 옆에 설 수 있는 것은 통째로 흐리게(`fadeWhole`, `Batch.post`에 [x, z, 반지름, 높이])
 - 미리보기 창이 쉬고 있으면 `requestAnimationFrame`과 CSS 전환이 멈춰 로딩 화면이 안 걷힌 것처럼 보인다. `await __gameDebug.fps(3000)`으로 깨운 뒤 찍는다
 - 시험 중에 미리보기 창이 느려지면 저절로 가벼운 모드가 된다. 모습을 확인할 때는 `?lite=0`을 붙인다
-- 성당 벽과 아치는 그림자를 드리우지 않는다(장의자에 얼룩처럼 짐)
+- 성당 벽과 아치, 천장 리브·샹들리에는 그림자를 드리우지 않는다(장의자·바닥에 얼룩처럼 짐)
 - r128은 안개를 sRGB 변환 뒤에 섞으므로 안개 색은 `col()`을 거치지 않는다(거치면 먼 언덕이 까맣게 됨)
 - 좌표: 캐릭터 정면 +Z, `yaw` 0이면 카메라가 +Z 쪽에서 -Z를 봄. 방향키는 보는 방향 기준. 키 약 1.2m, 걷는 속도 2.6m/s
 - 시야가 사방으로 돌므로 배경은 뒤쪽까지 만든다(성당은 입구 벽과 천장까지, 광장은 남쪽 언덕길까지)
@@ -109,7 +109,7 @@
 
 **시점**: 비스듬히 내려다보는 3D. 누른 채 끌면 시야 회전, 짧게 누르면 그곳으로 걷기, 휠·두 손가락은 확대·축소. 장면이 바뀌면 기본 각도로 돌아간다
 
-**장면**: `plaza`(광장)와 `nave`(성당 내부). 같은 방(DO)에 있고 상태에 장면 이름이 붙는다. 같은 장면에 있는 사람만 그린다. 언덕길은 걷지 않는 배경
+**장면**: `plaza`(광장)와 `nave`(성당 내부). 한 공간으로 이어져 있어(12-22) 계단을 올라 열린 문으로 그냥 드나들고, 두 무리를 늘 함께 그리며 다른 사람도 안팎 모두 보인다. `place`는 문턱 안팎만 가리키고 서버의 장면 이름(`p`), 음악, 채팅(광장만), 기도·초에 쓰인다. 장면 이름이 바뀌어도 3m 넘게 떨어진 경우만 순간이동해 그린다. 눈은 성당 네모 안에서 안 보이게 셰이더가 지운다. 언덕길은 걷지 않는 배경
 
 **방**
 - 방 3개, 정원 20명(광장+성당 합계). 아이폰에서 40명까지 부드러운 것을 확인하고 확정
