@@ -659,9 +659,14 @@ const PLACES = {
 Object.values(PLACES).forEach(p => { p.group = new T.Group(); scene.add(p.group); });   // 둘 다 늘 그린다(열린 문으로 서로 보인다)
 // 성당(12-22): 정면 가운데(문) CX, CZ, 바깥 폭 FW, 깊이 D, 안 바닥 높이 FY(계단 세 칸), 문 폭·높이 DW, DH, 안쪽 벽 반폭 W, 안쪽 입구 벽 Z1·제대 벽 Z0, 옆 창 자리 bays
 // 12-22 둘째: 안을 약 두 배(바닥 넓이 1.7배, 높이까지 약 2.2배)로. 바깥 옆벽 안쪽 면은 안쪽 벽(W)보다 0.2m 바깥에 두어 두 벽이 겹쳐 깜빡이지 않게
-const CATH = { CX:3.4, CZ:-12.4, FW:15.8, D:25.6, FY:0.45, DW:3.4, DH:5, W:7.2 };
+// 12-22 셋째 비교안: 주소 ?entry=piloti 이면 정면 아래를 문 없는 아치 셋(필로티처럼 트인 입구)으로 열고, 성당 전체를 기단 위에 올려 계단 여섯 칸(0.9m)을 오른다
+const PILOTI = /[?&]entry=piloti\b/.test(location.search);
+const CATH = { CX:3.4, CZ:-12.4, FW:15.8, D:25.6, FY:PILOTI ? 0.9 : 0.45, DW:3.4, DH:5, W:7.2 };
 Object.assign(CATH, { Z1:CATH.CZ - 0.7, Z0:CATH.CZ - 0.7 - CATH.D + 0.35, bays:[-16.4, -20.2, -24, -27.8, -31.6, -35.4], steps:[[CATH.CZ + 1.35, 5.2], [CATH.CZ + 0.9, 4.9], [CATH.CZ + 0.45, 4.6]] });
 // 성당 안 카메라: 거리·각도는 광장과 같게 두고(들어설 때 시점이 튀지 않게) 옆벽·제대 벽·천장만 넘지 않게. 문 쪽(z1)은 막지 않아 문 앞에서는 카메라가 밖에 남는다
+// open: 입구 구멍 [가운데 x, 폭, 높이]. steps: 계단 [앞 끝 z, 폭], 한 칸 0.15m·깊이 0.45m, 맨 위 칸 높이가 FY
+CATH.open = PILOTI ? [[0, 4.4, 7.4], [-4.6, 3, 6.2], [4.6, 3, 6.2]] : [[0, CATH.DW, CATH.DH]];
+if (PILOTI) CATH.steps = [0, 1, 2, 3, 4, 5].map(k => [CATH.CZ + 0.45*(6 - k), 14.2 + (5 - k)*0.28]);
 PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 + 0.6, 60, 9.2];
 
 /* ========== 광장 ========== */
@@ -793,13 +798,18 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   // 몸통은 속이 빈 벽(옆벽 둘 + 뒤 박공벽)으로 만든다. 문은 늘 열려 있고 문짝은 안쪽 벽에 붙여 둔다
   const { FW, D, FY, DW, DH } = CATH, EAVE = 10.4, APEX = 17.6;
   const front = new T.Shape(); front.moveTo(-FW/2, 0); front.lineTo(FW/2, 0); front.lineTo(FW/2, EAVE); front.lineTo(0, APEX); front.lineTo(-FW/2, EAVE); front.closePath();
-  front.holes.push(archPath(new T.Path(), DW, DH, FY));
+  CATH.open.forEach(([x, w, h]) => front.holes.push(archPath(new T.Path(), w, h, FY, x)));
   const ext = (s, d) => new T.ExtrudeGeometry(s, { depth:d, bevelEnabled:false, curveSegments:10 });
   XB.add(ext(front, 0.6), CX, 0, CZ - 0.6, BRICK);
   [-1, 1].forEach(sd => BR.add(box(0.5, EAVE, D), CX + sd*(FW/2 - 0.25), 0, CZ - 0.7 - D/2, BRICK));   // 옆벽. 안쪽 면(W + 0.2)이 성당 안 벽(W) 뒤에 숨는다
   // 뒤 박공벽과 옆·뒤 창(성당 둘레를 걸으면 보이는 면)
   const back = new T.Shape(); back.moveTo(-FW/2, 0); back.lineTo(FW/2, 0); back.lineTo(FW/2, EAVE); back.lineTo(0, APEX); back.lineTo(-FW/2, EAVE); back.closePath();
   const ZB = CZ - 0.7 - D; BR.add(ext(back, 0.45), CX, 0, ZB - 0.3, BRICK);
+  if (PILOTI){   // 기단: 성당 전체가 돌 기단 위에 올라앉은 모습. 위에 한 단 튀어나온 갓돌(연석)
+    const PL = '#a9a4b6', CAP = '#cbc6d4', zm = CZ - 0.7 - D/2 - 0.15, dd = D + 0.95;
+    [-1, 1].forEach(sd => { ST.add(box(0.7, FY, dd), CX + sd*(FW/2 + 0.05), 0, zm, PL); ST.add(box(0.86, 0.14, dd + 0.16), CX + sd*(FW/2 + 0.07), FY, zm, CAP); B.add(box(0.8, 0.07, dd + 0.1), CX + sd*(FW/2 + 0.07), FY + 0.14, zm, SNOW); });
+    ST.add(box(FW + 0.8, FY, 0.7), CX, 0, ZB - 0.45, PL); ST.add(box(FW + 0.96, 0.14, 0.86), CX, FY, ZB - 0.47, CAP); B.add(box(FW + 0.9, 0.07, 0.8), CX, FY + 0.14, ZB - 0.47, SNOW);
+  }
   const glassC = (h, y0) => (v, l) => { const k = (l.y - y0)/h; return k < 0.35 ? '#ffce80' : k < 0.7 ? '#ff9c4c' : '#e0683c'; };
   const sideWin = (x, y, z, w, h, ry, out) => { const o = { ry };   // out: 벽 바깥 방향 [x, z]
     L.add(new T.ShapeGeometry(archShape(w, h), 8), x + out[0]*0.04, y, z + out[1]*0.04, glassC(h, 0), o);
@@ -820,19 +830,22 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     B.add(new T.BoxGeometry(len*0.6, 0.12, D - 1), CX + s*FW*0.16, EAVE + (APEX - EAVE)*0.68 + 0.14, CZ - 1.2 - D/2, SNOW, { rz:-s*slope });
   });
   // 정면: 버팀벽, 띠, 문, 창
-  [-FW/2, -2.8, 2.8, FW/2].forEach((x, i) => { const h = i % 3 ? 8.8 : 10.8;
+  (PILOTI ? [-FW/2, -2.65, 2.65, FW/2] : [-FW/2, -2.8, 2.8, FW/2]).forEach((x, i) => { const h = i % 3 ? 8.8 : 10.8;
     XB.add(box(0.7, h, 0.7), CX + x, 0, CZ + 0.18, '#984b3d'); XS.add(box(0.84, 0.2, 0.84), CX + x, h*0.55, CZ + 0.18, TRIM);
     XP.add(new T.ConeGeometry(0.62, 1.05, 4).rotateY(PI/4), CX + x, h + 0.52, CZ + 0.18, TRIM); XP.add(new T.ConeGeometry(0.46, 0.55, 4).rotateY(PI/4), CX + x, h + 0.84, CZ + 0.18, SNOW); });
-  [[-FW/2 - 0.2, -2.45], [2.45, FW/2 + 0.2]].forEach(([a, b]) => XS.add(box(b - a, 0.5, 0.2), CX + (a + b)/2, 0, CZ + 0.02, TRIM));
-  [0, 0.17, 0.34].forEach((t, i) => XS.add(archFrame(DW + t*2, DH + t, 0.17, 0.5 - i*0.12), CX, FY, CZ - 0.2 + i*0.02, i % 2 ? '#b5a59c' : TRIM));
+  (PILOTI ? [[-FW/2 - 0.2, -6.1], [-3.1, -2.2], [2.2, 3.1], [6.1, FW/2 + 0.2]] : [[-FW/2 - 0.2, -2.45], [2.45, FW/2 + 0.2]]).forEach(([a, b]) => XS.add(box(b - a, PILOTI ? FY + 0.12 : 0.5, 0.2), CX + (a + b)/2, 0, CZ + 0.02, TRIM));
+  CATH.open.forEach(([x, w, h]) => {
+    [0, 0.17, 0.34].forEach((t, i) => XS.add(archFrame(w + t*2, h + t, 0.17, 0.5 - i*0.12), CX + x, FY, CZ - 0.2 + i*0.02, i % 2 ? '#b5a59c' : TRIM));
+    if (PILOTI) XS.add(archFrame(w - 0.06, h - 0.03, 0.12, 0.82), CX + x, FY, CZ - 0.76, TRIM);   // 아치 안쪽 면(바깥 벽과 안 벽 사이 틈을 덮는다)
+  });
   // 계단 세 칸(한 칸 0.15m)과 문지방. 가운데가 오랜 발길에 닳아 매끈하고 조금 어둡다. 양 끝에는 눈이 몰려 쌓였다
   CATH.steps.forEach(([z1, w], k) => { const z0 = CZ - 0.1; ST.add(box(w, 0.15, z1 - z0), CX, k*0.15, (z0 + z1)/2, k % 2 ? '#c6c1d0' : '#b9b4c4');
-    const zm = z1 - 0.22; B.add(new T.CircleGeometry(0.62, 20).rotateX(-PI/2), CX, (k + 1)*0.15 + 0.004, zm, '#9e9aad', { sx:1.5, sz:0.45 }); [-1, 1].forEach(sd => B.add(ball(0.24, 8), CX + sd*(w/2 - 0.12), (k + 1)*0.15, zm, SNOW, { sy:0.45, sz:0.9 })); });
-  ST.add(box(DW + 0.2, FY, 0.75), CX, 0, CZ - 0.38, '#b9b4c4');
-  // 열린 문짝: 안쪽으로 활짝 열어 벽에 붙였다
-  [-1, 1].forEach(s => { const x = CX + s*(DW/2 - 0.12), z = CATH.Z1 - DW/4 - 0.05;
-    B.add(box(0.1, DH*0.82, DW/2), x, FY, z, WOOD); for (let i = 0; i < 3; i++) B.add(box(0.13, 0.08, DW/2 - 0.1), x, FY + 0.5 + i*1.25, z, IRON);
-    B.add(new T.TorusGeometry(0.1, 0.022, 6, 14).rotateY(PI/2), x - s*0.08, FY + 1.75, z - DW/4 + 0.3, '#e0b458'); OB.push({ x, z, w:0.24, d:DW/2 }); });
+    const zm = z1 - 0.22; if (!PILOTI) CATH.open.forEach(([x, ow]) => B.add(new T.CircleGeometry(0.62, 20).rotateX(-PI/2), CX + x, (k + 1)*0.15 + 0.004, zm, '#9e9aad', { sx:ow/3, sz:0.45 })); [-1, 1].forEach(sd => B.add(ball(0.24, 8), CX + sd*(w/2 - 0.12), (k + 1)*0.15, zm, SNOW, { sy:0.45, sz:0.9 })); });
+  ST.add(box(PILOTI ? FW - 0.6 : DW + 0.2, FY, 0.75), CX, 0, CZ - 0.38, '#b9b4c4');
+  // 열린 문짝: 안쪽으로 활짝 열어 벽에 붙였다. 정면 벽과 함께 사라지게 정면 무리(XP)에 그린다(12-22 셋째: 벽만 지워지고 문짝이 허공에 남던 것)
+  if (!PILOTI) [-1, 1].forEach(s => { const x = CX + s*(DW/2 - 0.12), z = CATH.Z1 - DW/4 - 0.05;
+    XP.add(box(0.1, DH*0.82, DW/2), x, FY, z, WOOD); for (let i = 0; i < 3; i++) XP.add(box(0.13, 0.08, DW/2 - 0.1), x, FY + 0.5 + i*1.25, z, IRON);
+    XP.add(new T.TorusGeometry(0.1, 0.022, 6, 14).rotateY(PI/2), x - s*0.08, FY + 1.75, z - DW/4 + 0.3, '#e0b458'); OB.push({ x, z, w:0.24, d:DW/2 }); });
   // 옆의 좁은 창 두 쌍과 별 창
   const L0 = L, ST0 = ST, B0 = B, glows0 = glows;
   const win = (x, y, w, h, z = CZ, f) => { const L = f ? XL : L0, ST = f ? XS : ST0, B = f ? XP : B0, glows = f ? xglows : glows0;
@@ -840,7 +853,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     ST.add(archFrame(w, h, 0.12, 0.14), x, y, z + 0.01, TRIM); ST.add(box(0.05, h*0.94, 0.08), x, y, z + 0.06, '#8d7f7d'); ST.add(box(w + 0.35, 0.1, 0.25), x, y - 0.1, z + 0.08, TRIM); B.add(new T.CylinderGeometry(0.11, 0.11, w + 0.3, 8, 1, false, 0, PI).rotateZ(PI/2), x, y, z + 0.1, SNOW, { sy:0.75 });   // 창턱돌 위에 도톰하게 쌓인 눈
     glows.push([x, y + h*0.5, z + 0.3, h*1.7, '#70390f']);
   };
-  [-5.3, 5.3].forEach(x => win(CX + x, 2.3, 1.2, 4.6, CZ, true));
+  if (PILOTI) [-4.6, 4.6].forEach(x => win(CX + x, FY + 7.1, 0.95, 2.1, CZ, true)); else [-5.3, 5.3].forEach(x => win(CX + x, 2.3, 1.2, 4.6, CZ, true));
   const SY = FY + 10.6, SR = 1.8;
   XL.add(new T.CircleGeometry(SR, 32), CX, SY, CZ + 0.02, '#2b3e86');
   XL.add(new T.ShapeGeometry(starShape(8, SR*0.94, SR*0.44)), CX, SY, CZ + 0.05, '#ffdd92'); XL.add(new T.ShapeGeometry(starShape(8, SR*0.56, SR*0.28)), CX, SY, CZ + 0.08, '#ff9d55');
@@ -851,13 +864,30 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   XP.add(starGeo(4, 0.6, 0.16, 0.12), CX, APEX + 0.85, CZ - 0.3, '#f3d68b');
   // 종탑(오른쪽)
   const TX = CX + FW/2 + 1.75, TZ = CZ - 1.2, TH = 19;
-  BR.add(box(3.1, TH, 3.1), TX, 0, TZ, '#a04f41');
+  // 12-22 셋째 사용자 요청(종이 삐져나와 보임): 위쪽을 사방이 트인 종루로. 네 면에 큰 아치, 안에 나무 종틀과 종이 매달려 아치 사이로 보인다
+  const BY = 12.5, BH = 5.5;   // 종루 바닥, 높이
+  BR.add(box(3.1, BY, 3.1), TX, 0, TZ, '#a04f41'); BR.add(box(3.1, TH - BY - BH, 3.1), TX, BY + BH, TZ, '#a04f41');
+  { const f = new T.Shape(); f.moveTo(-1.55, 0); f.lineTo(1.55, 0); f.lineTo(1.55, BH); f.lineTo(-1.55, BH); f.closePath(); f.holes.push(archPath(new T.Path(), 1.75, 4.1, 0.75));
+    [0, PI/2, PI, -PI/2].forEach(ry => { const o = { ry };
+      BR.add(ext(f, 0.32).translate(0, 0, 1.23), TX, BY, TZ, '#a04f41', o);
+      ST.add(archFrame(1.75, 4.1, 0.13, 0.12).translate(0, 0.75, 1.55), TX, BY, TZ, TRIM, o);
+      ST.add(box(2.05, 0.14, 0.5).translate(0, 0.62, 1.38), TX, BY, TZ, TRIM, o);   // 창턱
+      B.add(box(1.75, 0.08, 0.32).translate(0, 0.76, 1.38), TX, BY, TZ, SNOW, o);
+      for (let i = 0; i < 5; i++) ST.add(box(0.09, 0.62, 0.09).translate(-0.7 + i*0.35, 0.78, 1.42), TX, BY, TZ, TRIM, o);   // 난간 기둥
+      ST.add(box(1.8, 0.1, 0.16).translate(0, 1.4, 1.42), TX, BY, TZ, TRIM, o); });
+    B.add(box(3.0, 0.05, 3.0), TX, BY + 0.01, TZ, '#3b2c2c');   // 종루 바닥
+    [-1, 1].forEach(s => { B.add(box(0.2, 4.75, 0.2), TX + s*0.95, BY, TZ, WOOD); B.add(new T.BoxGeometry(0.7, 0.16, 0.16), TX + s*0.75, BY + 0.5, TZ, WOOD, { rz:-s*0.7 }); });   // 종틀 기둥과 버팀(앞에서 종을 가리지 않게 좌우에)
+    B.add(box(2.2, 0.22, 0.26), TX, BY + 4.75, TZ, WOOD); }   // 종틀 들보
   [-1, 1].forEach(a => [-1, 1].forEach(b => { BR.add(box(0.55, TH + 0.5, 0.55), TX + a*1.5, 0, TZ + b*1.5, '#8f4639'); B.add(new T.ConeGeometry(0.42, 1.5, 4).rotateY(PI/4), TX + a*1.5, TH + 1.2, TZ + b*1.5, TRIM); }));
   const LEDGE = [6.4, 12.4, TH - 0.12]; LEDGE.forEach(y => ST.add(box(3.5, 0.2, 3.5), TX, y, TZ, TRIM));
   win(TX, 1.8, 0.8, 2.6, TZ + 1.55); win(TX, 7.6, 0.7, 2.8, TZ + 1.55);
-  [-0.55, 0.55].forEach(x => { L.add(new T.ShapeGeometry(archShape(0.62, 2.8), 8), TX + x, 14.6, TZ + 1.58, '#3a2d4c'); ST.add(archFrame(0.62, 2.8, 0.1, 0.12), TX + x, 14.6, TZ + 1.56, TRIM); });
-  { const one = new Batch(plainM), g = new T.Group(); one.add(cyl(0.12, 0.34, 0.5, 14), 0, -0.5, 0, '#e0b65c'); one.add(ball(0.07, 8), 0, -0.53, 0, '#8a6a34'); one.mesh(g, false); g.position.set(TX, 16.2, TZ + 1.66); G.add(g); P.bell = g; }   // 종: 울릴 때 흔들린다
-  glows.push([TX, 16, TZ + 1.8, 2.6, '#6b4316']);
+  { const one = new Batch(plainM), g = new T.Group(), BZ = '#c9973f';   // 종: 종틀 들보 아래 축에 매달려 울릴 때 흔들린다
+    one.add(new T.LatheGeometry([[0.66, 0], [0.7, 0.05], [0.64, 0.13], [0.52, 0.42], [0.46, 0.78], [0.4, 0.98], [0.22, 1.06], [0, 1.08]].map(([r, y]) => new T.Vector2(r, y)), 20), 0, -1.38, 0, BZ);
+    one.add(new T.CylinderGeometry(0.7, 0.7, 0.04, 20, 1, true), 0, -1.33, 0, '#8a6326');   // 입술 띠
+    one.add(cyl(0.035, 0.035, 0.9, 6), 0, -1.2, 0, '#4a3a2a'); one.add(ball(0.12, 8), 0, -1.25, 0, '#4a3a2a');   // 추
+    one.add(box(0.2, 0.3, 0.5), 0, -0.32, 0, WOOD); one.add(new T.TorusGeometry(0.12, 0.04, 6, 12), 0, -0.3, 0, '#8a6326');   // 머리 나무와 고리
+    one.mesh(g, false); g.position.set(TX, BY + 4.65, TZ); G.add(g); P.bell = g; }
+  glows.push([TX, BY + 2.6, TZ, 3.6, '#6b4316', 0.25]);
   RF.add(new T.ConeGeometry(2.05, 9, 8).rotateY(PI/8), TX, TH + 4.5, TZ, v => v.y > TH + 6.5 ? SNOW : SLATE);
   B.add(starGeo(5, 0.6, 0.25, 0.12), TX, TH + 9.4, TZ, '#ffe3a0'); glows.push([TX, TH + 9.4, TZ + 0.2, 3.8, '#9a7230', 0.35]);
   // 왼쪽 작은 탑
@@ -873,7 +903,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     for (let k = 0; k < 16; k++){ const a = k/16*PI*2; if (rnd() < 0.3) continue; const l = 0.1 + rnd()*0.35; B.add(new T.ConeGeometry(0.02, l, 5).rotateX(PI), LX + Math.cos(a)*1.0, LH - 0.1 - l/2, CZ - 0.8 + Math.sin(a)*1.0, ICE); }
   }
   // 빨간 우체통(옛 안내판 자리, 12-20 사용자 요청): 가까이 가면 카드를 써서 넣는다. 실제 우체국 표지는 쓰지 않는다
-  { const MX = CX - 3.7, MZ = CZ + 1.9, RED = '#c8322f', DK = '#8e1f22';
+  { const MX = CX - 3.7, MZ = CZ + (PILOTI ? 3.5 : 1.9), RED = '#c8322f', DK = '#8e1f22';
     ST.add(box(0.7, 0.12, 0.6), MX, 0, MZ, '#9b97a8');   // 받침돌
     B.add(box(0.62, 1.02, 0.5), MX, 0.12, MZ, RED); B.add(new T.CylinderGeometry(0.31, 0.31, 0.5, 18).rotateX(PI/2), MX, 1.14, MZ, RED);   // 몸통과 둥근 지붕(아래 반은 몸통 속)
     B.add(box(0.66, 0.05, 0.54), MX, 1.12, MZ, DK); B.add(box(0.66, 0.05, 0.54), MX, 0.14, MZ, DK);
@@ -885,9 +915,10 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     const hit = new T.Mesh(box(0.8, 1.6, 0.8), new T.MeshBasicMaterial({ visible:false })); hit.position.set(MX, 0, MZ); G.add(hit);
     P.mailbox = { x:MX, z:MZ, hit }; OB.push({ x:MX, z:MZ, w:0.66, d:0.54 }); }
   // 정면 벽은 문만 열려 있다. 옆·뒤 벽은 성당 안 네모와 둘레 길이 막고, 탑 둘만 따로 막는다
-  { const a = CX - FW/2 - 0.5, b = CX - DW/2 - 0.05, c = CX + DW/2 + 0.05, d = CX + FW/2 + 3.6; OB.push({ x:(a + b)/2, z:CZ - 0.05, w:b - a, d:1.1 }, { x:(c + d)/2, z:CZ - 0.05, w:d - c, d:1.1 }); }
+  (PILOTI ? [[-FW/2 - 0.5, -6.05], [-3.15, -2.15], [2.15, 3.15], [6.05, FW/2 + 3.6]] : [[-FW/2 - 0.5, -DW/2 - 0.05], [DW/2 + 0.05, FW/2 + 3.6]]).forEach(([a, b]) => OB.push({ x:CX + (a + b)/2, z:CZ - 0.05, w:b - a, d:1.1 }));
   OB.push({ x:TX, z:TZ, w:3.8, d:3.8 }, { x:LX, z:CZ - 0.8, r:1 });
-  pool.push({ x:CX, z:CZ + 2.5, w:5.2, d:6.4, c:'#ffab52', k:0.5, y:0.3 },
+  if (PILOTI) [-4.6, 4.6].forEach(x => pool.push({ x:CX + x, z:CZ + 2.2, w:3.6, d:5, c:'#ffab52', k:0.35, y:FY*0.67 }));
+  pool.push({ x:CX, z:CZ + 2.5, w:5.2, d:6.4, c:'#ffab52', k:0.5, y:FY*0.67 },
     { x:CX - 4.7, z:CZ + 1.6, w:3.4, c:'#ff9a45', k:0.4 }, { x:CX + 4.7, z:CZ + 1.6, w:3.4, c:'#ff9a45', k:0.4 });
   XB.mesh(G); XS.mesh(G); XP.mesh(G); XL.mesh(G, false); P.cutGlow = glowPoints(xglows, G).gain;
 
@@ -1351,7 +1382,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     ST.add(archFrame(w, h, 0.15, 0.22), x, y, z, LIGHT, { ry });
   }
   const SPR = 8.6, RISE = 5, TOP = SPR + RISE;   // 둥근 천장이 시작하는 높이, 솟는 높이
-  const face = (hole) => { const f = new T.Shape(); f.moveTo(-W, 0); f.lineTo(W, 0); f.lineTo(W, TOP + 0.4); f.lineTo(-W, TOP + 0.4); f.closePath(); if (hole) f.holes.push(archPath(new T.Path(), DW, DH)); return f; };
+  const face = (hole) => { const f = new T.Shape(); f.moveTo(-W, 0); f.lineTo(W, 0); f.lineTo(W, TOP + 0.4); f.lineTo(-W, TOP + 0.4); f.closePath(); if (hole) CATH.open.forEach(([x, w, h]) => f.holes.push(archPath(new T.Path(), w, h, 0, -x))); return f; };
   WL.add(new T.ShapeGeometry(face(false)), 0, 0, Z0, '#cdbcb0'); IC.add(new T.ShapeGeometry(face(true), 10), 0, 0, Z1, '#c4b2a6', { ry:PI });   // 제대 벽, 입구 벽(문 구멍)
   [-1, 1].forEach(s => {
     WL.add(new T.PlaneGeometry(LEN, SPR), s*W, SPR/2, MID, STONE, { ry:-s*PI/2 });
@@ -1359,7 +1390,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     WL.add(box(0.5, 0.3, LEN), s*(W - 0.2), SPR - 0.3, MID, LIGHT);   // 천장 받침 띠
   });
   // 입구 벽 안쪽: 문 둘레 돌 테
-  IC.add(archFrame(DW, DH, 0.3, 0.3), 0, 0, Z1 - 0.15, LIGHT);
+  CATH.open.forEach(([x, w, h]) => IC.add(archFrame(w, h, 0.3, 0.3), x, 0, Z1 - 0.15, LIGHT));
 
   /* 천장(12-22 사용자 요청: 하늘이 뚫린 것처럼 보이지 않게): 막힌 크림빛 돌 둥근 천장에 금빛 갈비뼈(리브)와 마디 장식, 성당 이름처럼 은은한 금빛 별 무늬 */
   const vc = new T.Path(); vc.moveTo(W, 0); vc.quadraticCurveTo(W, RISE*0.62, 0, RISE); vc.quadraticCurveTo(-W, RISE*0.62, -W, 0);
@@ -1486,12 +1517,12 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
    어느 쪽에 있는지(place)는 문턱을 넘을 때 updateZone이 바꾼다. 음악·조명·채팅·초·서버의 장면 이름은 place를 따른다 */
 { const A = PLACES.plaza, N = PLACES.nave, { CX, CZ, W, Z0, Z1, FY } = CATH, bridge = A.floor || (() => 0), inner = N.innerFloor;
   N.room = { x0:CX - W + 0.3, x1:CX + W - 0.3, z0:Z0 + 0.3, z1:Z1 - 0.05 };   // 성당 안
-  A.rooms = [N.room, { x0:CX - 2.55, x1:CX + 2.55, z0:CZ - 0.9, z1:CZ + 1.6 }];   // 성당 안, 문 앞 계단
+  const SW = PILOTI ? 7.45 : 2.55, SZ = CATH.steps[0][0]; A.rooms = [N.room, { x0:CX - SW, x1:CX + SW, z0:CZ - 0.9, z1:SZ + 0.25 }];   // 성당 안, 문 앞 계단
   A.obstacles.push(...N.obstacles);
   A.floor = (x, z) => {
     const dx = Math.abs(x - CX);
     if (dx < W && z < CZ - 0.1 && z > Z0 - 0.5) return FY + inner(x, z);   // 문턱과 성당 안
-    if (dx < 2.6 && z > CZ - 0.12 && z < CZ + 1.35) return z < CZ + 0.45 ? 0.45 : z < CZ + 0.9 ? 0.3 : 0.15;   // 계단 세 칸
+    if (dx < SW + 0.05 && z > CZ - 0.12 && z < SZ) return CATH.steps.filter(([z1]) => z < z1).length*0.15;   // 계단
     return bridge(x, z);
   };
   ['walk', 'yard', 'trails', 'trailW', 'rooms', 'obstacles', 'floor', 'ice'].forEach(k => { N[k] = A[k]; });
@@ -1629,8 +1660,14 @@ function enterPlace(name, snap){
   updateEnv(0);
 }
 let cutK = 0;
+function seenThrough(){   // 필로티 안: 카메라에서 내 머리까지의 선이 트인 아치 사이로 지나가면 정면을 지우지 않는다
+  const c = camera.position, p = me.holder.position, zc = CATH.CZ - 0.3, t = (c.z - zc)/(c.z - p.z || 1e-3);
+  if (t < 0 || t > 1) return true;
+  const y = c.y + (p.y + 1.25 - c.y)*t - CATH.FY, x = c.x + (p.x - c.x)*t - CATH.CX, m = cutK > 0.5 ? 0.35 : 0.1;
+  return CATH.open.some(([ox, w, h]) => Math.abs(x - ox) < w/2 - m && y < h - 0.6 - m);
+}
 function updateCut(dt){   // 성당 안에 있고 카메라가 입구 벽 바깥이면 정면을 지운다
-  const want = place === 'nave' && camera.position.z > CATH.Z1 - 0.8 ? 1 : 0; if (want === cutK && dt) return;
+  const want = place === 'nave' && camera.position.z > CATH.Z1 - 0.8 && !(PILOTI && seenThrough()) ? 1 : 0; if (want === cutK && dt) return;
   cutK = dt ? clamp(cutK + (want ? dt : -dt)/0.35, 0, 1) : want; const o = 1 - cutK*cutK*(3 - 2*cutK);
   cutM.forEach(m => { m.opacity = o; m.transparent = o < 1; m.depthWrite = o > 0.5; m.visible = o > 0.01; }); PLACES.plaza.cutGlow.value = o;
 }
