@@ -19,7 +19,7 @@ h2{margin:36px 0 8px;font-size:19px;line-height:1.5;color:#f6efe0}
 p,ul{margin:0 0 12px}ul{padding-left:20px}li{margin-bottom:6px}
 a{color:#ffd98a;text-underline-offset:3px}
 a:focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
-nav{display:flex;justify-content:space-between;gap:16px;font-size:15px}nav a{padding:10px 0}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:15px}nav a{display:inline-block;padding:10px 0}
 .scroll{overflow-x:auto;margin:0 0 12px}
 table{width:100%;min-width:520px;border-collapse:collapse;font-size:15px;line-height:1.6}
 th,td{padding:10px 12px 10px 0;border-bottom:1px solid rgba(246,239,224,.18);text-align:left;vertical-align:top}
@@ -29,7 +29,7 @@ th{font-weight:700;color:#f6efe0}
 </head>
 <body>
 <main id="ko">
-<nav><a href="./">별빛 성당으로</a><a href="#en" lang="en">English</a></nav>
+<nav><a href="./">별빛 성당으로</a><span><a href="#vi" lang="vi">Tiếng Việt</a> · <a href="#en" lang="en">English</a></span></nav>
 <h1>개인정보 처리방침</h1>
 <p>별빛 성당은 DYD컴퍼니가 운영합니다. 회원가입이 없고 연락처를 묻지 않습니다. 광고 추적과 외부 방문 분석 도구도 쓰지 않으며, 방문 수는 서버에서 숫자로만 셉니다.</p>
 <p>시행일: 2026년 12월 17일</p>
@@ -84,7 +84,7 @@ th{font-weight:700;color:#f6efe0}
 </main>
 
 <main id="en" lang="en" hidden>
-<nav><a href="./">Back to Starlight Cathedral</a><a href="#ko" lang="ko">한국어</a></nav>
+<nav><a href="./">Back to Starlight Cathedral</a><span><a href="#vi" lang="vi">Tiếng Việt</a> · <a href="#ko" lang="ko">한국어</a></span></nav>
 <h1>Privacy policy</h1>
 <p>Starlight Cathedral is run by DYD Company. There is no sign-up, we do not ask for contact details, and we use no ad tracking or outside analytics tools. Our server only counts the number of visits. If the two versions differ, the Korean text applies.</p>
 <p>Effective December 17, 2026</p>
@@ -126,12 +126,55 @@ th{font-weight:700;color:#f6efe0}
 <h2>6. Contact</h2>
 <p>DYD Company: <a href="mailto:cljs9839@gmail.com">cljs9839@gmail.com</a></p>
 </main>
+<main id="vi" lang="vi" hidden>
+<nav><a href="./">Về Nhà thờ Ánh Sao</a><span><a href="#ko" lang="ko">한국어</a> · <a href="#en" lang="en">English</a></span></nav>
+<h1>Chính sách quyền riêng tư</h1>
+<p>Nhà thờ Ánh Sao do DYD Company vận hành. Không cần đăng ký tài khoản, chúng tôi không hỏi thông tin liên lạc và không dùng công cụ theo dõi quảng cáo hay phân tích bên ngoài. Máy chủ chỉ đếm số lượt truy cập. Nếu các bản ngôn ngữ khác nhau, bản tiếng Hàn được áp dụng.</p>
+<p>Có hiệu lực từ ngày 17 tháng 12 năm 2026</p>
+
+<h2>1. Chúng tôi lưu gì, để làm gì và trong bao lâu</h2>
+<div class="scroll"><table>
+<tr><th>Thông tin</th><th>Mục đích</th><th>Lưu đến</th></tr>
+<tr><td data-l="Thông tin">Lời nhắn trong thiệp, tên người nhận và người gửi (không bắt buộc), hình thiệp, thời điểm tạo, số lần bị báo cáo</td><td data-l="Mục đích">Gửi thiệp, kiểm tra thiệp công khai trên cây thông và thiệp bị báo cáo</td><td data-l="Lưu đến">Ngày 31 tháng 1 năm 2027, hoặc ngay khi người gửi xóa</td></tr>
+<tr><td data-l="Thông tin">Một giá trị ngẫu nhiên của trình duyệt và địa chỉ IP, đều được biến đổi để không thể đọc lại</td><td data-l="Mục đích">Giới hạn số thiệp, báo cáo, nến mỗi ngày và đếm lượt truy cập mỗi ngày</td><td data-l="Lưu đến">Sáng sớm hôm sau</td></tr>
+<tr><td data-l="Thông tin">Nhật ký truy cập như địa chỉ IP, loại trình duyệt</td><td data-l="Mục đích">Hiển thị trang, ngăn sự cố và tấn công</td><td data-l="Lưu đến">Theo quy định của các công ty ở mục 4</td></tr>
+<tr><td data-l="Thông tin">Địa chỉ email và nội dung khi bạn liên hệ</td><td data-l="Mục đích">Trả lời bạn</td><td data-l="Lưu đến">Ngày 31 tháng 1 năm 2027</td></tr>
+</table></div>
+<p>Thiệp đã xóa sẽ không mở được nữa ngay lập tức. Thiệp có thể còn trong bản sao lưu phục hồi thêm tối đa 30 ngày rồi biến mất.</p>
+<p>Xin đừng viết số điện thoại hay địa chỉ nhà vào thiệp. Nếu bạn bật “Treo lên cây thông”, ai cũng có thể đọc lời nhắn và tên trong thiệp.</p>
+
+<h2>2. Những gì chúng tôi không lưu</h2>
+<ul>
+<li><b>Ý nguyện và thời gian cầu nguyện</b>: ý nguyện chỉ ở lại trên thiết bị này và không bao giờ được gửi đi.</li>
+<li><b>Trò chuyện</b>: chỉ được chuyển đến những người ở cùng quảng trường trong phòng và không được lưu lại.</li>
+<li><b>Vị trí, tư thế và màu khăn của nhân vật</b>: chỉ dùng khi hiển thị cho người cùng phòng và biến mất khi bạn rời đi.</li>
+<li><b>Ảnh</b>: ảnh được tạo trên thiết bị của bạn và không bao giờ được gửi đi.</li>
+</ul>
+
+<h2>3. Những gì còn lại trên thiết bị này</h2>
+<p>Ngôn ngữ, màu khăn, phòng đã chọn, cài đặt âm thanh và trò chuyện, chất lượng hình ảnh, ý nguyện, việc bạn đã tìm thấy chiếc tất bí mật hay hoàn thành thử thách sân băng chưa, và giá trị ngẫu nhiên dùng để giới hạn số lần và đếm lượt truy cập được lưu trong bộ nhớ của trình duyệt. Xóa dữ liệu trang web trong cài đặt trình duyệt sẽ xóa tất cả. Chúng tôi không dùng cookie quảng cáo hay theo dõi.</p>
+
+<h2>4. Các công ty hỗ trợ và việc chuyển thông tin ra nước ngoài</h2>
+<p>Khi bạn truy cập hoặc gửi thiệp, thông tin có thể được gửi qua internet đến máy chủ ở ngoài Hàn Quốc.</p>
+<ul>
+<li><b>Cloudflare, Inc. (Mỹ)</b>: lưu thiệp, kết nối trực tiếp, một số tệp chương trình</li>
+<li><b>Netlify, Inc. (Mỹ)</b>: hiển thị trang (nhật ký truy cập)</li>
+<li><b>Google LLC (Mỹ)</b>: phông chữ (nhật ký truy cập) và email của chúng tôi</li>
+</ul>
+<p>Thiệp được lưu trong thời hạn ở mục 1, nhật ký truy cập theo quy định của từng công ty. Ngoài ra chúng tôi không cung cấp thông tin cho nơi nào khác, trừ khi pháp luật yêu cầu. Khi bấm vào link Dajoba, nội dung thiệp cũng không được chuyển đi.</p>
+
+<h2>5. Xem hoặc xóa thông tin của bạn</h2>
+<p>Bạn có thể xóa thiệp ngay bằng link quản lý nhận được sau khi gửi. Nếu làm mất link, hoặc thiệp của người khác có thông tin của bạn, hãy gửi link thiệp qua email bên dưới, chúng tôi sẽ kiểm tra và xóa. Bạn cũng có thể yêu cầu xem, sửa hoặc ngừng sử dụng thông tin của mình.</p>
+
+<h2>6. Liên hệ</h2>
+<p>DYD Company: <a href="mailto:cljs9839@gmail.com">cljs9839@gmail.com</a></p>
+</main>
 <script>
-// 주소 끝이 #en이면 영어, 아니면 한국어만 보인다
+// 주소 끝이 #vi면 베트남어, #en이면 영어, 아니면 한국어만 보인다
 function show(){
-  const en = location.hash === '#en';
-  document.getElementById('en').hidden = !en; document.getElementById('ko').hidden = en;
-  document.documentElement.lang = en ? 'en' : 'ko'; document.title = en ? 'Privacy policy | Starlight Cathedral' : '개인정보 처리방침 | 별빛 성당'; scrollTo(0, 0);
+  const l = ['vi', 'en'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ko';
+  ['ko', 'vi', 'en'].forEach(k => { document.getElementById(k).hidden = k !== l; });
+  document.documentElement.lang = l; document.title = { ko:'개인정보 처리방침 | 별빛 성당', vi:'Chính sách quyền riêng tư | Nhà thờ Ánh Sao', en:'Privacy policy | Starlight Cathedral' }[l]; scrollTo(0, 0);
 }
 addEventListener('hashchange', show); show();
 </script>

@@ -9,6 +9,8 @@ const KO = [
 ];
 // 영어는 낱말 단위로만
 const EN = /\b(motherfuck\w*|fuck\w*|bullshit|shit|shitty|bitch|bitches|porn|porno|pussy|sluts?|whores?|nigg(er|a)s?|cunts?|faggots?)\b/i;
+// 베트남어도 낱말 단위로만. 성조 없는 글자(lon=캔, cac=여러)는 평범한 말이라 막지 않고, 성조가 붙은 욕과 줄임말만
+const VI = /(^|[^\p{L}\p{N}])(địt|đụ|đéo|lồn|cặc|buồi|đĩ|đm|đmm|đcm|dcm|vcl|vkl|clgt|óc chó|thằng chó|con chó cái|mẹ mày|đồ khốn|chịch|thủ dâm|khiêu dâm)(?=$|[^\p{L}\p{N}])/iu;
 const LINK = /https?:|www\.|\b[a-z0-9-]+\.(com|net|org|kr|io|gg|ly|xyz|shop|site|link)\b|open\.kakao|\bt\.me\/|discord\.gg/i;
 
 // 걸리면 이유('word' / 'link'), 아니면 null
@@ -16,6 +18,7 @@ export function badCard(s){
   const t = s.normalize('NFKC').replace(/[­​-‏⁠﻿]/g, '');
   if (LINK.test(t)) return 'link';
   if (EN.test(t)) return 'word';
+  if (VI.test(t)) return 'word';
   const ko = t.replace(/[^\s가-힣ㄱ-ㅎㅏ-ㅣ!.~]/g, ''), bare = ko.replace(/[!.~]/g, '');   // 사이에 끼운 숫자·기호는 빼고 본다
   return KO.some(r => r.test(ko) || r.test(bare)) ? 'word' : null;
 }

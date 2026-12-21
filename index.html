@@ -150,10 +150,10 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 .seg input:disabled+span{opacity:.5}.seg label:has(:disabled){cursor:default}
 .entry .check{margin:0 0 14px}
 .entry .btn.main{width:100%;min-height:50px;font-size:18px}
-.entry .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:13px}
+.entry .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;margin:8px 0 0;font-size:13px}
 .menu a{white-space:nowrap}.sheet.shot .row{margin:14px 0 6px}
 .foot a,.menu a{color:inherit;text-underline-offset:3px}.foot a{display:inline-block;padding:13px 0}.foot a+a,.links a+a{margin-left:16px}
-.foot .seg{display:flex;gap:2px;margin:0 -8px 0 0}.foot .seg span{border-color:transparent;padding:4px 8px;font-size:14px}
+.foot .seg{display:flex;gap:2px;margin:0 -8px 0 auto}.foot .seg span{border-color:transparent;padding:4px 8px;font-size:14px;white-space:nowrap}.foot>span{white-space:nowrap}
 .sheet .alone{padding:11px 12px;border-radius:10px;background:rgba(255,217,138,.13);color:#ffe5ae;font-size:14px;line-height:1.5}
 @media (min-width:760px),(orientation:landscape) and (min-width:560px){#panel:has(.entry.low){--ew:min(400px,48vw);align-items:center;justify-content:flex-end;padding:12px max(16px,6vw)}.sheet.entry.low{width:var(--ew)}#brand{right:calc(min(400px,48vw) + 6vw);top:min(9vh,70px);font-size:clamp(24px,3.4vw,40px)}}
 @media (min-width:760px) and (min-height:560px){.sheet.entry{padding:26px 26px 20px}}
@@ -243,7 +243,7 @@ const STR = {
   ko:{ title:'별빛 성당', tab:'별빛 성당 · 온라인 크리스마스 성당', loading:'별빛 성당으로 가는 길…', privacy:'개인정보 안내',
     merry:'메리 크리스마스', merryNoel:'별빛 성당에 성탄의 종이 울려요', merryHour:h => `${h % 24 < 12 ? '오전' : '오후'} ${h % 12 || 12}시, 종이 울려요`, merryEve:'오늘 밤은 크리스마스이브예요', merryDay:'오늘은 크리스마스예요',
     photo:'사진 찍기', photoHint:'끌어서 방향을, 두 손가락이나 휠로 크기를 맞춰요.', shoot:'찍기', photoDone:'사진이 나왔어요', photoSave:'저장하기', photoAgain:'다시 찍기', photoTip:'저장이 안 되면 사진을 길게 눌러 저장해 주세요.', photoHold:'사진을 길게 눌러 저장해 주세요.', photoFail:'사진을 만들지 못했어요. 다시 찍어 주세요.',
-    adText:'한국에서 일자리를 찾고 있나요? 다잡아에서 시작해요.', adGo:'다잡아 보기', adPray:'새해에는 좋은 일자리를 잡으세요 · 다잡아', makers:'만든 사람들', madeBy:'별빛 성당은 다잡아 팀이 만들었어요.', adQr:'다잡아로 가는 QR 코드',
+    adText:'한국에서 일자리를 찾고 있나요? 다잡아에서 시작해요.', adSub:['vi', 'Bạn đang tìm việc ở Hàn Quốc?'], adGo:'다잡아 보기', adPray:'새해에는 좋은 일자리를 잡으세요 · 다잡아', makers:'만든 사람들', madeBy:'별빛 성당은 다잡아 팀이 만들었어요.', adQr:'다잡아로 가는 QR 코드',
     soundOn:'캐럴 켜기', soundNote:'메뉴에서 언제든 끌 수 있어요.', hymn:'오르간 성가 함께 듣기',
     scarfQ:'목도리 색', scarfs:{ red:'빨강', green:'초록', gold:'금색' }, roomQ:'어느 방으로 갈까요?', room:n => `${n}번 방`, seats:(n, cap) => n >= cap ? '꽉 찼어요' : `${n}/${cap}명`, checking:'확인 중', again2:'새로고침', roomsFull:'지금은 세 방이 모두 꽉 찼어요. 혼자 둘러보는 동안 자리가 나면 함께 보여요.', roomsFail:'다른 사람과 연결하지 못했어요. 혼자 둘러볼 수 있고, 연결되면 함께 보여요.', enterGo:'들어가기', aloneGo:'혼자 둘러보기', ask:'문의하기', langQ:'언어',
     nickA:['고요한', '포근한', '반짝이는', '따뜻한', '은은한', '다정한', '맑은', '하얀', '잔잔한', '느긋한', '수줍은', '환한', '겨울밤의', '눈 맞은', '새벽의', '기쁜', '작은', '푸른', '졸린', '노래하는'],
@@ -271,7 +271,7 @@ const STR = {
   en:{ title:'Starlight Cathedral', tab:'Starlight Cathedral · An online Christmas cathedral', loading:'On the way to Starlight Cathedral…', privacy:'Privacy',
     merry:'Merry Christmas', merryNoel:'The Christmas bells are ringing', merryHour:h => `The bells ring for ${h % 12 || 12} ${h % 24 < 12 ? 'a.m.' : 'p.m.'} in Seoul`, merryEve:'Tonight is Christmas Eve', merryDay:'Today is Christmas',
     photo:'Take a photo', photoHint:'Drag to turn. Pinch or scroll to zoom.', shoot:'Take photo', photoDone:'Your photo is ready', photoSave:'Save', photoAgain:'Retake', photoTip:'If saving does not work, press and hold the photo.', photoHold:'Press and hold the photo to save it.', photoFail:'The photo could not be made. Please try again.',
-    adText:'Looking for a job in Korea? Start with Dajoba.', adGo:'Visit Dajoba', adPray:'New year, new job · Dajoba', makers:'Made by', madeBy:'Starlight Cathedral was made by the Dajoba team.', adQr:'QR code to Dajoba',
+    adText:'Looking for a job in Korea? Start with Dajoba.', adSub:['vi', 'Bạn đang tìm việc ở Hàn Quốc?'], adGo:'Visit Dajoba', adPray:'New year, new job · Dajoba', makers:'Made by', madeBy:'Starlight Cathedral was made by the Dajoba team.', adQr:'QR code to Dajoba',
     soundOn:'Play carols', soundNote:'You can turn it off in the menu.', hymn:'Play organ hymns',
     scarfQ:'Scarf color', scarfs:{ red:'Red', green:'Green', gold:'Gold' }, roomQ:'Which room?', room:n => `Room ${n}`, seats:(n, cap) => n >= cap ? 'Full' : `${n} of ${cap}`, checking:'Checking', again2:'Refresh', roomsFull:'All three rooms are full. Look around on your own, and others will appear when a place opens.', roomsFail:'We could not connect you with others. You can look around on your own, and they will appear once connected.', enterGo:'Enter', aloneGo:'Look around alone', ask:'Contact', langQ:'Language',
     nickA:['Quiet', 'Cozy', 'Twinkling', 'Warm', 'Gentle', 'Kind', 'Clear', 'Snowy', 'Calm', 'Easygoing', 'Shy', 'Bright', 'Wintry', 'Frosty', 'Early', 'Merry', 'Little', 'Blue', 'Sleepy', 'Singing'],
@@ -295,9 +295,37 @@ const STR = {
     busy:'We cannot open the card right now', busySub:'Your card is safe. Please try again in a moment.', retry:'Try again', closed:'Cards are no longer kept', closedSub:'Starlight Cathedral kept cards until January 31, 2027.',
     sendWord:'Some words cannot be used in a card. Please edit it and send again.', sendLink:'Links and web addresses cannot be included.', sendLimit:'You have sent all 20 cards for today. Please write again tomorrow.',
     keepSub:'To delete this card later, keep the private link. Do not send it to the person receiving the card.', keep:'Copy private link', keepLink:'Private link', mine:'A card you sent', del:'Delete card', delAsk:'Delete this card?', delSub:'The person you sent it to will no longer see it. This cannot be undone.', delYes:'Delete', cancel:'Cancel', delDone:'The card was deleted', delFail:'It could not be deleted. Please try again in a moment.',
-    report:'Report', reportAsk:'Report this card?', reportSub:'We will read it and take it down if there is a problem.', reportYes:'Report', reportDone:'Thank you. We will look at it.', reportFail:'The report could not be sent. Please try again in a moment.' },
+    report:'Report', reportAsk:'Report this card?', reportSub:'We will read it and take it down if there is a problem.', reportYes:'Report', reportDone:'Thank you. We will look at it.', reportFail:'The report could not be sent. Please try again in a moment.' },  vi:{ title:'Nhà thờ Ánh Sao', tab:'Nhà thờ Ánh Sao · Nhà thờ Giáng sinh trực tuyến', loading:'Đang đến Nhà thờ Ánh Sao…', privacy:'Quyền riêng tư',
+    merry:'Giáng sinh an lành', merryNoel:'Chuông Giáng sinh đang ngân vang ở Nhà thờ Ánh Sao', merryHour:h => { const H = h % 24; return `Chuông điểm ${H % 12 || 12} giờ ${H < 4 ? 'đêm' : H < 11 ? 'sáng' : H < 13 ? 'trưa' : H < 18 ? 'chiều' : 'tối'} (giờ Hàn Quốc)`; }, merryEve:'Đêm nay là đêm Giáng sinh', merryDay:'Hôm nay là Giáng sinh',
+    photo:'Chụp ảnh', photoHint:'Kéo để xoay hướng. Dùng hai ngón tay hoặc con lăn chuột để phóng to, thu nhỏ.', shoot:'Chụp', photoDone:'Ảnh đã xong', photoSave:'Lưu ảnh', photoAgain:'Chụp lại', photoTip:'Nếu không lưu được, hãy nhấn giữ vào ảnh để lưu.', photoHold:'Hãy nhấn giữ vào ảnh để lưu.', photoFail:'Không tạo được ảnh. Vui lòng chụp lại.',
+    adText:'Bạn đang tìm việc ở Hàn Quốc? Hãy bắt đầu với Dajoba.', adSub:['ko', '한국에서 일자리를 찾고 있나요?'], adGo:'Xem Dajoba', adPray:'Năm mới tìm được việc làm tốt · Dajoba', makers:'Người thực hiện', madeBy:'Nhà thờ Ánh Sao do đội ngũ Dajoba thực hiện.', adQr:'Mã QR đến Dajoba',
+    soundOn:'Bật nhạc Giáng sinh', soundNote:'Bạn có thể tắt bất cứ lúc nào trong menu.', hymn:'Nghe thánh ca đàn organ',
+    scarfQ:'Màu khăn quàng', scarfs:{ red:'Đỏ', green:'Xanh lá', gold:'Vàng' }, roomQ:'Bạn muốn vào phòng nào?', room:n => `Phòng ${n}`, seats:(n, cap) => n >= cap ? 'Đã đầy' : `${n}/${cap} người`, checking:'Đang kiểm tra', again2:'Làm mới', roomsFull:'Cả ba phòng đều đã đầy. Bạn có thể dạo một mình, khi có chỗ trống sẽ thấy mọi người.', roomsFail:'Không kết nối được với người khác. Bạn có thể dạo một mình, khi kết nối được sẽ thấy mọi người.', enterGo:'Vào', aloneGo:'Dạo một mình', ask:'Liên hệ', langQ:'Ngôn ngữ',
+    nickA:['yên tĩnh', 'ấm êm', 'lấp lánh', 'ấm áp', 'dịu dàng', 'thân thương', 'trong trẻo', 'trắng tinh', 'êm đềm', 'thong thả', 'e thẹn', 'rạng rỡ', 'đêm đông', 'phủ tuyết', 'ban mai', 'vui vẻ', 'bé nhỏ', 'xanh biếc', 'buồn ngủ', 'đang hát'],
+    nickB:['Ngọn nến', 'Tiếng chuông', 'Ngôi sao', 'Bông tuyết', 'Cây thông', 'Vòng hoa', 'Quả thông', 'Lá nhựa ruồi', 'Đàn organ', 'Đèn lồng', 'Lò sưởi', 'Cây nến', 'Người tuyết', 'Tuần lộc', 'Ánh sao', 'Đôi găng', 'Khăn quàng', 'Ô cửa sổ', 'Khúc ca Noel', 'Ly ca cao'], nick:(a, b) => `${b} ${a}`,
+    chatHint:'Hãy gửi một lời chào', chatSend:'Gửi', chatLabel:'Trò chuyện', chatShow:'Hiện trò chuyện', chatNote:'Khi tắt, bạn sẽ không thấy lời của người khác và ô nhập.', chatWhy:{ fast:'Vui lòng gửi chậm lại một chút.', word:'Tin nhắn có từ không được phép nên chưa gửi.', link:'Không thể gửi đường link.' }, myName:n => `Tên của bạn: ${n}`,
+    menu:'Menu', dress:'Đổi trang phục', rooms:'Đổi phòng', done:'Xong', moveTo:n => `Chuyển sang phòng ${n}`, inRoom:'Bạn đang ở phòng này', moved:n => `Đã chuyển sang phòng ${n}.`, roomsOff:'Không tải được thông tin phòng. Vui lòng làm mới sau ít phút.', here:(r, n) => n === 1 ? `Bạn đang ở một mình trong phòng ${r}.` : `Phòng ${r} đang có ${n} người.`, hereAlone:'Bạn đang dạo một mình.', how:'Cách dạo quanh', hows:['Chạm vào nơi muốn đến để đi tới đó. Trên máy tính có thể dùng phím mũi tên.', 'Nhấn giữ rồi kéo để nhìn xung quanh. Dùng hai ngón tay hoặc con lăn để phóng to.', 'Viết thiệp ở cây thông. Vào trong nhà thờ để cầu nguyện và thắp nến.'], close:'Đóng',
+    pickCard:'Viết thiệp', seeTree:'Xem thiệp trên cây', postCard:'Bỏ thiệp vào hòm thư', sockEmpty:'Chiếc tất này trống. Thử xem những chiếc khác nhé?', sockTitle:'Chúc mừng!', sockFound:'Bạn đã tìm thấy chiếc tất bất ngờ được giấu kín', sockGift:'Ông già Noel đã chuẩn bị một món quà cho bạn',
+    rinkHint:'Hôm nay có thử thách sân băng của Ông già Noel! Hãy đi qua các vòng vàng từ số 1 đến số 4 như vòng quanh cây thông, rồi quay lại số 1. Nếu va mạnh vào cột đèn hay cái cây mà ngã thì phải làm lại từ đầu', rinkGo:(n, all) => `Thử thách sân băng ${n}/${all}`, rinkFall:'Ối! Thử lại từ đầu nhé?',
+    rinkDoneTitle:'Thành công!', rinkDone:'Bạn đã trượt hết một vòng mà không bị ngã', rinkSock:'Một chiếc tất phía sau cây thông bắt đầu lấp lánh ánh vàng. Hãy đến tìm nhé', rinkBadge:'Vì bạn đã hoàn thành cả thử thách sân băng, Ông già Noel đã để thêm một món quà nữa', sit:'Ngồi cầu nguyện', light:'Thắp nến',
+    prayTitle:'Cầu nguyện', prayTime:'Bạn muốn ở lại bao lâu?', min:n => `${n} phút`, free:'Tự do', intent:'Ý nguyện (không bắt buộc)', intentHint:'Cho ai, cho điều gì', intentNote:'Chỉ lưu trên thiết bị này và không gửi đi đâu cả.', reading:'Cùng đọc những dòng ngắn', prayStart:'Bắt đầu cầu nguyện', standUp:'Đứng dậy',
+    left:t => `Còn ${t}`, passed:t => t, finish:'Kết thúc', peace:'Bình an cho bạn', peaceSub:'Mong tấm lòng hôm nay của bạn luôn ấm áp thật lâu.', stay:'Ngồi thêm một chút', toCard:'Đi viết thiệp', toPlaza:'Quay lại quảng trường',
+    lit:n => n ? `Bạn đã thắp nến. Hôm nay mọi người đã cùng thắp ${n.toLocaleString('vi')} ngọn nến` : 'Bạn đã thắp nến.',
+    lines:['Nhắm mắt lại và hít thở thật chậm.', 'Hãy cảm ơn chính mình vì đã đi được đến đây trong năm nay.', 'Nếu có gương mặt nào hiện lên, hãy khẽ gọi tên người ấy.', 'Mong mùa đông của người ấy không lạnh giá.', 'Nhớ lại một điều đáng cảm ơn mà bạn chưa kịp nói.', 'Dù đã muộn, hãy gửi lời cảm ơn ấy trước bằng cả tấm lòng.', 'Những ngày vất vả rồi cũng đã qua. Như vậy là đủ rồi.', 'Mong những người ở xa được ngủ yên nơi ấm áp.', 'Mong một ánh sáng nhỏ đến được với người đang cô đơn hôm nay.', 'Ngày mai, mình muốn trở thành người dịu dàng hơn một chút.', 'Hãy viết một điều ước vào trong tim.', 'Cất sự tĩnh lặng này vào túi và mang theo bên mình.'],
+    writeTitle:'Thiệp Giáng sinh', design:'Hình thiệp', designs:{ church:'Nhà thờ phủ tuyết', crib:'Hang đá Giáng sinh', tree:'Cây thông', star:'Ngôi sao', angel:'Thiên thần', candle:'Ngọn nến' },
+    to:'Người nhận (không bắt buộc)', msg:'Lời nhắn', msgHint:'Hãy viết điều bạn muốn gửi gắm', from:'Người gửi (không bắt buộc)', xmas:'Mở vào 0 giờ ngày 25 tháng 12', xmasNote:'Thiệp sẽ mở khi đồng hồ trên thiết bị của người nhận sang ngày 25.',
+    hang:'Treo lên cây thông', hangNote:'Nếu bật, bất kỳ ai, kể cả người lạ, đều đọc được thiệp này. Lời nhắn cùng tên người nhận và người gửi cũng sẽ được công khai.', hangXmas:'Trước 0 giờ ngày 25 chỉ hiện hình thiệp. Sau đó lời nhắn và tên sẽ được công khai.', hangAsk:'Khi gửi, thiệp sẽ được treo lên cây thông, lời nhắn và tên sẽ công khai với mọi người.', hangDone:'Đã treo lên cây thông.', hangSent:'Ai cũng đọc được mà không cần link.',
+    treeTitle:'Những tấm lòng trên cây thông', treeSub:'Hãy thong thả đọc những lời chào ấm áp từ mọi người.', treeNone:'Chưa có thiệp nào. Hãy treo tấm thiệp đầu tiên.', treeFail:'Không tải được thiệp. Vui lòng mở lại sau ít phút.', treeLocked:'Mở vào 0 giờ ngày 25', more:'Xem thêm', back:'Về danh sách', preview:'Xem trước', needMsg:'Vui lòng viết lời nhắn.',
+    edit:'Sửa', send:'Gửi thiệp', sendFail:'Không tạo được thiệp. Vui lòng thử lại sau ít phút.', sentTitle:'Thiệp đã sẵn sàng', sentSub:'Chỉ người có link mới mở được thiệp.', copy:'Sao chép link', copied:'Đã sao chép', copyFail:'Hãy nhấn giữ link để sao chép.', share:'Chia sẻ', shareText:'Bạn nhận được một tấm thiệp Giáng sinh từ Nhà thờ Ánh Sao', saveImg:'Lưu hình', again:'Viết thêm thiệp', link:'Link thiệp',
+    dear:n => `Gửi ${n},`, sign:n => `Thân mến, ${n}`, reply:'Gửi thiệp hồi âm', tour:'Dạo quanh nhà thờ', arrive:'Bạn có một tấm thiệp', locked:'Thiệp này sẽ mở vào 0 giờ ngày 25 tháng 12', dday:n => n > 1 ? `Còn ${n} ngày` : 'Còn chưa đến một ngày', lost:'Không tìm thấy thiệp', lostSub:'Hãy kiểm tra xem link đã được sao chép đầy đủ chưa. Cũng có thể người gửi đã xóa thiệp.',
+    alone:'Hiện bạn đang dạo một mình. Khi kết nối được sẽ thấy người khác.', roomFull:'Phòng đã đầy nên bạn đang dạo một mình.', seatTaken:'Có người đã ngồi trước. Vui lòng ngồi chỗ bên cạnh.',
+    busy:'Hiện không mở được thiệp', busySub:'Thiệp vẫn còn nguyên. Vui lòng mở lại sau ít phút.', retry:'Mở lại', closed:'Đã hết thời hạn lưu thiệp', closedSub:'Thiệp của Nhà thờ Ánh Sao chỉ được lưu đến ngày 31 tháng 1 năm 2027.',
+    sendWord:'Thiệp có từ không được phép. Vui lòng sửa rồi gửi lại.', sendLink:'Không thể chèn link hay địa chỉ trang web.', sendLimit:'Hôm nay bạn đã gửi đủ 20 tấm thiệp. Hãy viết tiếp vào ngày mai nhé.',
+    keepSub:'Nếu muốn xóa thiệp sau này, hãy giữ riêng link quản lý. Đừng gửi link này cho người nhận.', keep:'Sao chép link quản lý', keepLink:'Link quản lý', mine:'Thiệp bạn đã gửi', del:'Xóa thiệp', delAsk:'Xóa thiệp này?', delSub:'Người nhận cũng sẽ không xem được nữa và không thể khôi phục.', delYes:'Xóa', cancel:'Thôi', delDone:'Đã xóa thiệp', delFail:'Không xóa được. Vui lòng thử lại sau ít phút.',
+    report:'Báo cáo', reportAsk:'Báo cáo thiệp này?', reportSub:'Người quản lý sẽ đọc nội dung và gỡ thiệp nếu có vấn đề.', reportYes:'Báo cáo', reportDone:'Đã nhận báo cáo. Chúng tôi sẽ kiểm tra.', reportFail:'Không gửi được báo cáo. Vui lòng thử lại sau ít phút.' },
 };
-let lang = (() => { let v = params.get('lang'); try { v = v || localStorage.getItem('cathedral-lang'); } catch {} return STR[v] ? v : /^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en'; })();
+let lang = (() => { let v = params.get('lang'); try { v = v || localStorage.getItem('cathedral-lang'); } catch {} if (STR[v]) return v; const b = (navigator.languages || [navigator.language || '']).map(x => String(x).slice(0, 2).toLowerCase()).find(x => STR[x]); return b || 'en'; })();
+const LANGS = [['vi', 'Tiếng Việt'], ['ko', '한국어'], ['en', 'English']];   // 고르는 순서: 베트남어, 한국어, 영어
 const tr = (k, ...a) => { const v = STR[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 document.documentElement.lang = lang; document.title = tr('tab'); document.getElementById('loadingName').textContent = tr('title');
 document.getElementById('loadingText').textContent = tr('loading');
@@ -1782,7 +1810,7 @@ const PAINT = (() => {
 })();
 const artUrl = {}; let fontsIn = null;
 async function cardArt(){
-  if (!fontsIn) fontsIn = Promise.race([Promise.all([document.fonts.load("700 46px 'Gowun Batang'", 'Merry'), document.fonts.load("400 30px 'Gowun Batang'", '가')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+  if (!fontsIn) fontsIn = Promise.race([Promise.all([document.fonts.load("700 46px 'Gowun Batang'", 'Merry'), document.fonts.load("400 30px 'Gowun Batang'", '가'), document.fonts.load("400 30px 'Gowun Batang'", 'ệ')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
   await fontsIn; ART.forEach(k => { if (!artUrl[k]) artUrl[k] = paintArt(k).toDataURL('image/jpeg', 0.9); }); return artUrl;
 }
 function paintArt(k){ const c = document.createElement('canvas'); c.width = AW; c.height = AH; PAINT[k](c.getContext('2d')); return c; }
@@ -1933,7 +1961,7 @@ const DAJOBA = 'https://www.dajoba.kr/?utm_source=xmas_cathedral&utm_medium=qr&u
 const QR = '1fd7dba97f 1058ac7941 1746c77c5d 1750cb6e5d 174db71f5d 104ec3dd41 1fd555557f 1e587200 16e09f924b 1928ee0522 1a6a097d10 73c1119cc 11fffaecf7 825325f7b 17d2875cd6 93362e6f3 1cb45c82c 153de9fe87 1167a152ef 1938ee717a cfd3e91b1 49b177188 24ed97460 1134b43cdc 17d2e86ef4 919de5bf3 fe533d4be 1634a0c3a1 5db46e9f6 19e56915 1fd03d9957 105fbc0712 17442291fa 175e232b57 175000efd0 1042563cf4 1fda714cdf';
 const qrSrc = () => { let d = ''; QR.split(' ').forEach((h, y) => [...parseInt(h, 16).toString(2).padStart(37, '0')].forEach((b, x) => { if (b === '1') d += `M${x + 4} ${y + 4}h1v1h-1z`; })); return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h45v45H0z"/><path fill="#111" d="${d}"/></svg>`); };
 const dajobaLink = (cls, ...kids) => el('a', { href:DAJOBA, target:'_blank', rel:'noopener noreferrer', className:cls }, ...kids);   // noreferrer: 카드 링크가 새 나가지 않게
-const dajobaAd = () => dajobaLink('ad late', el('img', { src:qrSrc(), alt:tr('adQr') }), el('span', {}, tr('adText'), el('small', { lang:'vi', text:'Bạn đang tìm việc ở Hàn Quốc?' }), el('b', { text:tr('adGo') })));
+const dajobaAd = () => dajobaLink('ad late', el('img', { src:qrSrc(), alt:tr('adQr') }), el('span', {}, tr('adText'), el('small', { lang:tr('adSub')[0], text:tr('adSub')[1] }), el('b', { text:tr('adGo') })));
 
 let shownOk; const shown = new Promise(r => { shownOk = r; });   // 로딩 화면이 걷힌 뒤
 /* 받은 카드: 트리에서 내려와 펼쳐진다 */
@@ -2259,12 +2287,12 @@ function setLang(l){
   lang = l; store.set('lang', l); document.documentElement.lang = l; document.title = tr('tab'); brandEl.textContent = tr('title');
   $('prayEnd').textContent = tr('finish'); menuBtn.setAttribute('aria-label', tr('menu')); photoText(); SPOTS.forEach(s => { s.text = null; }); chatText();
 }
-const langSeg = (cls, then) => radios(tr('langQ'), cls, [['ko', '한국어'], ['en', 'English']].map(([v, t]) => [v, [el('div', { text:t, lang:v })]]), lang, v => { setLang(v); then(); panelEl.querySelector(`input[value=${v}]`)?.focus({ preventScroll:true }); });
+const langSeg = (cls, then) => radios(tr('langQ'), cls, LANGS.map(([v, t]) => [v, [el('div', { text:t, lang:v })]]), lang, v => { setLang(v); then(); panelEl.querySelector(`input[value=${v}]`)?.focus({ preventScroll:true }); });
 
 /* 채팅: 서버는 중계만 하고 저장하지 않는다. 말풍선은 머리 위에 몇 초 떠 있다 */
 const SAY = 8, chatEl = $('chat'), chatIn = $('chatIn'), bubbleBox = $('bubbles'), clip = (s, n) => [...s].slice(0, n).join('');
 let chatShown = store.get('chat') !== '0', chatLast = 0, lastSaid = '', composing = false, sendAfter = false;
-const okNick = n => Array.isArray(n) && n.length === 2 && n.every(i => Number.isInteger(i) && i >= 0 && i < 20) ? n : [0, 2], nickOf = n => `${tr('nickA')[n[0]]} ${tr('nickB')[n[1]]}`;
+const okNick = n => Array.isArray(n) && n.length === 2 && n.every(i => Number.isInteger(i) && i >= 0 && i < 20) ? n : [0, 2], nickOf = n => { const a = tr('nickA')[n[0]], b = tr('nickB')[n[1]]; return STR[lang].nick ? STR[lang].nick(a, b) : `${a} ${b}`; };   // 베트남어는 꾸밈말이 뒤
 function say(av, text){
   if (!av.bubble){ av.bubble = el('div', { className:'bubble', hidden:true }, el('b', {}), el('span', {})); bubbleBox.append(av.bubble); }
   const name = nickOf(av === me ? net.nick : av.net.nick); text = clip(text, 60);
@@ -2333,7 +2361,7 @@ document.addEventListener('focusout', e => { if (e.target === chatIn){ clearTime
 if (vv) vv.addEventListener('resize', () => settleSoon(false));
 function chatText(){ chatIn.placeholder = tr('chatHint'); chatIn.setAttribute('aria-label', tr('chatLabel')); chatEl.lastElementChild.textContent = tr('chatSend'); }
 chatText();
-const mailLink = () => el('a', { href:'mailto:' + MAIL, text:tr('ask') }), privacyLink = () => el('a', { href:'privacy.html' + (lang === 'ko' ? '' : '#en'), target:'_blank', rel:'noopener', text:tr('privacy') });
+const mailLink = () => el('a', { href:'mailto:' + MAIL, text:tr('ask') }), privacyLink = () => el('a', { href:'privacy.html' + (lang === 'ko' ? '' : '#' + lang), target:'_blank', rel:'noopener', text:tr('privacy') });
 let rooms = null, roomPick = 0;   // rooms: null 확인 중, false 실패, { cap, rooms:[인원] }
 async function loadRooms(){
   rooms = null; drawRooms(); let j = null;
@@ -2371,7 +2399,7 @@ function enter(){
 }
 function openMenu(){
   const done = closePanel, n = others.filter(a => a.net).length + 1;
-  openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), net.id ? el('p', { text:tr('myName', nickOf(net.nick)) }) : null, el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('p', { className:'q', text:tr('langQ') }), langSeg('duo', openMenu),
+  openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), net.id ? el('p', { text:tr('myName', nickOf(net.nick)) }) : null, el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('p', { className:'q', text:tr('langQ') }), langSeg('three', openMenu),
     soundCheck('soundOn'),
     net.chat ? el('label', { className:'check' }, el('input', { type:'checkbox', checked:chatShown, onchange:e => { chatShown = e.target.checked; store.set('chat', chatShown ? '1' : '0'); } }), el('span', {}, tr('chatShow'), el('small', { text:tr('chatNote') }))) : null,
     el('p', { className:'q', text:tr('how') }), el('ul', {}, ...tr('hows').map(t => el('li', { text:t }))), el('p', { className:'q', text:tr('makers') }), el('p', {}, tr('madeBy') + ' ', dajobaLink('', tr('adGo'))), el('p', { className:'links' }, mailLink(), privacyLink())], { esc:done, cls:'menu' });
