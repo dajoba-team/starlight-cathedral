@@ -1785,7 +1785,7 @@ const angLerp = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))*t;
 let yaw = 0, pitch = 0.44, zoom = 1, turned = false, camSnap = true, narrow = false, debugCam = null;
 const lobby = { on:false, k:0, x:0, y:0, h:300 }, _cp = new V3(), _cq = new T.Quaternion();   // 첫 화면: 창에 가려지지 않은 자리(가운데 x, y, 높이 h px)에 내 캐릭터를 앞모습으로 보여 준다
 const camTarget = new V3(), _p = new V3();
-let camLift = 0;
+let camLift = 0; const CAM_RING = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [1.4, 1.4], [-1.4, 1.4], [1.4, -1.4], [-1.4, -1.4]];
 // 카메라가 (x, y, z)에 있을 때 무언가의 속이면 그 위로 올라가야 할 높이(아니면 0). 여유 0.7m(가까운 면이 잘려 보이지 않게)
 function camRoof(x, y, z){
   const M = 0.7, { CX, CZ, FW, D } = CATH; let need = 0;
@@ -1807,8 +1807,9 @@ function updateCamera(dt){
     // 벽에 닿으면 높이는 그대로 두고 벽 안쪽에 머문다(가까워지면 자연히 더 내려다본다)
     camera.position.set(clamp(camTarget.x + sx*cp*d, x0, x1), Math.min(top, 0.6 + Math.sin(pitch)*d), clamp(camTarget.z + cz*cp*d, z0, z1));
     // 12-22 넷째(사용자 요청): 나를 쫓아 건물·나무 속으로 들어가거나 당겨 오지 않는다. 카메라 자리가 무언가의 속이면 그 위로 떠오르고, 그동안 나는 가려져도 된다
-    const want = place === 'plaza' ? Math.max(0, camRoof(camera.position.x, camera.position.y, camera.position.z) - camera.position.y) : 0;
-    camLift += (want - camLift)*(1 - Math.exp(-(want > camLift ? 7 : 2.2)*dt)); if (camSnap0) camLift = want;
+    // 12-22 다섯째: 나무 사이를 지날 때마다 오르내려 덜컹거리지 않게, 둘레 2m 중 가장 높은 것을 보고(미리 올라가 틈에서 내려앉지 않음) 오르내리는 빠르기를 제한한다
+    let want = 0; if (place === 'plaza'){ const { x, y, z } = camera.position; for (const [ox, oz] of CAM_RING) want = Math.max(want, camRoof(x + ox, y, z + oz)); want = Math.max(0, want - y); }
+    if (camSnap0) camLift = want; else { const up = want > camLift, v = Math.min(Math.abs(want - camLift)*(up ? 4 : 1.2), up ? 9 : 2.5)*dt; camLift += up ? Math.min(v, want - camLift) : -Math.min(v, camLift - want); }
     camera.position.y += camLift;
     const gap = Math.hypot(camera.position.x - camTarget.x, camera.position.z - camTarget.z)/(cp*d);   // 벽에 막혀 가까워진 만큼 시선도 당긴다
     camera.lookAt(camTarget.x - sx*C.ahead*z*cp*gap, 0.4 + (C.up + Math.max(0, C.pitch - pitch)*9)*z*gap + 0.5*(1 - gap), camTarget.z - cz*C.ahead*z*cp*gap);
@@ -2982,7 +2983,7 @@ window.__gameDebug = {
   net:() => ({ id:net.id, room:net.room, rtt:+net.rtt.toFixed(3), out:net.out, tries:net.tries, others:others.filter(a => a.net).map(a => ({ id:a.net.id, place:a.place, x:+a.holder.position.x.toFixed(2), z:+a.holder.position.z.toFixed(2), pose:a.pose, seat:a.net.seat, scarf:a.look.scarf, amp:+a.moveAmp.toFixed(2) })) }), cut:() => { if (net.ws) net.ws.close(); },   // cut: 끊긴 상황 흉내
   music:{ SONGS, LISTS, score, makeBand, info:() => band && band.info() },
   xmas(h = 0, sec = 0){ showKey = 0; greeted = true; showTo(h >= 20 ? EVE0 + (h - 20)*HOUR : NOEL + h*HOUR, -sec); return showAt(showNow()); }, showAt,   // xmas(0, 5): 25일 0시 5초 뒤로
-  cam:() => camera.position.toArray().map(v => +v.toFixed(2)),
+  cam:() => camera.position.toArray().map(v => +v.toFixed(2)), roof:(x, y, z) => camRoof(x, y, z),
   eye(x, y, z, tx, ty, tz){ paused = true; camera.position.set(x, y, z); camera.lookAt(tx, ty, tz); camera.updateMatrixWorld(); draw(); return true; },   // 카메라를 아무 데나 두고 한 장(멈춘 채)
   walkable:(x, z) => walkable(x, z), gate:() => walkTo(CATH.CX, place === 'nave' ? CATH.CZ + 2.5 : CATH.Z1 - 2.5), pause(v){ paused = v; },
   fps:(ms = 2000) => new Promise(r => { let n = 0; const t0 = performance.now(); (function f(t){ n++; if (t - t0 < ms) requestAnimationFrame(f); else r(+(n*1000/(t - t0)).toFixed(1)); })(t0); }),
