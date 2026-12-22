@@ -638,7 +638,7 @@ scene.add(keyLight); scene.add(keyLight.target);
    walk: 걸을 수 있는 네모. obstacles: 원 { x, z, r } 또는 네모 { x, z, w, d }(캐릭터 몸 두께는 BODY로 더한다) */
 const BODY = 0.24;
 const PLACES = {
-  // 광장: 담 안(yard)과 양옆 숲속 산책로(trails, 가운데 선에서 trailW 안쪽)를 걷는다. walk는 둘을 모두 담는 네모(서버 room.js의 WALK와 같게)
+  // 광장: walk 네모(서버 room.js의 WALK와 같게) 안 어디든 걷는다(12-22 넷째). 담 안 yard, 숲속 산책로 trails(나무 없는 길)는 땅 그림·숲 자리에 쓴다
   plaza:{ walk:{ x0:-44, x1:38.5, z0:-56, z1:39.4 }, yard:{ x0:-25.4, x1:21.6, z0:-11.4, z1:39.4 }, trailW:1.25,
     trails:[[[-24, 2], [-31, 0.5], [-37.5, 4.5], [-41.5, 13], [-41, 22.5], [-36.5, 30.5], [-30, 33.5], [-24, 31]],
       [[20.2, 6], [27, 4.5], [33, 9], [36, 17.5], [33.5, 25.5], [27.5, 28.5], [20.2, 26]],
@@ -668,7 +668,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
 
 /* ========== 광장 ========== */
 (() => {
-  const P = PLACES.plaza, G = P.group, OB = P.obstacles;
+  const P = PLACES.plaza, G = P.group, OB = P.obstacles, TALL = P.tall = [];   // TALL: 카메라가 속에 들어가면 위로 떠오를 것 { x, z, r, top, y0(원뿔이면 밑동 높이) }
   const B = new Batch(plainM), BR = new Batch(brickM), ST = new Batch(stoneM), RF = new Batch(roofM), L = new Batch(litM, true);
   const XB = new Batch(cutM[0]), XS = new Batch(cutM[1]), XP = new Batch(cutM[2]), XL = new Batch(cutM[3], true), xglows = [];   // 성당 정면(cutM)
   const glows = [], pool = [];
@@ -855,7 +855,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   xglows.push([CX, SY, CZ + 0.5, 6.2, '#80501a']);
   XP.add(starGeo(4, 0.6, 0.16, 0.12), CX, APEX + 0.85, CZ - 0.3, '#f3d68b');
   // 종탑(오른쪽)
-  const TX = CX + FW/2 + 1.75, TZ = CZ - 1.2, TH = 19;
+  const TX = CX + FW/2 + 1.75, TZ = CZ - 1.2, TH = 19; TALL.push({ x:TX, z:TZ, r:2.7, top:27 });
   // 12-22 셋째 사용자 요청(종이 삐져나와 보임): 위쪽을 사방이 트인 종루로. 네 면에 큰 아치, 안에 나무 종틀과 종이 매달려 아치 사이로 보인다
   const BY = 12.5, BH = 5.5;   // 종루 바닥, 높이
   BR.add(box(3.1, BY, 3.1), TX, 0, TZ, '#a04f41'); BR.add(box(3.1, TH - BY - BH, 3.1), TX, BY + BH, TZ, '#a04f41');
@@ -916,7 +916,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   /* 큰 트리: 가운데 */
   // 자리(TRX, TRZ)는 바닥을 그릴 때 정했다
   ST.add(cyl(1.5, 1.62, 0.34, 18), TRX, 0, TRZ, '#b9b7cc'); B.add(cyl(1.36, 1.5, 0.1, 18), TRX, 0.33, TRZ, SNOW); B.add(cyl(0.24, 0.32, 1.1, 8), TRX, 0.3, TRZ, WOOD);
-  OB.push({ x:TRX, z:TRZ, r:1.62 });
+  OB.push({ x:TRX, z:TRZ, r:1.62 }); TALL.push({ x:TRX, z:TRZ, r:2.7, y0:1, top:7.8 });
   const tiers = [[1.0, 2.45, 2.15], [2.2, 2.05, 1.95], [3.35, 1.62, 1.8], [4.45, 1.18, 1.55], [5.4, 0.72, 1.25]];
   const coneR = y => { let r = 0; tiers.forEach(([b, R, h]) => { if (y >= b && y <= b + h) r = Math.max(r, R*(1 - (y - b)/h)); }); return r; };
   tiers.forEach(([b, R, h], i) => {
@@ -1054,6 +1054,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     let z0 = 0, z1 = -99; for (let x = CX - 1.6; x <= CX + 1.6; x += 0.2) for (let z = LK.z - 6; z < LK.z + 6; z += 0.05) if (inLake(x, z)){ z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     z0 -= 0.9; z1 += 0.9; const BW = 3.1, zm = (z0 + z1)/2, span = z1 - z0, hD = z => 0.12 + 0.52*Math.sin(PI*clamp((z - z0)/span, 0, 1));
     P.floor = (x, z) => Math.abs(x - CX) < BW/2 + 0.2 && z > z0 && z < z1 ? hD(z) : 0;   // 다리 위에서는 캐릭터가 저절로 오르내린다
+    P.wet = (x, z) => (inLake(x, z, 0.4) || lineD(STREAM, x, z) < 1.55) && !(Math.abs(x - CX) < BW/2 && z > z0 && z < z1);   // 물에는 못 들어가고 돌다리로만 건넌다
     const side = (top, bot, arch) => { const sh = new T.Shape(), N = 24;
       for (let i = 0; i <= N; i++){ const z = z0 + span*i/N; sh[i ? 'lineTo' : 'moveTo'](-(z - zm), top(z)); }
       if (arch){ sh.lineTo(-(z1 - zm), -0.35); const a = span*0.27; sh.lineTo(-a, -0.35); for (let i = 0; i <= 14; i++){ const u = i/14*PI; sh.lineTo(-a*Math.cos(u), -0.35 + 0.77*Math.sin(u)); } sh.lineTo(-(z0 - zm), -0.35); }
@@ -1086,7 +1087,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   // 순록: 앞이 +x. graze면 고개를 숙인다. nose: 루돌프의 빨간 코
   function reindeer(x, z, ry, o = {}){
     const s = o.s || 0.82, cs = Math.cos(ry), sn = Math.sin(ry), put = (g, c) => FB.add(g.scale(s, s, s), x, 0, z, c, { ry });
-    FB.post = [x, z, 0.8, 1.6]; HOUSES.push([x, z, 1.2]);
+    FB.post = [x, z, 0.8, 1.6]; HOUSES.push([x, z, 1.2]); OB.push({ x, z, r:0.55 });
     const BR = o.coat || '#7a5638', DK = '#4e3828', CR = '#e8dfcf', AN = '#d9c8a4';
     put(ball(1, 10).scale(0.62, 0.34, 0.28).translate(0, 1.02, 0), BR); put(ball(1, 8).scale(0.5, 0.2, 0.22).translate(0.02, 0.86, 0), '#a88a66');
     put(ball(1, 6).scale(0.1, 0.1, 0.1).translate(-0.62, 1.13, 0), CR);
@@ -1220,7 +1221,15 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     if (deco.has('canes')){ [-1, 1].forEach(s => [1.2, 2.2].forEach(t => { const cx = s*0.75, cz = d/2 + 0.8 + t; for (let k = 0; k < 6; k++) put(FB, cyl(0.04, 0.04, 0.12, 6).translate(cx, k*0.12, cz), k % 2 ? '#f6f2ea' : '#d23c34'); put(FB, new T.TorusGeometry(0.1, 0.04, 5, 8, PI).translate(cx - s*0.1, 0.72, cz), '#d23c34'); glows.push([...at(cx, 0.8, cz), 0.5, '#ff7a6a', 0.3]); })); }
     if (deco.has('lanterns')) [-1, 1].forEach(s => { const lx = s*(dw/2 + 0.65), lz = d/2 + 0.85; put(FB, box(0.24, 0.36, 0.24).translate(lx, 0, lz), '#2d3350'); put(FL, box(0.17, 0.26, 0.25).translate(lx, 0.04, lz), '#ffcf78'); put(FB, new T.ConeGeometry(0.2, 0.14, 4).rotateY(PI/4).translate(lx, 0.43, lz), '#2d3350'); glows.push([...at(lx, 0.2, lz), 0.9, '#b8701e', 0.3]); });
     FB.post = FL.post = HB.post = HR.post = HS.post = [x, z, R, h + rh + 0.6];
-    HOUSES.push([x, z, R]);
+    HOUSES.push([x, z, R]); TALL.push({ x, z, r:R, top:h + rh + 1.3 });
+    // 12-22 넷째: 숲까지 걸어 다니니 집도 부딪힌다(돌린 네모). 본채, 곁채, 현관, 마당 장식
+    const ob = (lx, lz, bw, bd) => { const [ox, , oz] = at(lx, 0, lz); OB.push({ x:ox, z:oz, w:bw, d:bd, ry }); };
+    ob(0, 0, w + 0.3, d + 0.3);
+    if (o.wing){ const w2 = w*0.68; ob(o.wing*(w/2 + w2/2 - 0.02), -d*0.08, w2 + 0.3, d*0.82 + 0.3); }
+    if (o.porch) ob(0, d/2 + 0.6, 2.1, 1.2);
+    if (deco.has('yardTree')) ob(w/2 + 0.6, d/2 + 1.6, 1.1, 1.1);
+    if (deco.has('snowman')) ob(-w/2 - 0.7, d/2 + 1.4, 0.8, 0.8);
+    if (deco.has('wireDeer')) ob(-w/2 - 0.9, d/2 + 1.3, 1.4, 0.6);
     return { at, put, w, d, h, rh };
   }
   // 집마다 장식을 다르게: 목록을 돌아가며 셋씩 고른다
@@ -1244,7 +1253,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     for (let i = 0; i < 10; i++){ const a = i/10*PI*2; put(FB, ball(0.075, 6).translate(Math.cos(a)*0.55, h + rh*0.36 - 0.05 + Math.sin(a)*0.55, d/2 + 0.3), i % 2 ? '#e8b84f' : '#d23c34'); }
     // 썰매: 앞이 집 앞면과 나란히(+x)
     const SX = -2.2, SZ = d/2 + 2.7, sl = (g, c) => FB.add(g.rotateY(PI/2).translate(SX, 0, SZ), -16, 0, -20.5, c, { ry:Math.atan2(-3.4 + 16, 10.4 + 20.5) });
-    { const [qx, , qz] = at(SX + 2.5, 0, SZ); HOUSES.push([qx, qz, 4.5]); const [px, , pz] = at(SX, 0, SZ); FB.post = [px, pz, 1.4, 1.8]; }
+    { const [qx, , qz] = at(SX + 2.5, 0, SZ); HOUSES.push([qx, qz, 4.5]); const [px, , pz] = at(SX, 0, SZ); FB.post = [px, pz, 1.4, 1.8]; OB.push({ x:px, z:pz, w:2.7, d:1.5, ry:Math.atan2(-3.4 + 16, 10.4 + 20.5) }); }
     sl(box(1.2, 0.55, 2.1).translate(0, 0.32, 0), '#b02a2a'); sl(box(1.2, 0.8, 0.25).translate(0, 0.6, -0.95), '#b02a2a'); sl(box(1.3, 0.08, 2.2).translate(0, 0.86, 0), '#e2b04a'); sl(box(1.22, 0.06, 0.27).translate(0, 1.38, -0.95), '#e2b04a');
     [-0.55, 0.55].forEach(s => { sl(box(0.08, 0.06, 2.5).translate(s, 0, 0.1), '#e2b04a'); sl(new T.TorusGeometry(0.25, 0.04, 5, 10, PI).rotateY(PI/2).translate(s, 0.25, 1.35), '#e2b04a'); [-0.6, 0.6].forEach(t => sl(box(0.06, 0.32, 0.06).translate(s, 0, t), '#e2b04a')); });
     [[0, 0.87, -0.4, 0.5, '#2f7a5c'], [0.2, 0.87, 0.25, 0.42, '#3f6fd0'], [-0.25, 0.87, 0.3, 0.36, '#e8b84f'], [0.05, 1.37, -0.35, 0.34, '#eef2ff']].forEach(([gx, gy, gz, s, c]) => { sl(box(s, s, s).translate(gx, gy, gz), c); sl(box(s + 0.02, s + 0.02, 0.07).translate(gx, gy, gz), '#d23c34'); sl(box(0.07, s + 0.02, s + 0.02).translate(gx, gy, gz), '#d23c34'); });
@@ -1255,7 +1264,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     [[-2.4, 1.3, 0.5, '#d23c34'], [-2.9, 1.6, 0.4, '#2f7a5c'], [-2.6, 2.0, 0.32, '#e8b84f'], [-2.0, 1.7, 0.36, '#3f6fd0']].forEach(([gx, gz, s, c]) => { put(FB, box(s, s, s).translate(gx, 0, d/2 + gz), c); put(FB, box(s + 0.02, s + 0.02, 0.06).translate(gx, 0, d/2 + gz), '#f3e3b0'); });
   }
   // 순록 우리: 서쪽 산책로 고리 안. 나무 울타리(전구), 순록 셋(하나는 풀 뜯는 중), 건초 더미, 여물통, 등불
-  { const PX = -33, PZ = 18, PR = 3.4; HOUSES.push([PX, PZ, PR + 0.8]); FB.post = [PX, PZ, PR, 1.4];
+  { const PX = -33, PZ = 18, PR = 3.4; HOUSES.push([PX, PZ, PR + 0.8]); FB.post = [PX, PZ, PR, 1.4]; OB.push({ x:PX, z:PZ, r:PR + 0.1 });
     for (let k = 0; k < 18; k++){ const a = k/18*PI*2, b = (k + 1)/18*PI*2, x0 = PX + Math.cos(a)*PR, z0 = PZ + Math.sin(a)*PR, x1 = PX + Math.cos(b)*PR, z1 = PZ + Math.sin(b)*PR, mx = (x0 + x1)/2, mz = (z0 + z1)/2, l = Math.hypot(x1 - x0, z1 - z0), r = Math.atan2(x1 - x0, z1 - z0);
       FB.add(box(0.12, 1.05, 0.12), x0, 0, z0, '#6e4630'); FB.add(box(0.1, 0.06, 0.12), x0, 1.05, z0, SNOW);
       [0.45, 0.85].forEach(y => FB.add(box(0.06, 0.09, l), mx, y, mz, '#7a5236', { ry:r })); FB.add(box(0.08, 0.04, l), mx, 0.94, mz, SNOW, { ry:r });
@@ -1272,7 +1281,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   const heartS = (() => { const s = new T.Shape(); s.moveTo(0, -0.1); s.bezierCurveTo(-0.16, 0.02, -0.08, 0.13, 0, 0.05); s.bezierCurveTo(0.08, 0.13, 0.16, 0.02, 0, -0.1); return s; })();
   function stall(x, z, ry, i){
     const cs = Math.cos(ry), sn = Math.sin(ry), at = (lx, ly, lz) => [x + lx*cs + lz*sn, ly, z - lx*sn + lz*cs], put = (Bt, g, c) => Bt.add(g, x, 0, z, c, { ry });
-    FB.post = FL.post = [x, z, 1.8, 3.4]; OB.push(Math.abs(sn) > 0.5 ? { x, z, w:2.1, d:3 } : { x, z, w:3, d:2.1 });
+    FB.post = FL.post = [x, z, 1.8, 3.4]; TALL.push({ x, z, r:2, top:3.7 }); OB.push(Math.abs(sn) > 0.5 ? { x, z, w:2.1, d:3 } : { x, z, w:3, d:2.1 });
     const wood = ['#7a4a30', '#8a5636', '#6e4630', '#94603c', '#80513a', '#6a432e', '#8e5a3a'][i], cl = ['#d23c34', '#2f7a5c', '#b8433f', '#3f6fd0', '#2f7a5c', '#d23c34', '#c4913f'][i], [gc, kind] = GOODS[i];
     put(FB, box(2.8, 0.95, 0.5).translate(0, 0, 0.75), wood); put(FB, box(2.9, 0.08, 0.62).translate(0, 0.95, 0.78), '#c9a27a');
     for (let k = 0; k < 7; k++) put(FB, box(2.8, 0.06, 0.02).translate(0, 0.1 + k*0.13, 1.0), k % 2 ? '#6a402a' : wood);
@@ -1310,8 +1319,10 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   for (let gx = -60; gx <= 54; gx += 3.3) for (let gz = -60; gz <= 52; gz += 3.3){
     const x = gx + (rnd() - 0.5)*2.6, z = gz + (rnd() - 0.5)*2.6, tr = Math.min(...P.trails.map(l => lineD(l, x, z))), yd = toYard(x, z), d = Math.min(yd, tr), keep = rnd(), s = 1.25 + rnd()*0.75;
     if (yd < 1.7 || tr < P.trailW + 1.5 || (z < -9.5 && z > -42.3 && x > CX - 12.3 && x < CX + 14.8) || inLake(x, z, 2.6) || lineD(STREAM, x, z) < 3.2 || HOUSES.some(([hx, hz, hr]) => Math.hypot(x - hx, z - hz) < hr + 1.4) || (z > Y.z1 - 2 && Math.abs(x - roadX(z)) < 4.2)) continue;
-    if (keep >= (d < 7 ? 0.9 : d < 14 ? 0.55 : 0.22)) continue;
-    const S2 = s + Math.min(d, 20)*0.02; if (tr < 8){ FB.post = [x, z, 1.15*S2, 3.1*S2]; pine(x, z, S2, FB); } else pine(x, z, S2);   // 산책로 곁 나무는 카메라와 나 사이에 오면 통째로 흐리게
+    const W = P.walk, ed = Math.min(x - W.x0, W.x1 - x, z - W.z0, W.z1 - z);   // 걷는 범위 끝까지 거리(밖이면 음수)
+    if (keep >= (d < 7 ? 0.9 : d < 14 ? 0.55 : 0.22) && (ed > 1.6 || ed < -2.2)) continue;   // 걷는 범위 끝은 빽빽한 숲으로 둘러 막힌 게 자연스럽게
+    const S2 = s + Math.min(d, 20)*0.02; if (tr < 8){ FB.post = [x, z, 1.15*S2, 3.1*S2]; pine(x, z, S2, FB); } else pine(x, z, S2);
+    if (ed > -1.5){ OB.push({ x, z, r:0.5*S2 }); TALL.push({ x, z, r:1.4*S2, y0:0.3*S2, top:3.3*S2 }); }   // 12-22 넷째: 숲 속을 걸으니 나무에 부딪힌다
   }
   // 광장 안의 작은 나무: 바로 옆에 설 수 있으니 가리면 통째로 흐리게
   [[-19, 14, 0.85], [16.5, 13, 0.8], [-18, 34, 0.9], [19.8, 33.2, 0.85], [-17, -6.5, 0.8], [15.5, -6.5, 0.85]].forEach(([x, z, s]) => { FB.post = [x, z, s, 3*s]; OB.push({ x, z, r:0.45 }); pine(x, z, s, FB); });
@@ -1510,13 +1521,14 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   N.room = { x0:CX - W + 0.3, x1:CX + W - 0.3, z0:Z0 + 0.3, z1:Z1 - 0.05 };   // 성당 안
   const SW = 2.55, SZ = CATH.steps[0][0]; A.rooms = [N.room, { x0:CX - SW, x1:CX + SW, z0:CZ - 0.9, z1:SZ + 0.25 }];   // 성당 안, 문 앞 계단
   A.obstacles.push(...N.obstacles);
+  const ZB = CZ - 0.7 - CATH.D, HW = CATH.FW/2 + 0.95; A.solid = (x, z) => Math.abs(x - CX) < HW && z < CZ - 0.3 && z > ZB - 1.05;   // 성당 건물(버팀벽 포함). 안은 rooms로만
   A.floor = (x, z) => {
     const dx = Math.abs(x - CX);
     if (dx < W && z < CZ - 0.1 && z > Z0 - 0.5) return FY + inner(x, z);   // 문턱과 성당 안
     if (dx < SW + 0.05 && z > CZ - 0.12 && z < SZ) return CATH.steps.filter(([z1]) => z < z1).length*0.15;   // 계단
     return bridge(x, z);
   };
-  ['walk', 'yard', 'trails', 'trailW', 'rooms', 'obstacles', 'floor', 'ice'].forEach(k => { N[k] = A[k]; });
+  ['walk', 'yard', 'trails', 'trailW', 'rooms', 'obstacles', 'floor', 'ice', 'wet', 'solid', 'tall'].forEach(k => { N[k] = A[k]; });
   N.gridKey = 'plaza';
 }
 
@@ -1692,19 +1704,36 @@ function aside(at, [x, z, ry]){ if (net.on) for (let i = 0; i < 20; i++){ const 
 // 장애물 가장자리까지 거리(안쪽이면 음수), 몸 두께 포함
 function sd(o, x, z){
   if (o.r !== undefined) return Math.hypot(x - o.x, z - o.z) - o.r - BODY;
-  const dx = Math.abs(x - o.x) - o.w/2, dz = Math.abs(z - o.z) - o.d/2;
+  let lx = x - o.x, lz = z - o.z; if (o.ry){ const c = Math.cos(o.ry), s = Math.sin(o.ry), t = lx*c - lz*s; lz = lx*s + lz*c; lx = t; }   // ry: 돌려 놓은 네모(집)
+  const dx = Math.abs(lx) - o.w/2, dz = Math.abs(lz) - o.d/2;
   return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0) - BODY;
 }
 const inRect = (w, x, z) => x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1;
 const segD = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax)*dx + (z - az)*dz)/(dx*dx + dz*dz), 0, 1); return Math.hypot(x - ax - dx*t, z - az - dz*t); };
-const trailD = (P, x, z) => Math.min(...P.trails.map(l => Math.min(...l.slice(1).map((b, i) => segD(x, z, l[i], b)))));   // 산책로 가운데 선까지 거리
-const inWalk = (x, z, at = place) => { const P = PLACES[at]; return inRect(P.walk, x, z) && (!P.yard || inRect(P.yard, x, z) || trailD(P, x, z) < P.trailW || (P.rooms && P.rooms.some(r => inRect(r, x, z)))); };
-const walkable = (x, z, at = place) => inWalk(x, z, at) && PLACES[at].obstacles.every(o => sd(o, x, z) > 0);
+/* 12-22 넷째(사용자 요청): 산책로라는 경계 없이 walk 네모 안 어디든 걷는다. 막는 것은 장애물(숲의 나무, 집, 오두막, 담 등), 물(호수·물길, 돌다리로만 건넘),
+   성당 건물(안은 rooms의 문과 계단으로만 드나듦). 장애물이 500개가 넘어 4m 칸으로 나눠 두고 내 칸의 것만 본다 */
+const OCELL = 4;
+function obsNear(at, x, z){
+  const A = PLACES[at].obstacles, w = PLACES[at].walk;
+  if (!A.grid || A.grid.n !== A.length){
+    const nx = Math.ceil((w.x1 - w.x0)/OCELL) + 2, nz = Math.ceil((w.z1 - w.z0)/OCELL) + 2, cells = Array.from({ length:nx*nz }, () => []);
+    A.forEach(o => { const e = (o.r !== undefined ? o.r : Math.hypot(o.w, o.d)/2) + BODY + 0.3;
+      for (let j = Math.max(0, Math.floor((o.z - e - w.z0)/OCELL) + 1); j <= Math.min(nz - 1, Math.floor((o.z + e - w.z0)/OCELL) + 1); j++)
+        for (let i = Math.max(0, Math.floor((o.x - e - w.x0)/OCELL) + 1); i <= Math.min(nx - 1, Math.floor((o.x + e - w.x0)/OCELL) + 1); i++) cells[j*nx + i].push(o); });
+    A.grid = { n:A.length, nx, nz, cells };
+  }
+  const g = A.grid, i = clamp(Math.floor((x - w.x0)/OCELL) + 1, 0, g.nx - 1), j = clamp(Math.floor((z - w.z0)/OCELL) + 1, 0, g.nz - 1);
+  return g.cells[j*g.nx + i];
+}
+const inWalk = (x, z, at = place) => { const P = PLACES[at]; return inRect(P.walk, x, z) && !(P.wet && P.wet(x, z)) && !(P.solid && P.solid(x, z) && !(P.rooms && P.rooms.some(r => inRect(r, x, z)))); };
+const walkable = (x, z, at = place) => inWalk(x, z, at) && obsNear(at, x, z).every(o => sd(o, x, z) > 0);
 // 장애물은 "더 가까워지는 걸음"만 막는다: 이미 안에 들어와 있어도 빠져나올 수 있게
-const stepOK = (x0, z0, x1, z1, at = place) => inWalk(x1, z1, at) && PLACES[at].obstacles.every(o => { const d = sd(o, x1, z1); return d > 0 || d > sd(o, x0, z0); });
-function tryStep(dx, dz){   // 막히면 벽을 따라 미끄러진다
+const stepOK = (x0, z0, x1, z1, at = place) => inWalk(x1, z1, at) && obsNear(at, x1, z1).every(o => { const d = sd(o, x1, z1); return d > 0 || d > sd(o, x0, z0); });
+const TURNS = [0, 0.6, -0.6, 1.1, -1.1].map(a => [Math.cos(a), Math.sin(a)]);
+function tryStep(dx, dz){   // 막히면 비스듬히 비켜 가거나 벽을 따라 미끄러진다(나무 같은 둥근 것에 정면으로 걸려 서지 않게)
   const p = me.holder.position;
-  for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) if ((a || b) && stepOK(p.x, p.z, p.x + a, p.z + b)){ p.x += a; p.z += b; return Math.hypot(a, b); }
+  for (const [c, s] of TURNS){ const a = (dx*c - dz*s)*c, b = (dx*s + dz*c)*c; if ((a || b) && stepOK(p.x, p.z, p.x + a, p.z + b)){ p.x += a; p.z += b; return Math.hypot(a, b); } }
+  for (const [a, b] of [[dx, 0], [0, dz]]) if ((a || b) && stepOK(p.x, p.z, p.x + a, p.z + b)){ p.x += a; p.z += b; return Math.hypot(a, b); }
   return 0;
 }
 /* 길 찾기: 0.25m 칸 A*. 누른 곳이 장의자 뒤라도 돌아서 간다 */
@@ -1756,10 +1785,20 @@ const angLerp = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))*t;
 let yaw = 0, pitch = 0.44, zoom = 1, turned = false, camSnap = true, narrow = false, debugCam = null;
 const lobby = { on:false, k:0, x:0, y:0, h:300 }, _cp = new V3(), _cq = new T.Quaternion();   // 첫 화면: 창에 가려지지 않은 자리(가운데 x, y, 높이 h px)에 내 캐릭터를 앞모습으로 보여 준다
 const camTarget = new V3(), _p = new V3();
+let camLift = 0;
+// 카메라가 (x, y, z)에 있을 때 무언가의 속이면 그 위로 올라가야 할 높이(아니면 0). 여유 0.7m(가까운 면이 잘려 보이지 않게)
+function camRoof(x, y, z){
+  const M = 0.7, { CX, CZ, FW, D } = CATH; let need = 0;
+  const dx = Math.abs(x - CX); if (dx < FW/2 + 0.9 && z < CZ + 0.9 && z > CZ - 0.7 - D - 1.3) need = 10.4 + 7.2*Math.max(0, 1 - dx/(FW/2)) + 1.3;   // 성당 지붕(처마 10.4, 용마루 17.6)
+  for (const t of PLACES.plaza.tall){ const dd = Math.hypot(x - t.x, z - t.z); if (dd > t.r + M) continue;
+    const h = t.y0 === undefined ? t.top : t.y0 + (t.top - t.y0)*clamp(1 - (dd - M)/t.r, 0, 1) + 0.4;   // 원뿔(나무)은 가장자리일수록 낮게
+    if (h > need && (t.y0 === undefined || y > t.y0 - 0.5)) need = h; }
+  return need;
+}
 function updateCamera(dt){
   const C = camC, p = me.holder.position;
   _v.set(p.x, 0, p.z);
-  if (camSnap){ camTarget.copy(_v); camSnap = false; } else camTarget.lerp(_v, 1 - Math.exp(-6*dt));
+  const camSnap0 = camSnap; if (camSnap){ camTarget.copy(_v); camSnap = false; } else camTarget.lerp(_v, 1 - Math.exp(-6*dt));
   if (debugCam){
     const { yaw, pitch, dist } = debugCam; _v.set(p.x, 0.65, p.z);
     camera.position.set(_v.x + Math.sin(yaw)*Math.cos(pitch)*dist, _v.y + Math.sin(pitch)*dist, _v.z + Math.cos(yaw)*Math.cos(pitch)*dist); camera.lookAt(_v);
@@ -1767,6 +1806,10 @@ function updateCamera(dt){
     const z = zoom*(narrow ? 1.12 : 1), d = C.d*z, sx = Math.sin(yaw), cz = Math.cos(yaw), cp = Math.cos(pitch), [x0, x1, z0, z1, top] = C.box;
     // 벽에 닿으면 높이는 그대로 두고 벽 안쪽에 머문다(가까워지면 자연히 더 내려다본다)
     camera.position.set(clamp(camTarget.x + sx*cp*d, x0, x1), Math.min(top, 0.6 + Math.sin(pitch)*d), clamp(camTarget.z + cz*cp*d, z0, z1));
+    // 12-22 넷째(사용자 요청): 나를 쫓아 건물·나무 속으로 들어가거나 당겨 오지 않는다. 카메라 자리가 무언가의 속이면 그 위로 떠오르고, 그동안 나는 가려져도 된다
+    const want = place === 'plaza' ? Math.max(0, camRoof(camera.position.x, camera.position.y, camera.position.z) - camera.position.y) : 0;
+    camLift += (want - camLift)*(1 - Math.exp(-(want > camLift ? 7 : 2.2)*dt)); if (camSnap0) camLift = want;
+    camera.position.y += camLift;
     const gap = Math.hypot(camera.position.x - camTarget.x, camera.position.z - camTarget.z)/(cp*d);   // 벽에 막혀 가까워진 만큼 시선도 당긴다
     camera.lookAt(camTarget.x - sx*C.ahead*z*cp*gap, 0.4 + (C.up + Math.max(0, C.pitch - pitch)*9)*z*gap + 0.5*(1 - gap), camTarget.z - cz*C.ahead*z*cp*gap);
   }
@@ -1782,7 +1825,7 @@ function updateCamera(dt){
   // 나를 가린 것 뚫기
   _v.set(p.x, p.y, p.z).project(camera); _p.set(p.x, p.y + 0.62, p.z).applyMatrix4(camera.matrixWorldInverse); const d = -_p.z; _p.applyMatrix4(camera.projectionMatrix);
   const pr = renderer.getPixelRatio(); uPx.value = viewH*pr/(2*Math.tan(camera.fov*PI/360));
-  hole.uC.value.set((_p.x*0.5 + 0.5)*viewW*pr, (_p.y*0.5 + 0.5)*viewH*pr); hole.uV.value.set(viewW*pr, viewH*pr); hole.uF.value = (_v.y*0.5 + 0.5)*viewH*pr; hole.uZ.value = d; hole.uR.value = 1.05*uPx.value/d;
+  hole.uC.value.set((_p.x*0.5 + 0.5)*viewW*pr, (_p.y*0.5 + 0.5)*viewH*pr); hole.uV.value.set(viewW*pr, viewH*pr); hole.uF.value = (_v.y*0.5 + 0.5)*viewH*pr; hole.uZ.value = 0; /* 12-22 넷째(사용자 요청): 나를 가린 것을 뚫거나 흐리게 하지 않는다(uZ 0이면 셰이더가 아무것도 지우지 않음) */ hole.uR.value = 1.05*uPx.value/d;
 }
 
 /* 아이스링크: 누르는 쪽으로 천천히 속도가 붙고, 손을 떼도 한참 미끄러진다. 가로등·나무·담에 부딪히면 튕겨 나오며 비틀거린다
