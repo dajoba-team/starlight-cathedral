@@ -23,7 +23,7 @@ try {
   await up(PORT);
   console.log('입장'); ok(!await client(1, 'https://evil.example').open, '다른 사이트 거절'); ok(!await client(4).open && !await client(0).open, '없는 방 거절');
   const a = await enter(), b = await enter({ scarf:'pole' }); ok(a.me && a.me.players.length === 0, '첫 입장'); ok(b.me.players.length === 1 && b.me.players[0].scarf === 'gold', '먼저 온 사람이 보임');
-  const jb = await a.next('join'); ok(jb.p.id === b.me.id && jb.p.scarf === 'red', '새 사람 알림, 없는 목도리는 빨강'); ok(!JSON.stringify([jb, b.me]).includes('sid'), 'sid가 새지 않음'); ok(a.me.nick.join() !== b.me.nick.join(), '이름 안 겹침');
+  const jb = await a.next('join'); ok(jb.p.id === b.me.id && jb.p.scarf === 'red', '새 사람 알림, 없는 목도리는 빨강'); ok(jb.p.body === 'girl' && b.me.players[0].body === 'girl', '모습을 안 보내면 여자'); ok(!JSON.stringify([jb, b.me]).includes('sid'), 'sid가 새지 않음'); ok(a.me.nick.join() !== b.me.nick.join(), '이름 안 겹침');
   const rooms = await (await fetch(`http://${BASE}/rooms`, { headers:{ origin:ORIGIN } })).json(); ok(rooms.cap === 4 && rooms.rooms.join() === '2,0,0', '방별 인원');
 
   console.log('움직임'); a.send({ t:'move', p:0, x:1, z:8, ry:3, to:[2, 5, 4, -9] }); const mv = await b.next('move'); ok(mv.id === a.me.id && mv.to.join() === '2,5,4,-9' && !mv.v, '길 전달');
@@ -32,6 +32,8 @@ try {
   await sleep(300); const c = await enter(); const pa = c.me.players.find(p => p.id === a.me.id); ok(pa.age >= 250 && pa.age < 3000 && pa.v, '걷는 중인 사람의 위치와 지난 시간');
 
   for (const scarf of ['pole', null, 'gold', 'green']) a.send({ t:'outfit', scarf }); const of = await b.next('outfit'); ok(of.id === a.me.id && of.scarf === 'green' && !await b.next('outfit', 300), '옷 바꾸기: 없는 색과 같은 색은 무시');
+  a.send({ t:'outfit', scarf:'green', body:'boy' }); const ob = await b.next('outfit'); ok(ob.body === 'boy' && ob.scarf === 'green', '모습 바꾸기: 남자');
+  for (const body of ['robot', undefined]) a.send({ t:'outfit', scarf:'green', body }); ok(!await b.next('outfit', 300), '모습: 없는 값과 빠진 값은 그대로');
 
   console.log('채팅'); a.send({ t:'chat', text:'  안녕\n하세요\u202e  ' }); const ch = await b.next('chat'); ok(a.me.chat === true && ch.id === a.me.id && ch.text === '안녕 하세요', '광장 사람에게 전달, 줄바꿈과 숨은 글자 정리');
   a.send({ t:'chat', text:'또' }); ok((await a.next('chat')).why === 'fast' && !await b.next('chat', 200), '1초에 하나'); await sleep(1100);

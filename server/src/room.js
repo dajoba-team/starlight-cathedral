@@ -2,7 +2,7 @@
 // WebSocket Hibernation을 쓰므로 조용할 땐 잠들고(요금 없음) 메시지가 오면 깬다. 잠들면 메모리가 사라지니
 // 접속자 정보는 소켓마다 serializeAttachment(최대 2KB)에 둔다. 타이머(setTimeout)는 잠들지 못하게 하므로 쓰지 않는다.
 //
-// 받는 것: join {sid, bid, scarf, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / outfit {scarf} / chat {text} / "ping"
+// 받는 것: join {sid, bid, scarf, body, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / outfit {scarf, body} / chat {text} / "ping"
 // 보내는 것: welcome {id, nick, chat, players} / join {p} / leave {id} / move / state / outfit / seat {id, i} 또는 {ok:false, i} / full
 //   chat {id, text} 또는 {ok:false, why: fast|word|link}. 광장에 있는 사람끼리만 전하고 어디에도 저장하지 않는다
 //   p: 0 광장, 1 성당   to: 걸어갈 길의 꺾이는 점 [x, z, x, z…]   v: 방향키로 걸을 때 속도 [vx, vz]
@@ -10,7 +10,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { badChat } from './words.js';
 import { visitKey, visitJoin, visitLeave } from './visits.js';
 
-const SCARF = new Set(['red', 'green', 'gold']), POSES = new Set(['stand', 'sit', 'pray', 'light']);   // index.html과 같게
+const SCARF = new Set(['red', 'green', 'gold']), BODY = new Set(['girl', 'boy']), POSES = new Set(['stand', 'sit', 'pray', 'light']);   // index.html과 같게
 // 12-22: 광장과 성당 안이 한 공간이 되어 걷는 범위가 같다(성당은 광장 북쪽 x -3.8~10.6, z -38~-13 안)
 const WALK = [{ x0:-44, x1:38.5, z0:-56, z1:39.4 }, { x0:-44, x1:38.5, z0:-56, z1:39.4 }], SEATS = 20;   // PLACES의 walk(담 안·산책로·성당을 모두 담는 네모), 장의자 자리 수
 const NICK = [20, 20];                              // 이름 낱말 수(꾸밈말, 이름말). 낱말은 index.html 문구표에
@@ -29,7 +29,7 @@ function putMove(a, m){
   Object.assign(a, { p:m.p, x:r2(m.x), z:r2(m.z), ry:r2(m.ry), to, v, at:Date.now() }); return true;
 }
 const where = a => ({ p:a.p, x:a.x, z:a.z, ry:a.ry, ...(a.to && { to:a.to }), ...(a.v && { v:a.v }) });
-const pub = a => ({ id:a.id, nick:a.nick, scarf:a.scarf, pose:a.pose, seat:a.seat, age:Date.now() - a.at, ...where(a) });   // sid는 절대 내보내지 않는다
+const pub = a => ({ id:a.id, nick:a.nick, scarf:a.scarf, body:a.body || 'girl', pose:a.pose, seat:a.seat, age:Date.now() - a.at, ...where(a) });   // sid는 절대 내보내지 않는다
 
 export class Room extends DurableObject {
   constructor(ctx, env){
@@ -83,7 +83,10 @@ export class Room extends DurableObject {
       Object.assign(a, { seat:m.i, pose:'sit', to:null, v:null }); this.tell({ t:'seat', id:a.id, i:m.i }, ws);
     }
     else if (m.t === 'unseat'){ if (a.seat !== null){ a.seat = null; a.pose = 'stand'; this.tell({ t:'seat', id:a.id, i:null }, ws); } }
-    else if (m.t === 'outfit'){ if (SCARF.has(m.scarf) && m.scarf !== a.scarf){ a.scarf = m.scarf; this.tell({ t:'outfit', id:a.id, scarf:a.scarf }, ws); } }
+    else if (m.t === 'outfit'){   // 없는 값은 그대로 두고, 바뀐 게 있을 때만 알린다(옛 화면은 body를 안 보냄)
+      const scarf = SCARF.has(m.scarf) ? m.scarf : a.scarf, body = BODY.has(m.body) ? m.body : a.body || 'girl';
+      if (scarf !== a.scarf || body !== a.body){ Object.assign(a, { scarf, body }); this.tell({ t:'outfit', id:a.id, scarf, body }, ws); }
+    }
     else if (m.t === 'chat'){
       if (!this.chat || a.p !== 0 || typeof m.text !== 'string') return;
       const text = [...m.text.replace(/[\p{Cc}\p{Zl}\p{Zp}\u200b\u202a-\u202e\u2060-\u2069\ufeff]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, CHAT_LEN).join(''); if (!text) return;
@@ -105,7 +108,7 @@ export class Room extends DurableObject {
     const all = NICK[0]*NICK[1]; let no = sid ? parseInt(sid.slice(0, 8), 16) % all : rand(all), nick;   // 같은 화면이면 끊겼다 와도, 방을 옮겨도 같은 이름에서 시작한다
     while (now.some(o => o.nick.join() === (nick = [Math.floor(no/NICK[1]), no % NICK[1]]).join())) no = (no + 1) % all;
     nick = [Math.floor(no/NICK[1]), no % NICK[1]];
-    Object.assign(a, { joined:true, sid, id:crypto.randomUUID().slice(0, 8), nick, scarf:SCARF.has(m.scarf) ? m.scarf : 'red', pose:'stand', seat:null });
+    Object.assign(a, { joined:true, sid, id:crypto.randomUUID().slice(0, 8), nick, scarf:SCARF.has(m.scarf) ? m.scarf : 'red', body:BODY.has(m.body) ? m.body : 'girl', pose:'stand', seat:null });
     ws.serializeAttachment(a); ws.send(JSON.stringify({ t:'welcome', id:a.id, nick, chat:this.chat, players:now.map(pub) })); this.tell({ t:'join', p:pub(a) }, ws);
     const bid = typeof m.bid === 'string' && /^[0-9a-f]{24}$/.test(m.bid) ? m.bid : sid;
     if (bid) this.ctx.waitUntil(this.visit(ws, bid, { room:a.room, nick, here:now.length + 1 }).catch(e => console.error('visit', e && e.message)));   // 알림이 늦거나 실패해도 입장에는 영향이 없다
