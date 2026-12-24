@@ -137,7 +137,7 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 @keyframes fall{to{transform:translate(0,300px)}}
 #loading h1{position:absolute;top:17vh;margin:0;font-size:34px;font-weight:700}
 #loading p{position:absolute;top:calc(17vh + 56px);margin:0;font-size:16px;color:#d3d5e6}
-#loading svg{position:relative;display:block;width:max(100%,620px);max-width:none;height:56vh;flex:none}
+#loading svg{position:relative;display:block;width:max(100%,620px);max-width:none;height:56vh;flex:none;overflow:visible}   /* meet: 넓은 화면에서도 성당이 잘리지 않게, 언덕·눈밭은 viewBox 밖까지 그려 양옆을 채움 */
 /* 첫 화면 */
 #brand{position:fixed;left:0;right:0;top:max(26px,env(safe-area-inset-top));margin:0;text-align:center;font-size:30px;text-shadow:0 2px 14px #0b1026;pointer-events:none}
 .sheet.entry{padding:18px 20px 16px}
@@ -219,14 +219,14 @@ a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none
 <div id="panel" hidden></div>
 <div id="perf" hidden></div>
 <div id="loading"><div class="sky"></div><h1 id="loadingName">별빛 성당</h1><p id="loadingText" role="status">별빛 성당으로 가는 길…</p>
-<svg viewBox="0 0 620 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path d="M0 330Q90 296 190 322T420 318T620 300V400H0Z" fill="#26315f"/>
+<svg viewBox="0 0 620 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<path d="M0 330Q90 296 190 322T420 318T620 300T1000 318T1600 302T2400 320T3620 310V400H-3000V318Q-2300 300 -1600 318T-700 316T0 330Z" fill="#26315f"/>
 <path d="M230 350V214L300 138L370 214V350ZM376 350V150L384 142V120L403 46L422 120V142L430 150V350ZM212 350V250L221 224L230 250V350Z" fill="#111836"/>
 <path d="M300 134L374 214L368 217L300 144L232 217L226 214ZM403 40L412 78L403 74L394 78Z" fill="#dfe6fb"/><path d="M300 108V136M292 117H308" stroke="#dfe6fb" stroke-width="3"/>
 <circle cx="300" cy="207" r="19" fill="#ffd98a"/><path d="M300 190L304 203L317 207L304 211L300 224L296 211L283 207L296 203Z" fill="#111836"/>
 <path d="M284 350V296Q286 274 300 262Q314 274 316 296V350ZM246 312V276Q248 264 254 258Q260 264 262 276V312ZM338 312V276Q340 264 346 258Q352 264 354 276V312ZM397 196V172Q398 163 403 158Q408 163 409 172V196Z" fill="#ffc46b"/>
 <path d="M150 352L176 286H164L184 244H174L192 206L210 244H200L220 286H208L234 352Z" fill="#17264a"/><path d="M192 196L195 204L203 205L197 210L199 218L192 213L185 218L187 210L181 205L189 204Z" fill="#ffe2a0"/>
-<path d="M0 362Q150 330 300 348T620 340V400H0Z" fill="#dfe6fb"/><path d="M285 348H316L352 400H236Z" fill="#ffdf9f" opacity=".75"/></svg></div>
+<path d="M0 362Q150 330 300 348T620 340T1100 330T1700 346T2400 334T3620 342V400H-3000V350Q-2200 336 -1400 350T-400 352Q-150 352 0 362Z" fill="#dfe6fb"/><path d="M285 348H316L352 400H236Z" fill="#ffdf9f" opacity=".75"/></svg></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" onerror="document.getElementById('loadingText').textContent='화면을 불러오지 못했어요. 새로고침해 주세요.'"></script>
 <script>
 (() => {
