@@ -2828,7 +2828,7 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', resi
    가장자리는 살짝 어둡게, 하늘의 색 띠는 아주 작은 점으로 지운다. 가벼운 모드 2단계에서는 끄고 바로 그린다 */
 const post = (() => {
   const lin = { minFilter:T.LinearFilter, magFilter:T.LinearFilter, depthBuffer:false, stencilBuffer:false };
-  const main = renderer.capabilities.isWebGL2 ? new T.WebGLMultisampleRenderTarget(1, 1, { stencilBuffer:false }) : new T.WebGLRenderTarget(1, 1, { stencilBuffer:false });
+  const main = renderer.capabilities.isWebGL2 ? new T.WebGLMultisampleRenderTarget(1, 1, { stencilBuffer:true }) : new T.WebGLRenderTarget(1, 1, { stencilBuffer:true });   // stencil을 켜야 깊이가 24비트(r128은 끄면 16비트라 폰에서 문 둘레처럼 몇 mm 떨어진 면이 번갈아 비침)
   main.texture.encoding = T.sRGBEncoding;   // 재질들이 화면에 그릴 때와 똑같이 sRGB로 적는다
   const rt = [0, 1, 2, 3].map(() => new T.WebGLRenderTarget(1, 1, lin));   // 0·1: 1/4 크기, 2·3: 1/8 크기
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2)), qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); qs.add(quad);
