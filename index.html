@@ -523,8 +523,12 @@ function archPath(shape, w, h, y0 = 0, x0 = 0){
   return shape;
 }
 const archShape = (w, h) => archPath(new T.Shape(), w, h);
-function archFrame(w, h, t, d){   // 아치 테두리
-  const s = archPath(new T.Shape(), w + t*2, h + t); s.holes.push(archPath(new T.Path(), w, h - 0.001, 0.001));
+function archFrame(w, h, t, d){   // 아치 테두리: 아래가 트인 ∩ 모양(12-24: 구멍으로 만들면 밑에 1mm 판이 남아 문지방·계단과 겹쳐 일렁였다)
+  const s = new T.Shape(), a = w/2, A = a + t, H = h + t, si = Math.max(0, h - w*0.95), so = Math.max(0, H - (w + t*2)*0.95);
+  s.moveTo(-A, 0); s.lineTo(-a, 0); s.lineTo(-a, si);
+  s.quadraticCurveTo(-a, si + (h - si)*0.62, 0, h); s.quadraticCurveTo(a, si + (h - si)*0.62, a, si);
+  s.lineTo(a, 0); s.lineTo(A, 0); s.lineTo(A, so);
+  s.quadraticCurveTo(A, so + (H - so)*0.62, 0, H); s.quadraticCurveTo(-A, so + (H - so)*0.62, -A, so); s.lineTo(-A, 0);
   return new T.ExtrudeGeometry(s, { depth:d, bevelEnabled:false, curveSegments:8 });
 }
 function starShape(n, R, r){
@@ -795,7 +799,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   // 몸통은 속이 빈 벽(옆벽 둘 + 뒤 박공벽)으로 만든다. 문은 늘 열려 있고 문짝은 안쪽 벽에 붙여 둔다
   const { FW, D, FY, DW, DH } = CATH, EAVE = 10.4, APEX = 17.6;
   const front = new T.Shape(); front.moveTo(-FW/2, 0); front.lineTo(FW/2, 0); front.lineTo(FW/2, EAVE); front.lineTo(0, APEX); front.lineTo(-FW/2, EAVE); front.closePath();
-  CATH.open.forEach(([x, w, h]) => front.holes.push(archPath(new T.Path(), w + 0.24, h + 0.12, FY, x)));   // 구멍 가장자리를 문틀 뒤에 숨긴다(같은 면이 겹쳐 깜빡이지 않게)
+  CATH.open.forEach(([x, w, h]) => front.holes.push(archPath(new T.Path(), w + 0.24, h + 0.22, FY - 0.1, x)));   // 구멍 가장자리를 문틀 뒤에 숨긴다(같은 면이 겹쳐 깜빡이지 않게). 아래는 바닥보다 0.1m 낮게 뚫어 벽돌 윗면이 문지방·계단 속에 묻히게(12-24: 문지방과 같은 높이라 일렁였다)
   const ext = (s, d) => new T.ExtrudeGeometry(s, { depth:d, bevelEnabled:false, curveSegments:10 });
   XB.add(ext(front, 0.6), CX, 0, CZ - 0.6, BRICK);
   [-1, 1].forEach(sd => BR.add(box(0.5, EAVE, D), CX + sd*(FW/2 - 0.25), 0, CZ - 0.7 - D/2, BRICK));   // 옆벽. 안쪽 면(W + 0.2)이 성당 안 벽(W) 뒤에 숨는다
@@ -833,7 +837,7 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   // 계단 세 칸(한 칸 0.15m)과 문지방. 가운데가 오랜 발길에 닳아 매끈하고 조금 어둡다. 양 끝에는 눈이 몰려 쌓였다
   CATH.steps.forEach(([z1, w], k) => { const z0 = CZ - 0.1; ST.add(box(w, 0.15, z1 - z0), CX, k*0.15, (z0 + z1)/2, k % 2 ? '#c6c1d0' : '#b9b4c4');
     const zm = z1 - 0.22; CATH.open.forEach(([x, ow]) => B.add(new T.CircleGeometry(0.62, 20).rotateX(-PI/2), CX + x, (k + 1)*0.15 + 0.004, zm, '#9e9aad', { sx:ow/3, sz:0.45 })); [-1, 1].forEach(sd => B.add(ball(0.24, 8), CX + sd*(w/2 - 0.12), (k + 1)*0.15, zm, SNOW, { sy:0.45, sz:0.9 })); });
-  ST.add(box(DW + 0.2, FY - 0.004, 0.6), CX, 0, CZ - 0.4, '#b9b4c4');   // 문지방: 안 바닥·맨 위 계단과 같은 높이·자리에 겹치지 않게(깜빡임)
+  ST.add(box(DW + 0.32, FY - 0.004, 0.6), CX, 0, CZ - 0.4, '#b9b4c4');   // 문지방: 안 바닥·맨 위 계단과 같은 높이·자리에 겹치지 않게(깜빡임). 폭은 벽 구멍(DW + 0.24)보다 넓게
   // 열린 문짝: 안쪽으로 활짝 열어 벽에 붙였다. 정면 벽과 함께 사라지게 정면 무리(XP)에 그린다(12-22 셋째: 벽만 지워지고 문짝이 허공에 남던 것)
   [-1, 1].forEach(s => { const x = CX + s*(DW/2 - 0.12), z = CATH.Z1 - DW/4 - 0.05;
     XP.add(box(0.1, DH*0.82, DW/2), x, FY, z, WOOD); for (let i = 0; i < 3; i++) XP.add(box(0.13, 0.08, DW/2 - 0.1), x, FY + 0.5 + i*1.25, z, IRON);
