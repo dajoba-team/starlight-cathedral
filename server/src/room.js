@@ -2,9 +2,10 @@
 // WebSocket Hibernation을 쓰므로 조용할 땐 잠들고(요금 없음) 메시지가 오면 깬다. 잠들면 메모리가 사라지니
 // 접속자 정보는 소켓마다 serializeAttachment(최대 2KB)에 둔다. 타이머(setTimeout)는 잠들지 못하게 하므로 쓰지 않는다.
 //
-// 받는 것: join {sid, bid, scarf, body, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / outfit {scarf, body} / chat {text} / "ping"
+// 받는 것: join {sid, bid, scarf, body, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / outfit {scarf, body} / chat {text} / bell / "ping"
 // 보내는 것: welcome {id, nick, chat, players} / join {p} / leave {id} / move / state / outfit / seat {id, i} 또는 {ok:false, i} / full
 //   chat {id, text} 또는 {ok:false, why: fast|word|link}. 광장에 있는 사람끼리만 전하고 어디에도 저장하지 않는다
+//   bell {id}: 종루에서 종을 쳤다(12-25). 방 안 모두에게, 한 사람당 2.5초에 한 번
 //   p: 0 광장, 1 성당   to: 걸어갈 길의 꺾이는 점 [x, z, x, z…]   v: 방향키로 걸을 때 속도 [vx, vz]
 import { DurableObject } from 'cloudflare:workers';
 import { badChat } from './words.js';
@@ -15,6 +16,7 @@ const SCARF = new Set(['red', 'green', 'gold']), BODY = new Set(['girl', 'boy'])
 const WALK = [{ x0:-44, x1:38.5, z0:-56, z1:84 }, { x0:-44, x1:38.5, z0:-56, z1:84 }], SEATS = 20;   // PLACES의 walk(담 안·산책로·성당을 모두 담는 네모), 장의자 자리 수
 const NICK = [20, 20];                              // 이름 낱말 수(꾸밈말, 이름말). 낱말은 index.html 문구표에
 const CHAT_LEN = 60, CHAT_GAP = 1000;
+const BELFRY = { x0:11.8, x1:14.3, z0:-15.6, z1:-12.3 }, BELL_GAP = 2500;   // 종루 바닥(index.html의 CATH.tower). 마지막으로 받은 위치가 조금 늦을 수 있어 2m 넉넉히 본다
 const MAX_MSG = 2048, MAX_PER_SEC = 30, MAX_PATH = 16;
 const num = v => typeof v === 'number' && Number.isFinite(v), r2 = v => Math.round(v*100)/100;
 const inside = (p, x, z) => { const w = WALK[p]; return num(x) && num(z) && x >= w.x0 - 0.3 && x <= w.x1 + 0.3 && z >= w.z0 - 0.3 && z <= w.z1 + 0.3; };
@@ -93,6 +95,11 @@ export class Room extends DurableObject {
       const now = Date.now(), why = now - (a.chatAt || 0) < CHAT_GAP ? 'fast' : badChat(text);
       if (why) return ws.send(JSON.stringify({ t:'chat', ok:false, why }));
       a.chatAt = now; this.tell({ t:'chat', id:a.id, text }, ws, 0);
+    }
+    else if (m.t === 'bell'){
+      const now = Date.now(), [x, z] = a.to ? a.to.slice(-2) : [a.x, a.z], B = BELFRY;
+      if (a.p !== 0 || now - (a.bellAt || 0) < BELL_GAP || x < B.x0 - 2 || x > B.x1 + 2 || z < B.z0 - 2 || z > B.z1 + 2) return;
+      a.bellAt = now; this.tell({ t:'bell', id:a.id }, ws);
     }
     else if (m.t === 'state'){
       if (!POSES.has(m.pose) || m.pose === a.pose || (m.pose === 'sit' || m.pose === 'pray') !== (a.seat !== null) || (m.pose === 'light' && a.p !== 1)) return;
