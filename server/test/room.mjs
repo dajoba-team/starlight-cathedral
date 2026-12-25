@@ -38,6 +38,9 @@ try {
   console.log('종'); a.send({ t:'bell' }); ok(!await b.next('bell', 300), '종루 밖에서는 못 침');
   a.send({ t:'move', p:0, x:13, z:-13.6, ry:0 }); await b.next('move'); a.send({ t:'bell' }); const bl = await b.next('bell'), bc = await c.next('bell'); ok(bl && bl.id === a.me.id && bc, '종루에서 치면 방 모두에게');
   a.send({ t:'bell' }); ok(!await b.next('bell', 300), '2.5초에 한 번'); a.send({ t:'move', p:0, x:1, z:8, ry:3 }); await b.next('move');
+  console.log('얼음 낚시'); a.send({ t:'state', pose:'fish' }); ok(!await b.next('state', 300), '낚시터 밖에서는 낚시 자세 안 됨');
+  a.send({ t:'move', p:0, x:-1.8, z:-45.4, ry:3 }); await b.next('move'); a.send({ t:'state', pose:'fish' }); ok((await b.next('state')).pose === 'fish', '낚시터에서 낚시 자세');
+  a.send({ t:'state', pose:'stand' }); await b.next('state'); a.send({ t:'move', p:0, x:1, z:8, ry:3 }); await b.next('move');
   console.log('채팅'); a.send({ t:'chat', text:'  안녕\n하세요\u202e  ' }); const ch = await b.next('chat'); ok(a.me.chat === true && ch.id === a.me.id && ch.text === '안녕 하세요', '광장 사람에게 전달, 줄바꿈과 숨은 글자 정리');
   a.send({ t:'chat', text:'또' }); ok((await a.next('chat')).why === 'fast' && !await b.next('chat', 200), '1초에 하나'); await sleep(1100);
   a.send({ t:'chat', text:'이 새끼야' }); ok((await a.next('chat')).why === 'word', '나쁜 말 거절'); a.send({ t:'chat', text:'abc.com 와' }); ok((await a.next('chat')).why === 'link', '링크 거절');
