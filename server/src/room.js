@@ -11,11 +11,13 @@ import { DurableObject } from 'cloudflare:workers';
 import { badChat } from './words.js';
 import { visitKey, visitJoin, visitLeave } from './visits.js';
 
-const SCARF = new Set(['red', 'green', 'gold']), BODY = new Set(['girl', 'boy']), POSES = new Set(['stand', 'sit', 'pray', 'light']);   // index.html과 같게
+const SCARF = new Set(['red', 'green', 'gold']), BODY = new Set(['girl', 'boy']), POSES = new Set(['stand', 'sit', 'pray', 'light', 'fish']);   // index.html과 같게
 // 12-22: 광장과 성당 안이 한 공간이 되어 걷는 범위가 같다(성당은 광장 북쪽 x -3.8~10.6, z -38~-13 안)
 const WALK = [{ x0:-44, x1:38.5, z0:-56, z1:84 }, { x0:-44, x1:38.5, z0:-56, z1:84 }], SEATS = 20;   // PLACES의 walk(담 안·산책로·성당을 모두 담는 네모), 장의자 자리 수
 const NICK = [20, 20];                              // 이름 낱말 수(꾸밈말, 이름말). 낱말은 index.html 문구표에
 const CHAT_LEN = 60, CHAT_GAP = 1000;
+const FISHING = { x0:-8.5, x1:2, z0:-52, z1:-42 };   // 호수 서쪽 얼음 낚시터(index.html의 P.fishIce를 넉넉히 감싼 네모). fish 자세는 여기서만
+const nearFish = a => { const [x, z] = a.to ? a.to.slice(-2) : [a.x, a.z], F = FISHING; return a.p === 0 && x >= F.x0 && x <= F.x1 && z >= F.z0 && z <= F.z1; };
 const BELFRY = { x0:11.8, x1:14.3, z0:-15.6, z1:-12.3 }, BELL_GAP = 2500;   // 종루 바닥(index.html의 CATH.tower). 마지막으로 받은 위치가 조금 늦을 수 있어 2m 넉넉히 본다
 const MAX_MSG = 2048, MAX_PER_SEC = 30, MAX_PATH = 16;
 const num = v => typeof v === 'number' && Number.isFinite(v), r2 = v => Math.round(v*100)/100;
@@ -102,7 +104,7 @@ export class Room extends DurableObject {
       a.bellAt = now; this.tell({ t:'bell', id:a.id }, ws);
     }
     else if (m.t === 'state'){
-      if (!POSES.has(m.pose) || m.pose === a.pose || (m.pose === 'sit' || m.pose === 'pray') !== (a.seat !== null) || (m.pose === 'light' && a.p !== 1)) return;
+      if (!POSES.has(m.pose) || m.pose === a.pose || (m.pose === 'sit' || m.pose === 'pray') !== (a.seat !== null) || (m.pose === 'light' && a.p !== 1) || (m.pose === 'fish' && !nearFish(a))) return;
       a.pose = m.pose; this.tell({ t:'state', id:a.id, pose:a.pose }, ws);
     }
   }

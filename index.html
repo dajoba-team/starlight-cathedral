@@ -1711,7 +1711,7 @@ function dressAvatar(av, look){
   look = look || {}; av.look = { scarf:safeScarf(look.scarf || av.look.scarf), body:safeBody(look.body || av.look.body) };
   av.parts.forEach(m => { m.material = bodyM[av.look.scarf]; if (m.userData.part) m.geometry = avGeo(av.look.body, m.userData.part); });
 }
-function removeAvatar(av){ scene.remove(av.holder); }
+function removeAvatar(av){ scene.remove(av.holder); if (av.line && av.line.parent) av.line.parent.remove(av.line); }
 
 const _v = new V3(), _q = new Q(), _e = new T.Euler();
 const floorAt = (at, x, z) => PLACES[at].floor ? PLACES[at].floor(x, z) : 0;
@@ -2090,6 +2090,17 @@ const fishing = (() => {
     pull(){ if (!st || uiOpen) return; if (st.ph === 'bite'){ const k = KINDS[st.k]; st.ph = 'reel'; st.t = 0; st.cm = Math.round(k.cm[0] + Math.random()*(k.cm[1] - k.cm[0])); bar.classList.remove('bite'); say.textContent = ''; act.textContent = tr('fishStop'); fx('splash'); }
       else if (st.ph === 'wait'){ toast(tr('fishEarly')); st.t = 0; st.until = waitT(); } },
     end, give:() => hold(true),
+    // 다른 사람이 낚는 중(fish 자세)이면 그 손에도 낚싯대를 쥐여 주고 가까운 구멍으로 줄을 드리운다. 입질·물고기는 내 화면에만
+    other(av, dt){
+      const on = av.pose === 'fish' && av.place === 'plaza';
+      if (!on){ if (av.rod){ av.rod.visible = av.line.visible = false; } return; }
+      if (!av.rod){ av.rod = new T.Mesh(F.rod.geometry, plainM); av.rod.position.set(0, -0.15, 0.01); av.rod.rotation.set(1.75, 0, 0); av.rod.scale.setScalar(0.85); av.J.rFore.add(av.rod);
+        av.line = new T.Line(new T.BufferGeometry().setFromPoints([new V3(), new V3()]), line.material); av.line.frustumCulled = false; G.add(av.line); }
+      const q = av.holder.position; let h = null, bd = 1.6; F.holes.forEach(o => { const d = Math.hypot(o.x - q.x, o.z - q.z); if (d < bd){ bd = d; h = o; } });
+      av.rod.visible = true; av.line.visible = !!h; if (!h) return;
+      av.holder.rotation.y = angLerp(av.holder.rotation.y, Math.atan2(h.x - q.x, h.z - q.z), 1 - Math.exp(-6*dt));
+      av.rod.localToWorld(tip.set(0, 0.77, 0)); const a = av.line.geometry.attributes.position; a.setXYZ(0, tip.x, tip.y, tip.z); a.setXYZ(1, h.x, 0.08 + Math.sin(clock*2.4 + q.x)*0.004, h.z); a.needsUpdate = true;
+    },
     bite(){ if (st && st.ph === 'wait') st.until = st.t; },
     update(dt){
       const p = me.holder.position;
@@ -2144,12 +2155,12 @@ function update(dt){
   }
   me.moveAmp += ((stride ? 1 : 0) - me.moveAmp)*(1 - Math.exp(-10*dt));
   me.walkPhase += dt*12.5*me.moveAmp*(glide.on ? 0.5 : 1);   // 얼음에서는 길게 밀며 나간다
-  me.pose = mode === 'fish' ? 'fish' : myPose(); ring.visible = mode !== 'pray' && mode !== 'photo';
+  me.pose = myPose(); ring.visible = mode !== 'pray' && mode !== 'photo';
   updateQuiet(dt); updateEnv(dt); netTick(dt);
   animateAvatar(me, dt);
   if (bumpT > 0){ bumpT = Math.max(0, bumpT - dt); me.char.rotateZ(Math.sin(bumpT*26)*bumpT*0.45); me.char.rotateX(-bumpT*0.25); }   // 부딪혀 비틀
   if (fallT > 0) me.char.rotateX(-Math.min(1, fallT)*0.9);   // 꽈당: 뒤로 기울었다 일어난다
-  others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); animateAvatar(av, dt); });   // 안팎이 이어져 있어 모두 그린다
+  others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); animateAvatar(av, dt); fishing.other(av, dt); });   // 안팎이 이어져 있어 모두 그린다
   updateCamera(dt); updateCut(dt);
   updateSpots(); updateChat(); updateMusic(); updateShow(dt); rink.update(dt); fishing.update(dt);
 }
@@ -2196,7 +2207,7 @@ function freeSeat(x, z){ let b = null, bd = 1e9; PLACES.nave.seats.forEach((s, i
 function goSeat(s){ walkTo(s.x, s.front, false, () => { if (distTo(s.x, s.front) > 0.5) return; if (taken.has(PLACES.nave.seats.indexOf(s))) toast(tr('seatTaken')); else sitDown(s); }); }
 function sitDown(s){ seat = s; mode = 'sit'; path = null; openPray(); }
 function standUp(){ if (!seat) return; const s = seat; resetMode(); me.holder.position.set(s.x, 0, s.front); }
-const myPose = () => mode === 'walk' || mode === 'photo' || mode === 'fish' ? 'stand' : mode;   // fish는 서버 허용 목록에 없어 남에게는 서 있는 모습
+const myPose = () => mode === 'walk' || mode === 'photo' ? 'stand' : mode;   // fish는 서버가 낚시터 안에서만 받아 준다(room.js FISHING)
 function resetMode(){
   if (prayer) endPrayer();
   if (mode === 'fish') fishing.end();
@@ -2717,7 +2728,7 @@ function netMessage(raw){
 function addRemote(p){
   if (!p || typeof p.id !== 'string' || byId(p.id) || others.length >= 60) return;
   const av = createAvatar({ scarf:p.scarf, body:p.body }); av.net = { id:p.id, nick:okNick(p.nick), x:0, z:0, ry:0, at:0, path:null, v:null, seat:null }; others.push(av);
-  remoteMove(av, p); remoteSeat(av, p.seat); if (p.pose === 'pray' || p.pose === 'light') av.pose = p.pose; const g = remoteGoal(av); av.holder.position.set(g.x, 0, g.z); av.holder.rotation.y = g.ry;
+  remoteMove(av, p); remoteSeat(av, p.seat); if (p.pose === 'pray' || p.pose === 'light' || p.pose === 'fish') av.pose = p.pose; const g = remoteGoal(av); av.holder.position.set(g.x, 0, g.z); av.holder.rotation.y = g.ry;
 }
 function dropRemote(av){ if (av.bubble) av.bubble.remove(); if (av.tag) av.tag.remove(); removeAvatar(av); others.splice(others.indexOf(av), 1); retake(); }
 function remoteMove(av, m){
@@ -2729,7 +2740,7 @@ function remoteMove(av, m){
 }
 function remoteSeat(av, i){ av.net.seat = Number.isInteger(i) && PLACES.nave.seats[i] ? i : null; av.pose = av.net.seat === null ? 'stand' : 'sit'; if (av.net.seat !== null) av.net.path = av.net.v = null; retake(); }
 function remotePose(av, pose){
-  if (!['stand', 'sit', 'pray', 'light'].includes(pose) || pose === av.pose) return; av.pose = pose;
+  if (!['stand', 'sit', 'pray', 'light', 'fish'].includes(pose) || pose === av.pose) return; av.pose = pose;
   if (pose === 'light') setTimeout(() => { if (!net.id) return; litAll++; if (!lighting) showCandles(); }, 900);   // 옆 사람이 켠 초도 바로 늘어난다(합계는 다음에 서버 값으로 맞춘다)
 }
 // 지금쯤 있을 곳: 마지막으로 알려 준 자리에서 지난 시간만큼 길을 따라간다
@@ -3231,7 +3242,7 @@ window.__gameDebug = {
   view(y, p){ yaw = y; if (p != null) pitch = p; return this.step(0.05); },   // 끌어서 돌린 것처럼
   zoom(z){ setZoom(z); return this.step(0.05); },
   sit(i = 0){ sitDown(PLACES.nave.seats[i]); return this.step(1.5); }, skip(ms){ timeShift += ms; },   // skip: 기도 시간을 앞당긴다
-  candle:() => goCandle(), slide:(vx, vz) => { glide.x = vx; glide.z = vz; return true; }, rink:v => rink.set(v), rinkInfo:() => rink.info(), fish:() => fishing.info(), fishGive:() => fishing.give(), fishBite:() => fishing.bite(), sock:i => { const k = PLACES.plaza.socks[i]; goSock(k); return k.surprise; }, tree:() => goTree(), write:() => openWriter(), art:cardArt, cardImage,
+  candle:() => goCandle(), slide:(vx, vz) => { glide.x = vx; glide.z = vz; return true; }, rink:v => rink.set(v), rinkInfo:() => rink.info(), fish:() => fishing.info(), fishGive:() => fishing.give(), fishBite:() => fishing.bite(), otherPose:(i, pose) => { const av = others[i]; if (av) av.pose = pose; return !!av; }, sock:i => { const k = PLACES.plaza.socks[i]; goSock(k); return k.surprise; }, tree:() => goTree(), write:() => openWriter(), art:cardArt, cardImage,
   bots(n, at){ setBots(n, at); return this.step(0.05); }, lite(n){ setQuality(n); return this.step(0.05); }, bench:() => (bench ? { i:bench.i, done:bench.done, out:bench.out } : startBench()),
   // 한 장면을 계산하고 그리는 데 걸리는 시간(ms). 화면 갱신 속도와 상관없이 잰다
   cost(n = 60){ const gl = renderer.getContext(), px = new Uint8Array(4), t0 = performance.now(); let cpu = 0; for (let i = 0; i < n; i++){ const a = performance.now(); update(1/60); draw(); cpu += performance.now() - a; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return { total:+((performance.now() - t0)/n).toFixed(2), cpu:+(cpu/n).toFixed(2), calls:renderer.info.render.calls }; },
