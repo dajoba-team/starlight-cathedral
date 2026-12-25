@@ -252,7 +252,7 @@ const STR = {
     menu:'메뉴', dress:'옷 바꾸기', rooms:'방 바꾸기', done:'다 골랐어요', moveTo:n => `${n}번 방으로 옮기기`, inRoom:'지금 있는 방이에요', moved:n => `${n}번 방으로 옮겼어요.`, roomsOff:'방 정보를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.', here:(r, n) => `${r}번 방에 ${n}명이 함께 있어요.`, hereAlone:'지금은 혼자 둘러보고 있어요.', how:'둘러보는 방법', hows:['가고 싶은 곳을 누르면 걸어가요. PC에서는 방향키도 돼요.', '누른 채 끌면 둘러보고, 두 손가락이나 휠로 확대해요.', '트리에서는 카드를 쓰고, 성당 안에서는 기도하고 초를 켜요.'], close:'닫기',
     pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', postCard:'우체통에 카드 넣기', sockEmpty:'이 양말은 비어 있어요. 다른 양말도 살펴볼까요?', sockTitle:'축하해요!', sockFound:'숨겨진 서프라이즈 양말을 찾았어요', sockGift:'산타가 준비한 선물이 있어요',
     rinkHint:'오늘은 산타의 링크 미션! 트리를 한 바퀴 돌듯 금빛 고리를 1번부터 4번까지 지나고 다시 1번으로 돌아오세요. 가로등이나 나무에 세게 부딪혀 넘어지면 처음부터예요', rinkGo:(n, all) => `링크 미션 ${n}/${all}`, rinkFall:'꽈당! 처음부터 다시 해 볼까요?', 
-    rinkDoneTitle:'미션 성공!', rinkDone:'넘어지지 않고 링크를 한 바퀴 돌았어요', rinkSock:'트리 뒤쪽 양말 하나가 금빛으로 반짝이기 시작했어요. 찾아가 보세요', rinkBadge:'링크 미션까지 해낸 당신을 위해 산타가 선물을 하나 더 넣어 두었어요', sit:'앉아서 기도하기', light:'초 켜기',
+    rinkDoneTitle:'미션 성공!', rinkDone:'넘어지지 않고 링크를 한 바퀴 돌았어요', rinkSock:'트리 뒤쪽 양말 하나가 금빛으로 반짝이기 시작했어요. 찾아가 보세요', rinkBadge:'링크 미션까지 해낸 당신을 위해 산타가 선물을 하나 더 넣어 두었어요', sit:'앉아서 기도하기', light:'초 켜기', ringBell:'종 치기',
     prayTitle:'기도하기', prayTime:'얼마나 머무를까요?', min:n => `${n}분`, free:'자유롭게', intent:'기도 지향 (선택)', intentHint:'누구를 위해, 무엇을 위해', intentNote:'이 기기에만 저장되고 어디에도 보내지 않아요.', reading:'짧은 글 함께 보기', prayStart:'기도 시작', standUp:'일어나기',
     left:t => `${t} 남음`, passed:t => `${t}째`, finish:'마치기', peace:'평화를 빕니다', peaceSub:'오늘 품은 마음이 오래 따뜻하기를.', stay:'조금 더 앉아 있기', toCard:'카드 쓰러 가기', toPlaza:'광장으로 돌아가기',
     lit:n => n ? `초를 켰어요. 오늘 함께 켠 초 ${n.toLocaleString('ko')}개` : '초를 켰어요.',
@@ -280,7 +280,7 @@ const STR = {
     menu:'Menu', dress:'Change outfit', rooms:'Change room', done:'Done', moveTo:n => `Move to room ${n}`, inRoom:'You are in this room', moved:n => `You are now in room ${n}.`, roomsOff:'Room details could not be loaded. Please refresh in a moment.', here:(r, n) => n === 1 ? `You are the only one in room ${r}.` : `${n} people are in room ${r}.`, hereAlone:'You are looking around on your own.', how:'How to look around', hows:['Tap where you want to go. Arrow keys work on a computer.', 'Drag to look around. Pinch or scroll to zoom.', 'Write cards at the tree. Pray and light candles inside.'], close:'Close',
     pickCard:'Write a card', seeTree:'See the cards', postCard:'Post a card', sockEmpty:'This stocking is empty. Try another one?', sockTitle:'Congratulations!', sockFound:'You found the hidden surprise stocking', sockGift:'Santa has a gift for you',
     rinkHint:"Today is Santa's rink challenge! Circle the tree through the gold rings 1 to 4, then back to ring 1. Crash hard into a lamp or tree and you start over", rinkGo:(n, all) => `Rink challenge ${n}/${all}`, rinkFall:'Whoops! Want to try again from the start?',
-    rinkDoneTitle:'You did it!', rinkDone:'You skated a full lap without falling', rinkSock:'A stocking behind the tree has started to glow gold. Go and find it', rinkBadge:'For finishing the rink challenge, Santa tucked in one more gift for you', sit:'Sit and pray', light:'Light a candle',
+    rinkDoneTitle:'You did it!', rinkDone:'You skated a full lap without falling', rinkSock:'A stocking behind the tree has started to glow gold. Go and find it', rinkBadge:'For finishing the rink challenge, Santa tucked in one more gift for you', sit:'Sit and pray', light:'Light a candle', ringBell:'Ring the bell',
     prayTitle:'A quiet moment', prayTime:'How long would you like to stay?', min:n => `${n} min`, free:'No limit', intent:'Intention (optional)', intentHint:'For whom, or for what', intentNote:'Kept on this device only. It is never sent anywhere.', reading:'Show short reflections', prayStart:'Begin', standUp:'Stand up',
     left:t => `${t} left`, passed:t => t, finish:'Finish', peace:'Peace be with you', peaceSub:'May what you hold today stay warm for a long time.', stay:'Stay a little longer', toCard:'Write a card', toPlaza:'Back to the square',
     lit:n => n ? `Your candle is lit. Candles lit together today: ${n.toLocaleString('en')}` : 'Your candle is lit.',
@@ -307,7 +307,7 @@ const STR = {
     menu:'Menu', dress:'Đổi trang phục', rooms:'Đổi phòng', done:'Xong', moveTo:n => `Chuyển sang phòng ${n}`, inRoom:'Bạn đang ở phòng này', moved:n => `Đã chuyển sang phòng ${n}.`, roomsOff:'Không tải được thông tin phòng. Vui lòng làm mới sau ít phút.', here:(r, n) => n === 1 ? `Bạn đang ở một mình trong phòng ${r}.` : `Phòng ${r} đang có ${n} người.`, hereAlone:'Bạn đang dạo một mình.', how:'Cách dạo quanh', hows:['Chạm vào nơi muốn đến để đi tới đó. Trên máy tính có thể dùng phím mũi tên.', 'Nhấn giữ rồi kéo để nhìn xung quanh. Dùng hai ngón tay hoặc con lăn để phóng to.', 'Viết thiệp ở cây thông. Vào trong nhà thờ để cầu nguyện và thắp nến.'], close:'Đóng',
     pickCard:'Viết thiệp', seeTree:'Xem thiệp trên cây', postCard:'Bỏ thiệp vào hòm thư', sockEmpty:'Chiếc tất này trống. Thử xem những chiếc khác nhé?', sockTitle:'Chúc mừng!', sockFound:'Bạn đã tìm thấy chiếc tất bất ngờ được giấu kín', sockGift:'Ông già Noel đã chuẩn bị một món quà cho bạn',
     rinkHint:'Hôm nay có thử thách sân băng của Ông già Noel! Hãy đi qua các vòng vàng từ số 1 đến số 4 như vòng quanh cây thông, rồi quay lại số 1. Nếu va mạnh vào cột đèn hay cái cây mà ngã thì phải làm lại từ đầu', rinkGo:(n, all) => `Thử thách sân băng ${n}/${all}`, rinkFall:'Ối! Thử lại từ đầu nhé?',
-    rinkDoneTitle:'Thành công!', rinkDone:'Bạn đã trượt hết một vòng mà không bị ngã', rinkSock:'Một chiếc tất phía sau cây thông bắt đầu lấp lánh ánh vàng. Hãy đến tìm nhé', rinkBadge:'Vì bạn đã hoàn thành cả thử thách sân băng, Ông già Noel đã để thêm một món quà nữa', sit:'Ngồi cầu nguyện', light:'Thắp nến',
+    rinkDoneTitle:'Thành công!', rinkDone:'Bạn đã trượt hết một vòng mà không bị ngã', rinkSock:'Một chiếc tất phía sau cây thông bắt đầu lấp lánh ánh vàng. Hãy đến tìm nhé', rinkBadge:'Vì bạn đã hoàn thành cả thử thách sân băng, Ông già Noel đã để thêm một món quà nữa', sit:'Ngồi cầu nguyện', light:'Thắp nến', ringBell:'Đánh chuông',
     prayTitle:'Cầu nguyện', prayTime:'Bạn muốn ở lại bao lâu?', min:n => `${n} phút`, free:'Tự do', intent:'Ý nguyện (không bắt buộc)', intentHint:'Cho ai, cho điều gì', intentNote:'Chỉ lưu trên thiết bị này và không gửi đi đâu cả.', reading:'Cùng đọc những dòng ngắn', prayStart:'Bắt đầu cầu nguyện', standUp:'Đứng dậy',
     left:t => `Còn ${t}`, passed:t => t, finish:'Kết thúc', peace:'Bình an cho bạn', peaceSub:'Mong tấm lòng hôm nay của bạn luôn ấm áp thật lâu.', stay:'Ngồi thêm một chút', toCard:'Đi viết thiệp', toPlaza:'Quay lại quảng trường',
     lit:n => n ? `Bạn đã thắp nến. Hôm nay mọi người đã cùng thắp ${n.toLocaleString('vi')} ngọn nến` : 'Bạn đã thắp nến.',
@@ -651,8 +651,8 @@ const PLACES = {
       [[20.2, 6], [27, 4.5], [33, 9], [36, 17.5], [33.5, 25.5], [27.5, 28.5], [20.2, 26]],
       // 성당 둘레(12-20): 서쪽 옆 → 뒤 → 종탑 동쪽 옆. 그리고 뒤 호수의 돌다리를 건너 호수 북쪽을 돌아 돌아오는 길
       // 12-22: 성당을 키우며(폭 14m, 깊이 약 17m) 둘레 길을 바깥으로 옮겼다
-      // 12-22 둘째: 성당을 더 키워(폭 15.8m, 깊이 25.6m) 둘레 길과 뒤 호수를 8.5m 뒤로 옮겼다
-      [[-7.9, -10.6], [-7.9, -16], [-7.9, -24], [-7.7, -33], [-6.7, -39.4], [-2.4, -41.4], [3.4, -41.7], [9.2, -41.4], [13.2, -39], [13.6, -32], [13.6, -24], [13.5, -19.4], [15.9, -17], [16.6, -12.8], [16.4, -10.4]],
+      // 12-22 둘째: 성당을 더 키워(폭 15.8m, 깊이 25.6m) 둘레 길과 뒤 호수를 8.5m 뒤로 옮겼다. 12-25: 동쪽 옆 길은 종탑 바깥 돌계단을 피해 약 3m 바깥으로
+      [[-7.9, -10.6], [-7.9, -16], [-7.9, -24], [-7.7, -33], [-6.7, -39.4], [-2.4, -41.4], [3.4, -41.7], [9.2, -41.4], [14.2, -40.4], [16, -37], [16.3, -32], [16.3, -24], [16.3, -19.4], [16.7, -16], [16.6, -12.8], [16.4, -10.4]],
       [[3.4, -41.7], [3.4, -44.5], [3.4, -47.5], [3.4, -50.5], [3.4, -52.3], [0.5, -53.7], [-4.5, -53.9], [-9, -51.5], [-10.3, -47], [-9.4, -43], [-7.4, -39.6]]],
     obstacles:[], spawn:[0.6, 22, PI],
     cam:{ pitch:0.44, d:12.7, ahead:4.2, up:1.9, box:[-48, 42, -62, VIL.z1 + 12, 40] }, sun:[-2, 2], shade:48, bg:0x1b2550, fog:[0x28356b, 32, 140],
@@ -670,7 +670,12 @@ const CATH = { CX:3.4, CZ:-12.4, FW:15.8, D:25.6, FY:0.45, DW:3.4, DH:5, W:7.2 }
 Object.assign(CATH, { Z1:CATH.CZ - 0.7, Z0:CATH.CZ - 0.7 - CATH.D + 0.35, bays:[-16.4, -20.2, -24, -27.8, -31.6, -35.4], steps:[[CATH.CZ + 1.35, 5.2], [CATH.CZ + 0.9, 4.9], [CATH.CZ + 0.45, 4.6]] });
 // 성당 안 카메라: 거리·각도는 광장과 같게 두고(들어설 때 시점이 튀지 않게) 옆벽·제대 벽·천장만 넘지 않게. 문 쪽(z1)은 막지 않아 문 앞에서는 카메라가 밖에 남는다
 // open: 입구 구멍 [가운데 x, 폭, 높이]. steps: 계단 [앞 끝 z, 폭], 한 칸 0.15m·깊이 0.45m, 맨 위 칸 높이가 FY
-CATH.open = [[0, CATH.DW, CATH.DH]];   // 12-22 셋째: 필로티(문 없는 아치 셋) 비교안과 견주어 문 하나로 확정
+CATH.open = [[0, CATH.DW, CATH.DH]];
+// 종탑 종루와 그리로 오르는 바깥 돌계단(12-25 사용자 요청). 계단은 성당 동쪽 벽을 따라 뒤쪽 z0에서 앞으로 올라(zt부터 평평) 종루 북쪽 아치로 들어간다
+// 바닥 높이는 x, z마다 하나라 계단은 겹치지 않는 한 줄로. 종루 바닥 top은 서버 room.js의 BELFRY와 같게
+CATH.tower = { x:CATH.CX + CATH.FW/2 + 1.75, z:CATH.CZ - 1.2, by:12.5, top:12.6, inner:1.23 };
+CATH.stair = { x0:CATH.tower.x - 0.75, x1:CATH.tower.x + 0.75, z0:-37.6, zt:-16.6, z1:CATH.tower.z - 1.8, n:50 };
+CATH.belfry = { x0:CATH.tower.x - CATH.tower.inner, x1:CATH.tower.x + CATH.tower.inner, z0:CATH.stair.z1, z1:CATH.tower.z + CATH.tower.inner };   // 12-22 셋째: 필로티(문 없는 아치 셋) 비교안과 견주어 문 하나로 확정
 PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 + 0.6, 60, 9.2];
 
 /* ========== 광장 ========== */
@@ -862,19 +867,21 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   xglows.push([CX, SY, CZ + 0.5, 6.2, '#80501a']);
   XP.add(starGeo(4, 0.6, 0.16, 0.12), CX, APEX + 0.85, CZ - 0.3, '#f3d68b');
   // 종탑(오른쪽)
-  const TX = CX + FW/2 + 1.75, TZ = CZ - 1.2, TH = 19; TALL.push({ x:TX, z:TZ, r:2.7, top:27 });
+  const TX = CATH.tower.x, TZ = CATH.tower.z, TH = 19; TALL.push({ x:TX, z:TZ, r:2.7, top:27 });
   // 12-22 셋째 사용자 요청(종이 삐져나와 보임): 위쪽을 사방이 트인 종루로. 네 면에 큰 아치, 안에 나무 종틀과 종이 매달려 아치 사이로 보인다
-  const BY = 12.5, BH = 5.5;   // 종루 바닥, 높이
+  const BY = CATH.tower.by, BH = 5.5;   // 종루 바닥, 높이. 12-25: 북쪽 아치는 바닥까지 터서 바깥 돌계단과 이어진다
   BR.add(box(3.1, BY, 3.1), TX, 0, TZ, '#a04f41'); BR.add(box(3.1, TH - BY - BH, 3.1), TX, BY + BH, TZ, '#a04f41');
   { const f = new T.Shape(); f.moveTo(-1.55, 0); f.lineTo(1.55, 0); f.lineTo(1.55, BH); f.lineTo(-1.55, BH); f.closePath(); f.holes.push(archPath(new T.Path(), 1.75, 4.1, 0.75));
+    const door = new T.Shape(); door.moveTo(-1.55, 0); door.lineTo(1.55, 0); door.lineTo(1.55, BH); door.lineTo(-1.55, BH); door.closePath(); door.holes.push(archPath(new T.Path(), 1.75, 4.85, -0.05));
     [0, PI/2, PI, -PI/2].forEach(ry => { const o = { ry };
+      if (ry === PI){ BR.add(ext(door, 0.32).translate(0, 0, 1.23), TX, BY, TZ, '#a04f41', o); ST.add(archFrame(1.75, 4.85, 0.13, 0.12).translate(0, 0, 1.55), TX, BY, TZ, TRIM, o); return; }   // 계단 쪽: 난간 없이 바닥까지 트인 아치
       BR.add(ext(f, 0.32).translate(0, 0, 1.23), TX, BY, TZ, '#a04f41', o);
       ST.add(archFrame(1.75, 4.1, 0.13, 0.12).translate(0, 0.75, 1.55), TX, BY, TZ, TRIM, o);
       ST.add(box(2.05, 0.14, 0.5).translate(0, 0.62, 1.38), TX, BY, TZ, TRIM, o);   // 창턱
       B.add(box(1.75, 0.08, 0.32).translate(0, 0.76, 1.38), TX, BY, TZ, SNOW, o);
       for (let i = 0; i < 5; i++) ST.add(box(0.09, 0.62, 0.09).translate(-0.7 + i*0.35, 0.78, 1.42), TX, BY, TZ, TRIM, o);   // 난간 기둥
       ST.add(box(1.8, 0.1, 0.16).translate(0, 1.4, 1.42), TX, BY, TZ, TRIM, o); });
-    B.add(box(3.0, 0.05, 3.0), TX, BY + 0.01, TZ, '#3b2c2c');   // 종루 바닥
+    B.add(box(3.0, 0.05, 3.0), TX, CATH.tower.top - 0.05, TZ, '#3b2c2c');   // 종루 바닥(띠돌 윗면과 같은 높이)
     [-1, 1].forEach(s => { B.add(box(0.2, 4.75, 0.2), TX + s*0.95, BY, TZ, WOOD); B.add(new T.BoxGeometry(0.7, 0.16, 0.16), TX + s*0.75, BY + 0.5, TZ, WOOD, { rz:-s*0.7 }); });   // 종틀 기둥과 버팀(앞에서 종을 가리지 않게 좌우에)
     B.add(box(2.2, 0.22, 0.26), TX, BY + 4.75, TZ, WOOD); }   // 종틀 들보
   [-1, 1].forEach(a => [-1, 1].forEach(b => { BR.add(box(0.55, TH + 0.5, 0.55), TX + a*1.5, 0, TZ + b*1.5, '#8f4639'); B.add(new T.ConeGeometry(0.42, 1.5, 4).rotateY(PI/4), TX + a*1.5, TH + 1.2, TZ + b*1.5, TRIM); }));
@@ -914,8 +921,26 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     const hit = new T.Mesh(box(0.8, 1.6, 0.8), new T.MeshBasicMaterial({ visible:false })); hit.position.set(MX, 0, MZ); G.add(hit);
     P.mailbox = { x:MX, z:MZ, hit }; OB.push({ x:MX, z:MZ, w:0.66, d:0.54 }); }
   // 정면 벽은 문만 열려 있다. 옆·뒤 벽은 성당 안 네모와 둘레 길이 막고, 탑 둘만 따로 막는다
-  [[-FW/2 - 0.5, -DW/2 - 0.05], [DW/2 + 0.05, FW/2 + 3.6]].forEach(([a, b]) => OB.push({ x:CX + (a + b)/2, z:CZ - 0.05, w:b - a, d:1.1 }));
-  OB.push({ x:TX, z:TZ, w:3.8, d:3.8 }, { x:LX, z:CZ - 0.8, r:1 });
+  [[-FW/2 - 0.5, -DW/2 - 0.05], [DW/2 + 0.05, FW/2 + 0.3]].forEach(([a, b]) => OB.push({ x:CX + (a + b)/2, z:CZ - 0.05, w:b - a, d:1.1 }));
+  OB.push({ x:LX, z:CZ - 0.8, r:1 });
+  // 종탑(12-25): 둘레 벽만 막고 속은 종루 바닥으로 걷는다. 북쪽은 계단 폭만큼 터 있고, 그 앞은 계단 양옆 벽이 막아 땅에서는 계단 아래쪽 끝으로만 오른다
+  { const S = CATH.stair, TI = CATH.tower.inner, TO = 1.9, tw = TO - TI, m = (TI + TO)/2;
+    OB.push({ x:TX, z:TZ + m, w:TO*2, d:tw }, { x:TX - m, z:TZ, w:tw, d:TO*2 }, { x:TX + m, z:TZ, w:tw, d:TO*2 },
+      { x:(TX - TO + S.x0)/2, z:TZ - m, w:S.x0 - TX + TO, d:tw }, { x:(S.x1 + TX + TO)/2, z:TZ - m, w:TX + TO - S.x1, d:tw });
+    [-1, 1].forEach(s => OB.push({ x:TX + s*0.95, z:TZ, r:0.13 }));   // 종틀 기둥
+    // 바깥 돌계단: 벽돌 몸통(옆에서 본 계단 모양, 아래는 아치로 뚫음)에 눈 덮인 디딤돌, 양옆 돌 난간과 아래·위 등불
+    const { x0, x1, z0, zt, z1, n } = S, top = CATH.tower.top, dz = (zt - z0)/n, rise = top/n, W = x1 - x0, xc = (x0 + x1)/2;
+    const side = new T.Shape(); side.moveTo(z0, 0); for (let i = 0; i < n; i++){ side.lineTo(z0 + i*dz, (i + 1)*rise); side.lineTo(z0 + (i + 1)*dz, (i + 1)*rise); } side.lineTo(z1, top); side.lineTo(z1, 0); side.lineTo(z0, 0);
+    for (let u = z0 + 5.2; u < zt - 2; u += 3.7){ const h = (u - 1.1 - z0)/(zt - z0)*top - 1.3; if (h > 2.4) side.holes.push(archPath(new T.Path(), 2.2, h, 0, u)); }
+    BR.add(ext(side, W).rotateY(-PI/2), x1, 0, 0, '#a04f41');
+    for (let i = 0; i < n; i++) ST.add(box(W + 0.04, 0.05, dz + 0.03), xc, (i + 1)*rise, z0 + (i + 0.5)*dz, i % 2 ? '#dde2ee' : '#d4dae8');
+    ST.add(box(W + 0.04, 0.05, z1 - zt + 0.03), xc, top, (zt + z1)/2, '#d4dae8');
+    const rail = new T.Shape(); rail.moveTo(z0, 0); rail.lineTo(zt, top); rail.lineTo(z1 + 0.25, top); rail.lineTo(z1 + 0.25, top + 0.82); rail.lineTo(zt, top + 0.82); rail.lineTo(z0, 0.82); rail.lineTo(z0, 0);
+    const cap = new T.Shape(); cap.moveTo(z0, 0.82); cap.lineTo(zt, top + 0.82); cap.lineTo(z1 + 0.25, top + 0.82); cap.lineTo(z1 + 0.25, top + 0.9); cap.lineTo(zt, top + 0.9); cap.lineTo(z0, 0.9); cap.lineTo(z0, 0.82);
+    [[x0, x0 - 0.18], [x1 + 0.18, x1]].forEach(([at, lo]) => { ST.add(ext(rail, 0.18).rotateY(-PI/2), at, 0, 0, TRIM); B.add(ext(cap, 0.26).rotateY(-PI/2), at + 0.04, 0, 0, SNOW); OB.push({ x:lo + 0.09, z:(z0 + z1)/2, w:0.18, d:z1 - z0 }); });
+    [[z0 + 0.15, 0.9], [z1 - 0.1, top + 0.9]].forEach(([z, y]) => [x0 - 0.09, x1 + 0.09].forEach(x => { B.add(cyl(0.035, 0.035, 0.55), x, y, z, IRON); B.add(box(0.16, 0.2, 0.16), x, y + 0.55, z, '#ffd98a'); B.add(new T.ConeGeometry(0.13, 0.12, 4).rotateY(PI/4), x, y + 0.81, z, IRON); glows.push([x, y + 0.65, z, 1.6, '#c7832f', 0.5]); }));
+    for (let z = z0 + 1; z < z1; z += 1.6) TALL.push({ x:xc, z, r:1.1, top:top*clamp((z + 1.2 - z0)/(zt - z0), 0, 1) + 1.2 });   // 카메라가 계단 몸통 속에 들어가면 위로
+  }
   pool.push({ x:CX, z:CZ + 2.5, w:5.2, d:6.4, c:'#ffab52', k:0.5, y:FY*0.67 },
     { x:CX - 4.7, z:CZ + 1.6, w:3.4, c:'#ff9a45', k:0.4 }, { x:CX + 4.7, z:CZ + 1.6, w:3.4, c:'#ff9a45', k:0.4 });
   XB.mesh(G); XS.mesh(G); XP.mesh(G); XL.mesh(G, false); P.cutGlow = glowPoints(xglows, G).gain;
@@ -1536,13 +1561,16 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
    어느 쪽에 있는지(place)는 문턱을 넘을 때 updateZone이 바꾼다. 음악·조명·채팅·초·서버의 장면 이름은 place를 따른다 */
 { const A = PLACES.plaza, N = PLACES.nave, { CX, CZ, W, Z0, Z1, FY } = CATH, bridge = A.floor || (() => 0), inner = N.innerFloor;
   N.room = { x0:CX - W + 0.3, x1:CX + W - 0.3, z0:Z0 + 0.3, z1:Z1 - 0.05 };   // 성당 안
-  const SW = 2.55, SZ = CATH.steps[0][0]; A.rooms = [N.room, { x0:CX - SW, x1:CX + SW, z0:CZ - 0.9, z1:SZ + 0.25 }];   // 성당 안, 문 앞 계단
+  const SW = 2.55, SZ = CATH.steps[0][0]; A.rooms = [N.room, { x0:CX - SW, x1:CX + SW, z0:CZ - 0.9, z1:SZ + 0.25 }, CATH.belfry];   // 성당 안, 문 앞 계단, 종루(12-25)
+  const S = CATH.stair, TOP = CATH.tower.top;
   A.obstacles.push(...N.obstacles);
   const ZB = CZ - 0.7 - CATH.D, HW = CATH.FW/2 + 0.95; A.solid = (x, z) => Math.abs(x - CX) < HW && z < CZ - 0.3 && z > ZB - 1.05;   // 성당 건물(버팀벽 포함). 안은 rooms로만
   A.floor = (x, z) => {
     const dx = Math.abs(x - CX);
     if (dx < W && z < CZ - 0.1 && z > Z0 - 0.5) return FY + inner(x, z);   // 문턱과 성당 안
     if (dx < SW + 0.05 && z > CZ - 0.12 && z < SZ) return CATH.steps.filter(([z1]) => z < z1).length*0.15;   // 계단
+    if (inRect(CATH.belfry, x, z)) return TOP;   // 종루
+    if (x > S.x0 - 0.05 && x < S.x1 + 0.05 && z > S.z0 - 0.05 && z < S.z1 + 0.05) return Math.min(TOP, Math.max(0, z - S.z0)/(S.zt - S.z0)*TOP + TOP/S.n/2);   // 종탑 바깥 돌계단(한 칸 높이의 반을 더해 디딤돌 사이에 서게)
     return bridge(x, z);
   };
   ['walk', 'off', 'yard', 'trails', 'trailW', 'rooms', 'obstacles', 'floor', 'ice', 'wet', 'solid', 'tall'].forEach(k => { N[k] = A[k]; });
@@ -1678,7 +1706,7 @@ function placeMe(name, [x, z, ry]){
   const P = PLACES[name];
   me.holder.position.set(x, floorAt(name, x, z), z); me.holder.rotation.y = ry;
   marker.material.opacity = 0; setTimeout(() => gridOf(name), 400);   // 처음 누를 때 멈칫하지 않게 미리
-  enterPlace(name, true); camSnap = true; yaw = 0; turned = false; pitch = P.cam.pitch;
+  enterPlace(name, true); camSnap = true; yaw = 0; turned = 0; pitch = P.cam.pitch;
 }
 /* 문턱을 넘으면 place만 바뀐다(암전·순간이동 없음). 조명·안개·카메라 범위는 updateEnv가 천천히 옮겨 가고, 그림자는 이때 한 번 다시 굽는다 */
 let envT = 0;
@@ -1819,10 +1847,10 @@ function walkTo(x, z, gate, then){ if (seat) standUp(); path = findPath(x, z); p
 const angLerp = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))*t;
 
 /* ---------- 카메라: 비스듬히 내려다보는 각도가 기본, 끌면 둘러본다 ---------- */
-let yaw = 0, pitch = 0.44, zoom = 1, turned = false, camSnap = true, narrow = false, debugCam = null;
+let yaw = 0, pitch = 0.44, zoom = 1, turned = 0, camSnap = true, narrow = false, debugCam = null;
 const lobby = { on:false, k:0, x:0, y:0, h:300 }, _cp = new V3(), _cq = new T.Quaternion();   // 첫 화면: 창에 가려지지 않은 자리(가운데 x, y, 높이 h px)에 내 캐릭터를 앞모습으로 보여 준다
 const camTarget = new V3(), _p = new V3();
-let camLift = 0; const CAM_RING = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [1.4, 1.4], [-1.4, 1.4], [1.4, -1.4], [-1.4, -1.4]];
+let camLift = 0, camY = 0; const CAM_RING = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [1.4, 1.4], [-1.4, 1.4], [1.4, -1.4], [-1.4, -1.4]];
 // 카메라가 (x, y, z)에 있을 때 무언가의 속이면 그 위로 올라가야 할 높이(아니면 0). 여유 0.7m(가까운 면이 잘려 보이지 않게)
 function camRoof(x, y, z){
   const M = 0.7, { CX, CZ, FW, D } = CATH; let need = 0;
@@ -1835,21 +1863,21 @@ function camRoof(x, y, z){
 function updateCamera(dt){
   const C = camC, p = me.holder.position;
   _v.set(p.x, 0, p.z);
-  const camSnap0 = camSnap; if (camSnap){ camTarget.copy(_v); camSnap = false; } else camTarget.lerp(_v, 1 - Math.exp(-6*dt));
+  const camSnap0 = camSnap; if (camSnap){ camTarget.copy(_v); camY = p.y; camSnap = false; } else { camTarget.lerp(_v, 1 - Math.exp(-6*dt)); camY += (p.y - camY)*(1 - Math.exp(-4*dt)); }   // camY: 종탑 계단을 오르면 카메라도 같이 오른다(12-25)
   if (debugCam){
     const { yaw, pitch, dist } = debugCam; _v.set(p.x, 0.65, p.z);
     camera.position.set(_v.x + Math.sin(yaw)*Math.cos(pitch)*dist, _v.y + Math.sin(pitch)*dist, _v.z + Math.cos(yaw)*Math.cos(pitch)*dist); camera.lookAt(_v);
   } else {
     const z = zoom*(narrow ? 1.12 : 1), d = C.d*z, sx = Math.sin(yaw), cz = Math.cos(yaw), cp = Math.cos(pitch), [x0, x1, z0, z1, top] = C.box;
     // 벽에 닿으면 높이는 그대로 두고 벽 안쪽에 머문다(가까워지면 자연히 더 내려다본다)
-    camera.position.set(clamp(camTarget.x + sx*cp*d, x0, x1), Math.min(top, 0.6 + Math.sin(pitch)*d), clamp(camTarget.z + cz*cp*d, z0, z1));
+    camera.position.set(clamp(camTarget.x + sx*cp*d, x0, x1), Math.min(top, 0.6 + Math.sin(pitch)*d + camY), clamp(camTarget.z + cz*cp*d, z0, z1));
     // 12-22 넷째(사용자 요청): 나를 쫓아 건물·나무 속으로 들어가거나 당겨 오지 않는다. 카메라 자리가 무언가의 속이면 그 위로 떠오르고, 그동안 나는 가려져도 된다
     // 12-22 다섯째: 나무 사이를 지날 때마다 오르내려 덜컹거리지 않게, 둘레 2m 중 가장 높은 것을 보고(미리 올라가 틈에서 내려앉지 않음) 오르내리는 빠르기를 제한한다
     let want = 0; if (place === 'plaza'){ const { x, y, z } = camera.position; for (const [ox, oz] of CAM_RING) want = Math.max(want, camRoof(x + ox, y, z + oz)); want = Math.max(0, want - y); }
     if (camSnap0) camLift = want; else { const up = want > camLift, v = Math.min(Math.abs(want - camLift)*(up ? 4 : 1.2), up ? 9 : 2.5)*dt; camLift += up ? Math.min(v, want - camLift) : -Math.min(v, camLift - want); }
     camera.position.y += camLift;
     const gap = Math.hypot(camera.position.x - camTarget.x, camera.position.z - camTarget.z)/(cp*d);   // 벽에 막혀 가까워진 만큼 시선도 당긴다
-    camera.lookAt(camTarget.x - sx*C.ahead*z*cp*gap, 0.4 + (C.up + Math.max(0, C.pitch - pitch)*9)*z*gap + 0.5*(1 - gap), camTarget.z - cz*C.ahead*z*cp*gap);
+    camera.lookAt(camTarget.x - sx*C.ahead*z*cp*gap, camY + 0.4 + (C.up + Math.max(0, C.pitch - pitch)*9)*z*gap + 0.5*(1 - gap), camTarget.z - cz*C.ahead*z*cp*gap);
   }
   if (lobby.k > 0 || lobby.on){
     lobby.k = clamp(lobby.k + (lobby.on ? dt/0.8 : -dt/1.5), 0, 1); const k = lobby.k*lobby.k*(3 - 2*lobby.k);
@@ -1976,10 +2004,19 @@ const SPOTS = [
   { key:() => 'seeTree', on:() => place === 'plaza' && distTo(PLACES.plaza.tree.x, PLACES.plaza.tree.z) < 6.2, at:() => [PLACES.plaza.tree.x, 3.2, PLACES.plaza.tree.z], act:() => goTree(openTree) },
   { up:54, key:() => 'pickCard', on:() => place === 'plaza' && distTo(PLACES.plaza.tree.x, PLACES.plaza.tree.z) < 6.2, at:() => [PLACES.plaza.tree.x, 3.2, PLACES.plaza.tree.z], act:() => goTree(openWriter) },
   { key:() => 'postCard', on:() => place === 'plaza' && distTo(PLACES.plaza.mailbox.x, PLACES.plaza.mailbox.z) < 3.2, at:() => [PLACES.plaza.mailbox.x, 1.8, PLACES.plaza.mailbox.z], act:goMailbox },
+  { key:() => 'ringBell', on:() => place === 'plaza' && inRect(CATH.belfry, me.holder.position.x, me.holder.position.z), at:() => [CATH.tower.x, CATH.tower.by + 3.2, CATH.tower.z], act:() => ringBell(true) },
   { key:() => 'light', on:() => place === 'nave' && distTo(PLACES.nave.stand.x, PLACES.nave.stand.z) < 3.4, at:() => [PLACES.nave.stand.x, 1.75, PLACES.nave.stand.z], act:goCandle },
   { key:() => 'sit', on(){ const s = place === 'nave' && freeSeat(me.holder.position.x, me.holder.position.z); this.seat = s; return s && distTo(s.x, s.z) < 1.5; }, at(){ return [this.seat.x, 1.55, this.seat.z]; }, act(){ goSeat(this.seat); } },
 ];
 SPOTS.forEach(s => { s.el = document.createElement('button'); s.el.type = 'button'; s.el.className = 'spot'; s.el.hidden = true; s.el.addEventListener('click', () => { if (!fade && !uiOpen && mode === 'walk') s.act(); }); spotBox.appendChild(s.el); });
+// 종루에서 종 치기(12-25 사용자 요청): 종이 흔들리고 울린다. 같은 방 사람들에게도 서버가 전해 함께 들린다
+let bellHit = -1e9;
+function ringBell(mine){
+  const now = performance.now(); if (mine && now - bellHit < 2600) return; bellHit = now;
+  if (mine){ wakeSound(); netSend({ t:'bell' }); }
+  const far = Math.hypot(me.holder.position.x - CATH.tower.x, me.holder.position.z - CATH.tower.z), hush = mode === 'pray' || mode === 'sit';
+  if (band && soundOn && !bench && !(hush && !hymn) && actx.state === 'running') band.toll(hush ? 0.12 : clamp(0.36 - far*0.004, 0.14, 0.36), place === 'nave');
+}
 function updateSpots(){
   const idle = entered && !fade && !debugCam && !uiOpen && mode === 'walk'; if (menuBtn.hidden === idle) menuBtn.hidden = !idle;
   const snap = idle && place === 'plaza', framing = mode === 'photo' && !uiOpen; if (photoBtn.hidden === snap) photoBtn.hidden = !snap; if (photoUI.hidden === framing) photoUI.hidden = !framing;
@@ -2019,7 +2056,9 @@ function updateQuiet(dt){
     if (Math.abs(Math.sin((yaw - viewGoal[0])/2)) + Math.abs(pitch - viewGoal[1]) + Math.abs(zoom - viewGoal[2]) < 0.004) viewGoal = null;
   }
   // 성당 뒤로 가면 카메라가 성당 벽 너머에 남지 않게 반대편으로 천천히 돈다. 선을 넘을 때만 바꾸므로 끌어서 돌린 시야는 그대로 둔다
-  if (place === 'plaza' && mode === 'walk' && !viewGoal){ const z = me.holder.position.z, b = z < -40.6 ? true : z > -38.9 ? false : turned; if (b !== turned){ turned = b; viewGoal = [b ? PI : 0, pitch, zoom]; } }
+  // turned: 0 앞(광장 쪽), 1 성당 뒤, 2 종탑 계단·종루(12-25: 동쪽 옆에서 보아 종탑에 가려지지 않게)
+  if (place === 'plaza' && mode === 'walk' && !viewGoal){ const { y, z } = me.holder.position, up = y > 1.5 ? true : y < 0.5 ? false : turned === 2, b = up ? 2 : z < -40.6 ? 1 : z > -38.9 || turned === 2 ? 0 : turned;
+    if (b !== turned){ turned = b; viewGoal = [[0, PI, 1.2][b], pitch, zoom]; } }
   const near = place === 'plaza' && distTo(PLACES.plaza.tree.x, PLACES.plaza.tree.z) < 6.2, g = PLACES.plaza.cardGlow;
   g.value += ((near ? 3.2 : 1) - g.value)*(1 - Math.exp(-3*dt));
   if (lighting) updateCandle(dt);
@@ -2506,6 +2545,7 @@ function netMessage(raw){
   else if (m.t === 'chat'){ if (m.ok === false){ hideBubble(me); if (!chatIn.value && lastSaid){ chatIn.value = lastSaid; } toast(tr('chatWhy')[m.why] || tr('chatWhy').word); } else if (av && typeof m.text === 'string') say(av, m.text); }
   else if (m.t === 'outfit'){ if (av) dressAvatar(av, { scarf:m.scarf, body:m.body }); }
   else if (m.t === 'state' && av) remotePose(av, m.pose);
+  else if (m.t === 'bell' && av) ringBell(false);
 }
 function addRemote(p){
   if (!p || typeof p.id !== 'string' || byId(p.id) || others.length >= 60) return;
@@ -2677,7 +2717,7 @@ function updateShow(dt){
   if (q && i > showSeen){ showSeen = i; if (i < q.n && band && heard && actx.state === 'running') band.toll(hush ? 0.16 : q.big ? 0.42 : 0.34, place === 'nave'); }
   if (band){ band.lower(ringing && heard ? q.big && !hush ? 0 : 0.35 : 1); if (q && q.big && !cued && q.s > q.n*TOLL + 1){ cued = true; if (!hush) band.cue(place === 'nave' ? 'silent' : 'joy'); } }
   // 종은 좌우로 흔들리다 멎는다
-  const bell = PLACES.plaza.bell, sw = q ? 0.5*clamp(q.s/1.5, 0, 1)*clamp(1 - (q.s - q.n*TOLL)/5, 0, 1) : 0; bell.rotation.z = sw ? sw*Math.cos(q.s*PI/TOLL) : 0;
+  const bell = PLACES.plaza.bell, sw = q ? 0.5*clamp(q.s/1.5, 0, 1)*clamp(1 - (q.s - q.n*TOLL)/5, 0, 1) : 0; const hs = (performance.now() - bellHit)/1000, hand = hs < 7 ? 0.42*Math.exp(-hs*0.5)*Math.sin(hs*PI/1.15) : 0; bell.rotation.z = sw ? sw*Math.cos(q.s*PI/TOLL) : hand;   // 손으로 친 종(12-25)은 크게 흔들리다 잦아든다
   // 빛: 종이 칠 때마다 불빛이 부풀고, 금빛이 내린다
   const want = q ? clamp(q.s/3, 0, 1)*clamp((q.len - q.s)/8, 0, 1) : 0; glowUp += (want - glowUp)*(1 - Math.exp(-3*dt)); if (glowUp < 0.002) glowUp = 0;
   const beat = ringing ? Math.exp(-(q.s % TOLL)*1.6) : 0, amt = glowUp*(q && q.big ? 1 : 0.55), P = PLACES[place];
