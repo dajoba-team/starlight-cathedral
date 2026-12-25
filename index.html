@@ -275,7 +275,7 @@ const STR = {
     nickB:['촛불', '종소리', '별', '눈송이', '트리', '리스', '솔방울', '호랑가시', '오르간', '등불', '벽난로', '양초', '눈사람', '사슴', '별빛', '장갑', '목도리', '창문', '캐럴', '코코아'],
     chatHint:'인사를 건네 보세요', chatSend:'보내기', chatLabel:'채팅', chatShow:'채팅 보기', chatNote:'끄면 다른 사람의 말과 입력 칸이 보이지 않아요.', chatWhy:{ fast:'조금만 천천히 보내 주세요.', word:'쓸 수 없는 말이 있어서 보내지 않았어요.', link:'링크는 보낼 수 없어요.' }, myName:n => `내 이름: ${n}`,
     menu:'메뉴', dress:'옷 바꾸기', rooms:'방 바꾸기', done:'다 골랐어요', moveTo:n => `${n}번 방으로 옮기기`, inRoom:'지금 있는 방이에요', moved:n => `${n}번 방으로 옮겼어요.`, roomsOff:'방 정보를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.', here:(r, n) => `${r}번 방에 ${n}명이 함께 있어요.`, hereAlone:'지금은 혼자 둘러보고 있어요.', how:'둘러보는 방법', hows:['가고 싶은 곳을 누르면 걸어가요. PC에서는 방향키도 돼요.', '누른 채 끌면 둘러보고, 두 손가락이나 휠로 확대해요.', '트리에서는 카드를 쓰고, 성당 안에서는 기도하고 초를 켜요.'], close:'닫기',
-    pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', postCard:'우체통에 카드 넣기', sockEmpty:'이 양말은 비어 있어요. 다른 양말도 살펴볼까요?', sockTitle:'축하해요!', sockFound:'숨겨진 서프라이즈 양말을 찾았어요', sockGift:'산타가 준비한 선물이 있어요',
+    rideCity:'차 타고 도시로', rideVillage:'차 타고 마을로', pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', postCard:'우체통에 카드 넣기', sockEmpty:'이 양말은 비어 있어요. 다른 양말도 살펴볼까요?', sockTitle:'축하해요!', sockFound:'숨겨진 서프라이즈 양말을 찾았어요', sockGift:'산타가 준비한 선물이 있어요',
     rinkHint:'오늘은 산타의 링크 미션! 트리를 한 바퀴 돌듯 금빛 고리를 1번부터 4번까지 지나고 다시 1번으로 돌아오세요. 가로등이나 나무에 세게 부딪혀 넘어지면 처음부터예요', rinkGo:(n, all) => `링크 미션 ${n}/${all}`, rinkFall:'꽈당! 처음부터 다시 해 볼까요?', 
     rinkDoneTitle:'미션 성공!', rinkDone:'넘어지지 않고 링크를 한 바퀴 돌았어요', rinkSock:'트리 뒤쪽 양말 하나가 금빛으로 반짝이기 시작했어요. 찾아가 보세요', rinkBadge:'링크 미션까지 해낸 당신을 위해 산타가 선물을 하나 더 넣어 두었어요', sit:'앉아서 기도하기', light:'초 켜기', ringBell:'종 치기',
     bookBtn:'📖 도감', basketBtn:(k, m) => `🧺 바구니 ${k}/${m}종`, keepFish:'바구니에 담기', basketFull:'바구니가 가득 찼어요. 바구니에서 몇 마리를 살려 주면 더 담을 수 있어요', basketTitle:'물고기 바구니', basketEmpty:'아직 바구니가 비어 있어요. 낚은 물고기를 담아 보세요', basketCount:(n, m) => `${n}/${m}마리`, letGo:'살려주기', letGoAll:'모두 살려주기', letGone:'물고기가 호수로 헤엄쳐 갔어요', kept:'바구니에 담았어요', bookTitle:'얼음 낚시 도감', bookIntro:'이 호수에는 물고기 다섯 종이 살아요. 다섯 종을 모두 바구니에 모아 보세요', inBasket:'🧺 바구니에 있어요', bookBest:n => `가장 큰 ${n} cm`,
@@ -305,7 +305,7 @@ const STR = {
     nickB:['Candle', 'Bell', 'Star', 'Snowflake', 'Tree', 'Wreath', 'Pinecone', 'Holly', 'Organ', 'Lantern', 'Fireplace', 'Taper', 'Snowman', 'Reindeer', 'Starlight', 'Mitten', 'Scarf', 'Window', 'Carol', 'Cocoa'],
     chatHint:'Say hello to the square', chatSend:'Send', chatLabel:'Chat', chatShow:'Show chat', chatNote:'When off, messages and the chat box are hidden.', chatWhy:{ fast:'Please slow down a little.', word:'That message has words that cannot be used, so it was not sent.', link:'Links cannot be sent.' }, myName:n => `Your name: ${n}`,
     menu:'Menu', dress:'Change outfit', rooms:'Change room', done:'Done', moveTo:n => `Move to room ${n}`, inRoom:'You are in this room', moved:n => `You are now in room ${n}.`, roomsOff:'Room details could not be loaded. Please refresh in a moment.', here:(r, n) => n === 1 ? `You are the only one in room ${r}.` : `${n} people are in room ${r}.`, hereAlone:'You are looking around on your own.', how:'How to look around', hows:['Tap where you want to go. Arrow keys work on a computer.', 'Drag to look around. Pinch or scroll to zoom.', 'Write cards at the tree. Pray and light candles inside.'], close:'Close',
-    pickCard:'Write a card', seeTree:'See the cards', postCard:'Post a card', sockEmpty:'This stocking is empty. Try another one?', sockTitle:'Congratulations!', sockFound:'You found the hidden surprise stocking', sockGift:'Santa has a gift for you',
+    rideCity:'Ride to the city', rideVillage:'Ride to the village', pickCard:'Write a card', seeTree:'See the cards', postCard:'Post a card', sockEmpty:'This stocking is empty. Try another one?', sockTitle:'Congratulations!', sockFound:'You found the hidden surprise stocking', sockGift:'Santa has a gift for you',
     rinkHint:"Today is Santa's rink challenge! Circle the tree through the gold rings 1 to 4, then back to ring 1. Crash hard into a lamp or tree and you start over", rinkGo:(n, all) => `Rink challenge ${n}/${all}`, rinkFall:'Whoops! Want to try again from the start?',
     rinkDoneTitle:'You did it!', rinkDone:'You skated a full lap without falling', rinkSock:'A stocking behind the tree has started to glow gold. Go and find it', rinkBadge:'For finishing the rink challenge, Santa tucked in one more gift for you', sit:'Sit and pray', light:'Light a candle', ringBell:'Ring the bell',
     bookBtn:'📖 Fish book', basketBtn:(k, m) => `🧺 Basket ${k}/${m} kinds`, keepFish:'Put in basket', basketFull:'Your basket is full. Let some fish go to make room', basketTitle:'Fish basket', basketEmpty:'Your basket is empty. Put the fish you catch in here', basketCount:(n, m) => `${n}/${m} fish`, letGo:'Let go', letGoAll:'Let them all go', letGone:'The fish swam back into the lake', kept:'Into the basket', bookTitle:'Ice fishing book', bookIntro:'Five kinds of fish live in this lake. Try to gather all five in your basket', inBasket:'🧺 In your basket', bookBest:n => `Biggest ${n} cm`,
@@ -334,7 +334,7 @@ const STR = {
     nickB:['Ngọn nến', 'Tiếng chuông', 'Ngôi sao', 'Bông tuyết', 'Cây thông', 'Vòng hoa', 'Quả thông', 'Lá nhựa ruồi', 'Đàn organ', 'Đèn lồng', 'Lò sưởi', 'Cây nến', 'Người tuyết', 'Tuần lộc', 'Ánh sao', 'Đôi găng', 'Khăn quàng', 'Ô cửa sổ', 'Khúc ca Noel', 'Ly ca cao'], nick:(a, b) => `${b} ${a}`,
     chatHint:'Hãy gửi một lời chào', chatSend:'Gửi', chatLabel:'Trò chuyện', chatShow:'Hiện trò chuyện', chatNote:'Khi tắt, bạn sẽ không thấy lời của người khác và ô nhập.', chatWhy:{ fast:'Vui lòng gửi chậm lại một chút.', word:'Tin nhắn có từ không được phép nên chưa gửi.', link:'Không thể gửi đường link.' }, myName:n => `Tên của bạn: ${n}`,
     menu:'Menu', dress:'Đổi trang phục', rooms:'Đổi phòng', done:'Xong', moveTo:n => `Chuyển sang phòng ${n}`, inRoom:'Bạn đang ở phòng này', moved:n => `Đã chuyển sang phòng ${n}.`, roomsOff:'Không tải được thông tin phòng. Vui lòng làm mới sau ít phút.', here:(r, n) => n === 1 ? `Bạn đang ở một mình trong phòng ${r}.` : `Phòng ${r} đang có ${n} người.`, hereAlone:'Bạn đang dạo một mình.', how:'Cách dạo quanh', hows:['Chạm vào nơi muốn đến để đi tới đó. Trên máy tính có thể dùng phím mũi tên.', 'Nhấn giữ rồi kéo để nhìn xung quanh. Dùng hai ngón tay hoặc con lăn để phóng to.', 'Viết thiệp ở cây thông. Vào trong nhà thờ để cầu nguyện và thắp nến.'], close:'Đóng',
-    pickCard:'Viết thiệp', seeTree:'Xem thiệp trên cây', postCard:'Bỏ thiệp vào hòm thư', sockEmpty:'Chiếc tất này trống. Thử xem những chiếc khác nhé?', sockTitle:'Chúc mừng!', sockFound:'Bạn đã tìm thấy chiếc tất bất ngờ được giấu kín', sockGift:'Ông già Noel đã chuẩn bị một món quà cho bạn',
+    rideCity:'Đi xe vào thành phố', rideVillage:'Đi xe về làng', pickCard:'Viết thiệp', seeTree:'Xem thiệp trên cây', postCard:'Bỏ thiệp vào hòm thư', sockEmpty:'Chiếc tất này trống. Thử xem những chiếc khác nhé?', sockTitle:'Chúc mừng!', sockFound:'Bạn đã tìm thấy chiếc tất bất ngờ được giấu kín', sockGift:'Ông già Noel đã chuẩn bị một món quà cho bạn',
     rinkHint:'Hôm nay có thử thách sân băng của Ông già Noel! Hãy đi qua các vòng vàng từ số 1 đến số 4 như vòng quanh cây thông, rồi quay lại số 1. Nếu va mạnh vào cột đèn hay cái cây mà ngã thì phải làm lại từ đầu', rinkGo:(n, all) => `Thử thách sân băng ${n}/${all}`, rinkFall:'Ối! Thử lại từ đầu nhé?',
     rinkDoneTitle:'Thành công!', rinkDone:'Bạn đã trượt hết một vòng mà không bị ngã', rinkSock:'Một chiếc tất phía sau cây thông bắt đầu lấp lánh ánh vàng. Hãy đến tìm nhé', rinkBadge:'Vì bạn đã hoàn thành cả thử thách sân băng, Ông già Noel đã để thêm một món quà nữa', sit:'Ngồi cầu nguyện', light:'Thắp nến', ringBell:'Đánh chuông',
     bookBtn:'📖 Sổ cá', basketBtn:(k, m) => `🧺 Giỏ ${k}/${m} loài`, keepFish:'Bỏ vào giỏ', basketFull:'Giỏ đã đầy. Hãy thả bớt vài con cá để có thêm chỗ', basketTitle:'Giỏ cá', basketEmpty:'Giỏ vẫn còn trống. Hãy bỏ cá bạn câu được vào đây', basketCount:(n, m) => `${n}/${m} con`, letGo:'Thả về hồ', letGoAll:'Thả hết về hồ', letGone:'Chú cá đã bơi về hồ', kept:'Đã bỏ vào giỏ', bookTitle:'Sổ cá trên băng', bookIntro:'Hồ này có năm loài cá. Hãy gom đủ cả năm loài vào giỏ nhé', inBasket:'🧺 Đã có trong giỏ', bookBest:n => `Lớn nhất ${n} cm`,
@@ -768,6 +768,17 @@ const trailX = z => { const t = clamp((z - VIL.z1)/(TRAIL.z1 - VIL.z1), 0, 1); r
 const CITY = { x0:-40, x1:36, z0:TRAIL.z1, z1:410 };
 // 도시 안(2단계): 아이스링크 타원(가운데 RX, RZ, 반지름 RA, RB), 큰 트리 TX, TZ, 운하 CAN(z 범위), 아치 다리 BRG([가운데 x, 반폭]). 다리 위 바닥 높이 brH
 const CITYP = { RX:-7, RZ:356, RA:11, RB:6.5, TX:-7, TZ:376, CAN:{ z0:392.5, z1:397.5 }, BRG:[[-7, 2.3], [22, 1.7]] };
+// 차 타기(12-25 셋째, 3단계): 마을 끝 정류장(0)과 도시 입구 정류장(1). 차는 가는 방향의 오른쪽 차로(TRAIL.road ± lane)로 달린다.
+// 15초(가속·감속 2.5초씩, 가장 빠를 때 약 20m/s). 자리·내리는 곳은 서버 room.js의 STOPS·EXIT와 같게
+const roadAt = z => trailX(z) + TRAIL.road;
+const RIDE = { ms:15000, ta:2.5, lane:1.4, stops:[{ z:VIL.z1 + 6, dir:1 }, { z:339, dir:-1 }] };
+RIDE.stops.forEach(s => { s.x = roadAt(s.z) - s.dir*RIDE.lane; s.ry = s.dir > 0 ? 0 : PI; s.sign = [roadAt(s.z) + 3.0, s.z + 2.4]; });
+RIDE.exit = [[roadAt(339) - RIDE.lane - 1.9, 341], [roadAt(VIL.z1 + 6) + RIDE.lane + 1.5, VIL.z1 + 3.5]];   // k번에서 타면 내리는 곳(차 옆 인도 쪽)
+function rideAt(k, t){
+  const A = RIDE.stops[k], B = RIDE.stops[1 - k], L = Math.abs(B.z - A.z), T = RIDE.ms/1000, ta = RIDE.ta, v = L/(T - ta), u = clamp(t, 0, T);
+  const d = u < ta ? v*u*u/(2*ta) : u > T - ta ? L - v*(T - u)**2/(2*ta) : v*(u - ta/2), z = A.z + A.dir*d, x = roadAt(z) - A.dir*RIDE.lane, x2 = roadAt(z + A.dir*0.6) - A.dir*RIDE.lane;
+  return { x, z, ry:Math.atan2(x2 - x, A.dir*0.6), v:u < ta ? v*u/ta : u > T - ta ? v*(T - u)/ta : v, done:t >= T };
+}
 const onBrg = (x, z, m) => z > CITYP.CAN.z0 - 1.2 && z < CITYP.CAN.z1 + 1.2 && CITYP.BRG.some(([bx, hw]) => Math.abs(x - bx) < hw + m);
 const brH = z => 0.1 + 0.62*Math.sin(PI*clamp((z - CITYP.CAN.z0 + 1.2)/(CITYP.CAN.z1 - CITYP.CAN.z0 + 2.4), 0, 1));
 const PLACES = {
@@ -1848,6 +1859,32 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     P.wet = (x, z) => (z > CAN.z0 - 0.4 && z < CAN.z1 + 0.4 && !onBrg(x, z, 0)) || w0(x, z);
     P.ice = (x, z) => i0(x, z) || (z > 340 && ((x - RX)/RA)**2 + ((z - RZ)/RB)**2 < 0.9);
   }
+  // 차(3단계): 지붕 없는 빨간 옛날 자동차라 탄 사람의 머리와 어깨가 보인다. 트렁크에 작은 트리, 앞에 화환. 정류장마다 한 대씩 서 있고 타면 그 차가 달린다
+  { const car = new T.Group(), B = new Batch(plainM), L = new Batch(litM, true), RED = '#c8322e', DK = '#8a2222', CHR = '#d9dde8', TYRE = '#24252e', WD = '#5a3324', gl = [];
+    B.add(box(1.62, 0.42, 3.4), 0, 0.22, 0, RED); B.add(box(1.66, 0.08, 3.3), 0, 0.2, 0, DK);
+    B.add(box(1.42, 0.24, 1.15), 0, 0.64, 1.08, RED); B.add(box(1.0, 0.04, 0.6), 0.1, 0.88, 1.0, SNOW);
+    B.add(box(1.5, 0.3, 0.85), 0, 0.64, -1.24, RED); 
+    [-0.79, 0.79].forEach(x => B.add(box(0.08, 0.26, 1.45), x, 0.64, -0.2, RED));
+    B.add(box(0.9, 0.36, 0.06), 0, 0.26, 1.71, CHR); [1.74, -1.74].forEach(z => B.add(box(1.72, 0.12, 0.14), 0, 0.18, z, CHR));
+    B.add(new T.TorusGeometry(0.2, 0.055, 6, 14), 0, 0.68, 1.69, '#2c6e44'); B.add(box(0.16, 0.1, 0.05), 0, 0.82, 1.72, '#d23c34');
+    [-0.55, 0.55].forEach(x => { B.add(new T.CylinderGeometry(0.14, 0.14, 0.12, 10).rotateX(PI/2), x, 0.62, 1.66, CHR); L.add(new T.CircleGeometry(0.11, 10), x, 0.62, 1.73, '#fff2c0'); gl.push([x, 0.62, 1.85, 1.2, '#ffe6a6', 0.5]);
+      L.add(box(0.2, 0.1, 0.04), x*1.1, 0.5, -1.73, '#ff4a3a'); gl.push([x*1.1, 0.55, -1.8, 0.6, '#ff4a3a', 0.4]); });
+    B.add(box(1.36, 0.22, 0.2), 0, 0.68, 0.45, WD); B.add(box(1.3, 0.3, 0.03), 0, 0.88, 0.52, '#6f8fbf', { rx:-0.3 }); B.add(box(1.42, 0.05, 0.06), 0, 1.27, 0.43, CHR);
+    B.add(new T.TorusGeometry(0.15, 0.03, 5, 12), 0.36, 0.98, 0.3, '#2a2420', { rx:-0.9 });
+    B.add(box(1.3, 0.16, 0.6), 0, 0.42, -0.38, WD); B.add(box(1.3, 0.6, 0.16), 0, 0.42, -0.72, WD);
+    [[-0.74, 1.12], [0.74, 1.12], [-0.74, -1.12], [0.74, -1.12]].forEach(([x, z]) => { B.add(new T.CylinderGeometry(0.42, 0.42, 0.3, 12, 1, false, 0, PI).rotateZ(PI/2), x, 0.33, z, DK);
+      B.add(new T.CylinderGeometry(0.33, 0.33, 0.24, 14).rotateZ(PI/2), x*1.06, 0.33, z, TYRE); B.add(new T.CylinderGeometry(0.15, 0.15, 0.26, 10).rotateZ(PI/2), x*1.06, 0.33, z, CHR); });
+    B.add(new T.TorusGeometry(0.26, 0.09, 6, 14), 0, 0.62, -1.82, TYRE);
+    B.add(new T.ConeGeometry(0.34, 0.85, 7).translate(0, 0.42, 0), 0, 0.95, -1.28, '#2f6b4c'); B.add(new T.ConeGeometry(0.22, 0.3, 7).translate(0, 0.15, 0), 0, 1.5, -1.28, SNOW);
+    for (let i = 0; i < 9; i++){ const a = i*2.3, y = 1.05 + i*0.07, r = 0.3 - i*0.028; gl.push([Math.cos(a)*r, y, -1.28 + Math.sin(a)*r, 0.28, TBULB[i % 5], 0.4]); }
+    B.mesh(car, false); L.mesh(car, false); glowPoints(gl, car); car.traverse(m => { if (m.isMesh){ m.castShadow = false; m.userData.cast = false; } });
+    P.car = car;
+    RIDE.stops.forEach((st, k) => { const Zn = k ? CTn : TZn[0], c = car.clone(); c.position.set(st.x, 0, st.z); c.rotation.y = st.ry; Zn.g.add(c); st.parked = c;
+      OB.push({ x:st.x, z:st.z, w:1.8, d:3.8, ry:st.ry }); TALL.push({ x:st.x, z:st.z, r:1.9, top:1.6 });
+      const [sx, sz] = st.sign; Zn.B.add(cyl(0.05, 0.05, 2.3, 6), sx, 0, sz, '#3a3f58'); Zn.B.add(new T.CylinderGeometry(0.36, 0.36, 0.05, 18).rotateX(PI/2), sx, 2.2, sz, '#3f6fd0');   // 정류장 표지: 파란 둥근 판에 흰 차 모양
+      Zn.L.add(box(0.36, 0.1, 0.02), sx, 2.11, sz + 0.03, '#ffffff'); Zn.L.add(box(0.2, 0.09, 0.02), sx, 2.21, sz + 0.03, '#ffffff'); [-0.11, 0.11].forEach(o => Zn.L.add(new T.CircleGeometry(0.045, 8), sx + o, 2.1, sz + 0.045, '#ffffff'));
+      Zn.B.add(box(0.4, 0.08, 0.5), sx, 2.47, sz, SNOW); OB.push({ x:sx, z:sz, r:0.15 }); Zn.glows.push([sx, 2.2, sz + 0.2, 1.2, '#7fa6ff', 0.25]); });
+  }
   ZONES.forEach(o => { if (o.H) o.H.mesh(o.g).castShadow = false; o.B.mesh(o.g).castShadow = false; o.S.mesh(o.g).castShadow = false; o.L.mesh(o.g, false).userData.cast = false; glowPoints(o.glows, o.g); pools(o.pool, o.g); });   // 그림자는 길에 들어서면 updateZones가 켠다
 
   mist(-3, 4, [[57, 4.5, 0.22], [72, 7, 0.38], [94, 10, 0.42]], G, '#7f8fc4');   // 숲 밑동을 감싸는 옅은 안개(먼 것이 더 흐려 보이게)
@@ -2148,7 +2185,7 @@ const _v = new V3(), _q = new Q(), _e = new T.Euler();
 const floorAt = (at, x, z) => PLACES[at].floor ? PLACES[at].floor(x, z) : 0;
 function animateAvatar(av, dt){
   const pose = POSES[av.pose] || POSES.stand, k = 1 - Math.exp(-10*dt), sw = Math.sin(av.walkPhase)*av.moveAmp;
-  av.breath += dt; const H = av.holder.position; H.y += (floorAt(av === me ? place : av.place, H.x, H.z) - H.y)*(1 - Math.exp(-14*dt));   // 계단
+  av.breath += dt; const H = av.holder.position; H.y += (floorAt(av === me ? place : av.place, H.x, H.z) + (av.lift || 0) - H.y)*(1 - Math.exp(-14*dt));   // 계단
   av.shadow.visible = av.pose !== 'sit' && av.pose !== 'pray';   // 앉으면 의자 밑으로 비쳐 얼룩처럼 보인다
   _v.set(pose.p[0], pose.p[1] + Math.abs(Math.cos(av.walkPhase))*0.028*av.moveAmp, pose.p[2]);
   av.char.position.lerp(_v, k); av.char.quaternion.slerp(pose.q, k);
@@ -2623,7 +2660,8 @@ function update(dt){
   }
   me.moveAmp += ((stride ? 1 : 0) - me.moveAmp)*(1 - Math.exp(-10*dt));
   me.walkPhase += dt*12.5*me.moveAmp*(glide.on ? 0.5 : 1);   // 얼음에서는 길게 밀며 나간다
-  me.pose = myPose(); ring.visible = mode !== 'pray' && mode !== 'photo';
+  if (mode === 'car' && ride) updateRide();
+  me.pose = mode === 'car' ? 'sit' : myPose(); ring.visible = mode !== 'pray' && mode !== 'photo' && mode !== 'car';
   updateQuiet(dt); updateEnv(dt); netTick(dt);
   animateAvatar(me, dt);
   if (bumpT > 0){ bumpT = Math.max(0, bumpT - dt); me.char.rotateZ(Math.sin(bumpT*26)*bumpT*0.45); me.char.rotateX(-bumpT*0.25); }   // 부딪혀 비틀
@@ -2643,6 +2681,7 @@ const SPOTS = [
   { key:() => 'ringBell', on:() => place === 'plaza' && inRect(CATH.belfry, me.holder.position.x, me.holder.position.z), at:() => [CATH.tower.x, CATH.tower.by + 3.2, CATH.tower.z], act:() => ringBell(true) },
   { key:() => fishing.has() ? 'dropRod' : 'takeRod', on:() => place === 'plaza' && distTo(PLACES.plaza.fish.rack.x, PLACES.plaza.fish.rack.z) < 2.4, at:() => [PLACES.plaza.fish.rack.x, 1.7, PLACES.plaza.fish.rack.z], act:() => fishing.goRack() },
   { key:() => 'castLine', on(){ this.hole = fishing.near(); return !!this.hole; }, at(){ return [this.hole.x, 0.9, this.hole.z]; }, act(){ fishing.goHole(this.hole); } },
+  ...RIDE.stops.map((st, k) => ({ key:() => k ? 'rideVillage' : 'rideCity', on:() => place === 'plaza' && distTo(st.x, st.z) < 4.2, at:() => [st.x, 2.0, st.z], act:() => startRide(k) })),
   { key:() => 'light', on:() => place === 'nave' && distTo(PLACES.nave.stand.x, PLACES.nave.stand.z) < 3.4, at:() => [PLACES.nave.stand.x, 1.75, PLACES.nave.stand.z], act:goCandle },
   { key:() => 'sit', on(){ const s = place === 'nave' && freeSeat(me.holder.position.x, me.holder.position.z); this.seat = s; return s && distTo(s.x, s.z) < 1.5; }, at(){ return [this.seat.x, 1.55, this.seat.z]; }, act(){ goSeat(this.seat); } },
 ];
@@ -2654,6 +2693,30 @@ function ringBell(mine){
   if (mine){ wakeSound(); netSend({ t:'bell' }); }
   const far = Math.hypot(me.holder.position.x - CATH.tower.x, me.holder.position.z - CATH.tower.z), hush = mode === 'pray' || mode === 'sit';
   if (band && soundOn && !bench && !(hush && !hymn) && actx.state === 'running') band.toll(hush ? 0.12 : clamp(0.36 - far*0.004, 0.14, 0.36), place === 'nave');
+}
+// 차 타기(3단계): 정류장 버튼을 누르면 서 있던 차에 타고 15초 만에 다른 정류장으로. 같은 방 사람들도 서버가 전한 ride로 같은 길을 그린다
+let ride = null; const parkedUse = [0, 0];
+const parkShow = () => RIDE.stops.forEach((st, k) => { if (st.parked) st.parked.visible = parkedUse[k] === 0; });
+function rideCar(k){ const c = PLACES.plaza.car.clone(); scene.add(c); parkedUse[k]++; parkShow(); return c; }
+function dropCar(k, c){ scene.remove(c); parkedUse[k] = Math.max(0, parkedUse[k] - 1); parkShow(); }
+function seatIn(av, r){ const c = Math.cos(r.ry), s = Math.sin(r.ry); av.holder.position.set(r.x - s*0.4, av.holder.position.y, r.z - c*0.4); av.holder.rotation.y = r.ry; av.pose = 'sit'; av.moveAmp = 0; av.lift = 0.26; }   // lift: 차 의자 높이만큼 올려 앉힌다
+function startRide(k){
+  if (mode !== 'walk' || ride) return; path = null; arrive = null; glide.x = glide.z = 0;
+  mode = 'car'; ride = { k, t0:real(), car:rideCar(k) }; turned = RIDE.stops[k].dir > 0 ? 1 : 0; viewGoal = [turned ? PI : 0, pitch, zoom];   // 가는 쪽을 보며. 시각은 실제 시계라 남의 화면과 같은 자리
+  if (net.id) netSend({ t:'ride', d:k }); wakeSound();
+}
+function updateRide(){
+  const r = rideAt(ride.k, real() - ride.t0); ride.car.position.set(r.x, 0, r.z); ride.car.rotation.y = r.ry; seatIn(me, r);
+  if (r.done) endRide();
+}
+function endRide(){
+  if (!ride) return; const [x, z] = RIDE.exit[ride.k], ry = RIDE.stops[1 - ride.k].ry; dropCar(ride.k, ride.car); ride = null; mode = 'walk';
+  me.holder.position.set(x, 0, z); me.holder.rotation.y = ry; me.lift = 0; net.sent = null;
+}
+function remoteRide(av, k){ const n = av.net; if (n.ride) dropCar(n.ride.k, n.ride.car); n.ride = { k, t0:real() - net.rtt/2, car:rideCar(k) }; n.path = n.v = null; }
+function updateRemoteRide(av){
+  const n = av.net, r = rideAt(n.ride.k, real() - n.ride.t0); n.ride.car.position.set(r.x, 0, r.z); n.ride.car.rotation.y = r.ry; seatIn(av, r);
+  if (r.done){ const k = n.ride.k, [x, z] = RIDE.exit[k]; dropCar(k, n.ride.car); n.ride = null; Object.assign(n, { x, z, ry:RIDE.stops[1 - k].ry, at:real(), path:null, v:null }); av.holder.position.set(x, 0, z); av.pose = 'stand'; av.lift = 0; }
 }
 function updateSpots(){
   const idle = entered && !fade && !debugCam && !uiOpen && mode === 'walk'; if (menuBtn.hidden === idle) menuBtn.hidden = !idle;
@@ -2675,10 +2738,11 @@ function freeSeat(x, z){ let b = null, bd = 1e9; PLACES.nave.seats.forEach((s, i
 function goSeat(s){ walkTo(s.x, s.front, false, () => { if (distTo(s.x, s.front) > 0.5) return; if (taken.has(PLACES.nave.seats.indexOf(s))) toast(tr('seatTaken')); else sitDown(s); }); }
 function sitDown(s){ seat = s; mode = 'sit'; path = null; openPray(); }
 function standUp(){ if (!seat) return; const s = seat; resetMode(); me.holder.position.set(s.x, 0, s.front); }
-const myPose = () => mode === 'walk' || mode === 'photo' ? 'stand' : mode;   // fish는 서버가 낚시터 안에서만 받아 준다(room.js FISHING)
+const myPose = () => mode === 'walk' || mode === 'photo' || mode === 'car' ? 'stand' : mode;   // 차에 탄 것은 서버에 ride로 알린다   // fish는 서버가 낚시터 안에서만 받아 준다(room.js FISHING)
 function resetMode(){
   if (prayer) endPrayer();
   if (mode === 'fish') fishing.end();
+  if (mode === 'car') endRide();
   mode = 'walk'; seat = null; lighting = null; viewGoal = null;
   if (view0){ [yaw, pitch, zoom] = view0; view0 = null; }
 }
@@ -3163,7 +3227,7 @@ function netTick(dt){
   if (dt > 0){ const far = Math.hypot(p.x - net.px, p.z - net.pz) > 1, k = 1 - Math.exp(-20*dt); net.vx = far ? 0 : net.vx + ((p.x - net.px)/dt - net.vx)*k; net.vz = far ? 0 : net.vz + ((p.z - net.pz)/dt - net.vz)*k; } net.px = p.x; net.pz = p.z;
   if (!net.id) return; net.gap += dt;
   const want = seat ? PLACES.nave.seats.indexOf(seat) : null, pose = myPose();
-  if (!seat && net.seat === null && net.gap >= 0.12){
+  if (!seat && net.seat === null && net.gap >= 0.12 && mode !== 'car'){
     const sp = Math.hypot(net.vx, net.vz), kind = path && path.length && !glide.on ? 'path' + pathNo : (me.moveAmp > 0.3 || glide.on) && sp > 0.3 ? 'keys' : 'still', dir = Math.atan2(net.vx, net.vz);   // 얼음 위는 길 대신 속도로 보낸다
     if (!s || s.place !== place || s.kind !== kind || (kind === 'keys' && (net.gap > 1 || Math.abs(wrapAng(dir - s.dir)) > 0.22 || Math.abs(sp - s.sp) > 0.4)) || (kind === 'still' && (Math.hypot(p.x - s.x, p.z - s.z) > 0.03 || (net.gap > 0.3 && Math.abs(wrapAng(me.holder.rotation.y - s.ry)) > 0.1)))){
       netSend(myMove(kind === 'still')); net.sent = { place, kind, dir, sp, x:p.x, z:p.z, ry:me.holder.rotation.y }; net.gap = 0;
@@ -3192,13 +3256,14 @@ function netMessage(raw){
   else if (m.t === 'outfit'){ if (av) dressAvatar(av, { scarf:m.scarf, body:m.body }); }
   else if (m.t === 'state' && av) remotePose(av, m.pose);
   else if (m.t === 'bell' && av) ringBell(false);
+  else if (m.t === 'ride' && av && (m.d === 0 || m.d === 1)) remoteRide(av, m.d);
 }
 function addRemote(p){
   if (!p || typeof p.id !== 'string' || byId(p.id) || others.length >= 60) return;
   const av = createAvatar({ scarf:p.scarf, body:p.body }); av.net = { id:p.id, nick:okNick(p.nick), x:0, z:0, ry:0, at:0, path:null, v:null, seat:null }; others.push(av);
   remoteMove(av, p); remoteSeat(av, p.seat); if (p.pose === 'pray' || p.pose === 'light' || p.pose === 'fish') av.pose = p.pose; const g = remoteGoal(av); av.holder.position.set(g.x, 0, g.z); av.holder.rotation.y = g.ry;
 }
-function dropRemote(av){ if (av.bubble) av.bubble.remove(); if (av.tag) av.tag.remove(); removeAvatar(av); others.splice(others.indexOf(av), 1); retake(); }
+function dropRemote(av){ if (av.net && av.net.ride) dropCar(av.net.ride.k, av.net.ride.car); if (av.bubble) av.bubble.remove(); if (av.tag) av.tag.remove(); removeAvatar(av); others.splice(others.indexOf(av), 1); retake(); }
 function remoteMove(av, m){
   const at = AT[m.p], n = av.net; if (!at || !okAt(at, m.x, m.z)) return;
   n.x = m.x; n.z = m.z; if (Number.isFinite(m.ry)) n.ry = wrapAng(m.ry); n.at = real() - net.rtt/2 - (Number.isFinite(m.age) ? clamp(m.age, 0, 6e5)/1000 : 0); n.path = n.v = null;
@@ -3225,6 +3290,7 @@ function remoteGoal(av){
   return _g;
 }
 function updateRemote(av, dt){
+  if (av.net.ride) return updateRemoteRide(av);
   const h = av.holder.position, g = remoteGoal(av), dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz), k = 1 - Math.exp(-11*dt);
   if (d > 3){ h.x = g.x; h.z = g.z; } else { h.x += dx*k; h.z += dz*k; }
   av.holder.rotation.y = angLerp(av.holder.rotation.y, g.ry, k);
@@ -3697,7 +3763,7 @@ window.__gameDebug = {
     if (n) out.push({ id:o.id, mat:o.material.type, n, verts:a.count }); }); return out; },
   state:() => ({ place, x:+me.holder.position.x.toFixed(2), z:+me.holder.position.z.toFixed(2), ry:+me.holder.rotation.y.toFixed(2), pose:me.pose, mode, dim:+dim.toFixed(2), panel:uiOpen, lit:litNow, body:me.look.body, scarf:me.look.scarf, walking:!!path, quality, others:others.length, yaw:+yaw.toFixed(2), pitch:+pitch.toFixed(2), moveAmp:+me.moveAmp.toFixed(2), zoom:+zoom.toFixed(2), fading:!!fade, walkable:walkable(me.holder.position.x, me.holder.position.z), calls:renderer.info.render.calls, tris:renderer.info.render.triangles }),
   // 화면 갱신을 기다리지 않고 게임 시간을 직접 진행
-  step(sec, dt = 1/30){ for (let t = 0; t < sec; t += dt) update(dt); draw(); return this.state(); },
+  step(sec, dt = 1/30){ if (ride) ride.t0 -= sec; others.forEach(a => { if (a.net && a.net.ride) a.net.ride.t0 -= sec; }); for (let t = 0; t < sec; t += dt) update(dt); draw(); return this.state(); },   // 차는 실제 시계로 가므로 같이 앞당긴다
   look(yaw, pitch, dist){ debugCam = yaw == null ? null : { yaw, pitch, dist }; return this.step(0.05); },   // look(null)이면 원래 카메라
   pose(name, yaw, pitch, dist){ if (!POSES[name]) return Object.keys(POSES); me.pose = name; if (yaw != null) debugCam = { yaw, pitch, dist }; return this.step(1.5); },
   walk(amp, phase){ me.moveAmp = amp; me.walkPhase = phase; for (let i = 0; i < 20; i++){ me.moveAmp = amp; animateAvatar(me, 0.05); } updateCamera(0); draw(); },
@@ -3710,6 +3776,7 @@ window.__gameDebug = {
   view(y, p){ yaw = y; if (p != null) pitch = p; return this.step(0.05); },   // 끌어서 돌린 것처럼
   zoom(z){ setZoom(z); return this.step(0.05); },
   sit(i = 0){ sitDown(PLACES.nave.seats[i]); return this.step(1.5); }, skip(ms){ timeShift += ms; },   // skip: 기도 시간을 앞당긴다
+  ride:k => { startRide(k); return !!ride; }, rideInfo:() => ({ stops:RIDE.stops.map(s => [r2(s.x), s.z]), exit:RIDE.exit.map(e => e.map(r2)), ride:!!ride }),
   candle:() => goCandle(), slide:(vx, vz) => { glide.x = vx; glide.z = vz; return true; }, rink:v => rink.set(v), rinkInfo:() => rink.info(), fish:() => fishing.info(), fishGive:() => fishing.give(), fishBite:() => fishing.bite(), otherPose:(i, pose) => { const av = others[i]; if (av) av.pose = pose; return !!av; }, sock:i => { const k = PLACES.plaza.socks[i]; goSock(k); return k.surprise; }, tree:() => goTree(), write:() => openWriter(), art:cardArt, cardImage,
   bots(n, at){ setBots(n, at); return this.step(0.05); }, lite(n){ setQuality(n); return this.step(0.05); }, bench:() => (bench ? { i:bench.i, done:bench.done, out:bench.out } : startBench()),
   // 한 장면을 계산하고 그리는 데 걸리는 시간(ms). 화면 갱신 속도와 상관없이 잰다
