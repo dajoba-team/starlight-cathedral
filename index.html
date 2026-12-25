@@ -51,6 +51,17 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 #toast.on{opacity:1}
 #rinkHud{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(22px,env(safe-area-inset-top));padding:8px 14px;border-radius:12px;background:rgba(19,26,56,.85);color:#ffe2a6;font-size:15px;font-weight:700;opacity:0;transition:opacity .4s;pointer-events:none}
 #rinkHud.on{opacity:1}
+#fishHud{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(22px,env(safe-area-inset-top));padding:8px 14px;border-radius:12px;background:rgba(19,26,56,.85);color:#cfe0ff;font-size:15px;font-weight:700;opacity:0;transition:opacity .4s;pointer-events:none}
+#fishHud.on{opacity:1}
+#fishBar{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+#fishBar[hidden]{display:none}
+#fishBar p{position:fixed;left:0;right:0;top:max(74px,calc(env(safe-area-inset-top) + 60px));width:fit-content;max-width:86vw;margin:0 auto;padding:7px 14px;border-radius:12px;background:rgba(19,26,56,.8);color:var(--ink);font-size:15px;text-align:center}   /* 안내는 위에: 아래쪽 구멍과 찌를 가리지 않게 */
+#fishBar p:empty{display:none}
+#fishBar .spot{position:static;pointer-events:auto}
+#fishBar.bite p{color:#ffe2a6;font-weight:700}
+#fishBar.bite .spot{background:#c2402f;border-color:#ffd98a;color:#fff;font-weight:700;font-size:18px;padding:12px 34px;animation:fishPulse .45s infinite alternate}
+@keyframes fishPulse{to{transform:scale(1.1)}}
+.fishPic{display:block;width:240px;max-width:70%;height:auto;margin:0 auto 4px}
 .gift{font-size:56px;line-height:1;margin:4px 0 8px;animation:giftPop .7s cubic-bezier(.3,1.6,.5,1) both}#panel .giftMsg{font-size:18px;font-weight:700;color:#ffd98a}
 @keyframes giftPop{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
 #merry{position:fixed;left:16px;right:16px;top:max(15vh,86px);text-align:center;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity 1.4s,transform 1.4s;text-shadow:0 2px 18px #0b1026,0 0 4px #0b1026}
@@ -214,6 +225,8 @@ a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none
 <div id="flash"></div>
 <div id="toast" role="status"></div>
 <div id="rinkHud" aria-live="polite"></div>
+<div id="fishHud"></div>
+<div id="fishBar" hidden><p aria-live="polite"></p><button type="button" class="spot"></button></div>
 <div id="merry" role="status"><b></b><span></span></div>
 <h1 id="brand" hidden></h1>
 <div id="panel" hidden></div>
@@ -253,6 +266,7 @@ const STR = {
     pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', postCard:'우체통에 카드 넣기', sockEmpty:'이 양말은 비어 있어요. 다른 양말도 살펴볼까요?', sockTitle:'축하해요!', sockFound:'숨겨진 서프라이즈 양말을 찾았어요', sockGift:'산타가 준비한 선물이 있어요',
     rinkHint:'오늘은 산타의 링크 미션! 트리를 한 바퀴 돌듯 금빛 고리를 1번부터 4번까지 지나고 다시 1번으로 돌아오세요. 가로등이나 나무에 세게 부딪혀 넘어지면 처음부터예요', rinkGo:(n, all) => `링크 미션 ${n}/${all}`, rinkFall:'꽈당! 처음부터 다시 해 볼까요?', 
     rinkDoneTitle:'미션 성공!', rinkDone:'넘어지지 않고 링크를 한 바퀴 돌았어요', rinkSock:'트리 뒤쪽 양말 하나가 금빛으로 반짝이기 시작했어요. 찾아가 보세요', rinkBadge:'링크 미션까지 해낸 당신을 위해 산타가 선물을 하나 더 넣어 두었어요', sit:'앉아서 기도하기', light:'초 켜기', ringBell:'종 치기',
+    takeRod:'낚싯대 집기', dropRod:'낚싯대 내려놓기', castLine:'낚싯대 넣기', rodHint:'얼음 구멍 가까이 가서 낚싯대를 넣어 보세요', needRod:'호숫가 걸이에서 낚싯대를 먼저 가져오세요', rodBack:'낚싯대는 호숫가 걸이에 돌려 두었어요', fishWait:'찌를 보며 기다려요. 쑥 들어가면 눌러서 당기세요', fishBite:'지금이에요! 당기세요!', fishPull:'당기기', fishStop:'그만하기', fishEarly:'너무 일찍 당겼어요. 조금 더 기다려 보세요', fishMiss:'물고기가 미끼만 먹고 달아났어요', fishGot:'낚았어요!', fishNew:'도감에 새로 올렸어요', fishBook:(n, m) => `얼음 낚시 도감 ${n}/${m}`, fishRelease:'놓아주기', fishDoneTitle:'도감 완성!', fishDone:'호수에 사는 물고기 다섯 종을 모두 만났어요. 별빛 물고기까지 찾아낸 당신은 얼음 낚시 명인이에요', fishKinds:['빙어', '송어', '산천어', '무지개송어', '별빛 물고기'], fishAbout:['겨울 얼음 밑에 무리 지어 사는 작은 은빛 물고기', '차가운 물을 좋아하는 점박이 물고기', '맑은 산골 물에서 내려온 물고기', '몸에 무지갯빛 띠가 흐르는 물고기', '별빛을 머금은 신비한 물고기. 아주 드물게 나타나요'],
     prayTitle:'기도하기', prayTime:'얼마나 머무를까요?', min:n => `${n}분`, free:'자유롭게', intent:'기도 지향 (선택)', intentHint:'누구를 위해, 무엇을 위해', intentNote:'이 기기에만 저장되고 어디에도 보내지 않아요.', reading:'짧은 글 함께 보기', prayStart:'기도 시작', standUp:'일어나기',
     left:t => `${t} 남음`, passed:t => `${t}째`, finish:'마치기', peace:'평화를 빕니다', peaceSub:'오늘 품은 마음이 오래 따뜻하기를.', stay:'조금 더 앉아 있기', toCard:'카드 쓰러 가기', toPlaza:'광장으로 돌아가기',
     lit:n => n ? `초를 켰어요. 오늘 함께 켠 초 ${n.toLocaleString('ko')}개` : '초를 켰어요.',
@@ -281,6 +295,7 @@ const STR = {
     pickCard:'Write a card', seeTree:'See the cards', postCard:'Post a card', sockEmpty:'This stocking is empty. Try another one?', sockTitle:'Congratulations!', sockFound:'You found the hidden surprise stocking', sockGift:'Santa has a gift for you',
     rinkHint:"Today is Santa's rink challenge! Circle the tree through the gold rings 1 to 4, then back to ring 1. Crash hard into a lamp or tree and you start over", rinkGo:(n, all) => `Rink challenge ${n}/${all}`, rinkFall:'Whoops! Want to try again from the start?',
     rinkDoneTitle:'You did it!', rinkDone:'You skated a full lap without falling', rinkSock:'A stocking behind the tree has started to glow gold. Go and find it', rinkBadge:'For finishing the rink challenge, Santa tucked in one more gift for you', sit:'Sit and pray', light:'Light a candle', ringBell:'Ring the bell',
+    takeRod:'Take a fishing rod', dropRod:'Put the rod back', castLine:'Drop your line', rodHint:'Walk up to an ice hole and drop your line', needRod:'Grab a rod from the rack by the shore first', rodBack:'You left the rod on the rack by the lake', fishWait:'Watch the float. Tap to pull when it dips', fishBite:'Now! Pull!', fishPull:'Pull', fishStop:'Stop', fishEarly:'Too soon! Wait a little longer', fishMiss:'The fish took the bait and got away', fishGot:'You caught one!', fishNew:'New in your fish book', fishBook:(n, m) => `Fish book ${n}/${m}`, fishRelease:'Let it go', fishDoneTitle:'Fish book complete!', fishDone:'You met all five fish in the lake, even the Starlight Fish. You are an ice fishing master', fishKinds:['Smelt', 'Trout', 'Mountain Trout', 'Rainbow Trout', 'Starlight Fish'], fishAbout:['A little silver fish that swims in schools under the winter ice', 'A spotted fish that loves cold water', 'A fish that came down from clear mountain streams', 'A fish with a rainbow stripe along its side', 'A mysterious fish that holds the starlight. It appears very rarely'],
     prayTitle:'A quiet moment', prayTime:'How long would you like to stay?', min:n => `${n} min`, free:'No limit', intent:'Intention (optional)', intentHint:'For whom, or for what', intentNote:'Kept on this device only. It is never sent anywhere.', reading:'Show short reflections', prayStart:'Begin', standUp:'Stand up',
     left:t => `${t} left`, passed:t => t, finish:'Finish', peace:'Peace be with you', peaceSub:'May what you hold today stay warm for a long time.', stay:'Stay a little longer', toCard:'Write a card', toPlaza:'Back to the square',
     lit:n => n ? `Your candle is lit. Candles lit together today: ${n.toLocaleString('en')}` : 'Your candle is lit.',
@@ -308,6 +323,7 @@ const STR = {
     pickCard:'Viết thiệp', seeTree:'Xem thiệp trên cây', postCard:'Bỏ thiệp vào hòm thư', sockEmpty:'Chiếc tất này trống. Thử xem những chiếc khác nhé?', sockTitle:'Chúc mừng!', sockFound:'Bạn đã tìm thấy chiếc tất bất ngờ được giấu kín', sockGift:'Ông già Noel đã chuẩn bị một món quà cho bạn',
     rinkHint:'Hôm nay có thử thách sân băng của Ông già Noel! Hãy đi qua các vòng vàng từ số 1 đến số 4 như vòng quanh cây thông, rồi quay lại số 1. Nếu va mạnh vào cột đèn hay cái cây mà ngã thì phải làm lại từ đầu', rinkGo:(n, all) => `Thử thách sân băng ${n}/${all}`, rinkFall:'Ối! Thử lại từ đầu nhé?',
     rinkDoneTitle:'Thành công!', rinkDone:'Bạn đã trượt hết một vòng mà không bị ngã', rinkSock:'Một chiếc tất phía sau cây thông bắt đầu lấp lánh ánh vàng. Hãy đến tìm nhé', rinkBadge:'Vì bạn đã hoàn thành cả thử thách sân băng, Ông già Noel đã để thêm một món quà nữa', sit:'Ngồi cầu nguyện', light:'Thắp nến', ringBell:'Đánh chuông',
+    takeRod:'Lấy cần câu', dropRod:'Cất cần câu', castLine:'Thả câu', rodHint:'Hãy đến gần lỗ băng và thả câu nhé', needRod:'Hãy lấy cần câu ở giá bên bờ hồ trước nhé', rodBack:'Bạn đã để cần câu lại giá bên hồ', fishWait:'Hãy nhìn phao. Khi phao chìm xuống thì chạm để kéo', fishBite:'Ngay bây giờ! Kéo!', fishPull:'Kéo', fishStop:'Dừng', fishEarly:'Sớm quá! Chờ thêm chút nữa nhé', fishMiss:'Cá ăn mồi rồi bỏ chạy mất', fishGot:'Câu được rồi!', fishNew:'Mới có trong sổ cá', fishBook:(n, m) => `Sổ cá trên băng ${n}/${m}`, fishRelease:'Thả cá về hồ', fishDoneTitle:'Hoàn thành sổ cá!', fishDone:'Bạn đã gặp đủ năm loài cá trong hồ, cả Cá ánh sao. Bạn là bậc thầy câu cá trên băng', fishKinds:['Cá băng bạc', 'Cá hồi suối', 'Cá hồi núi', 'Cá hồi vân', 'Cá ánh sao'], fishAbout:['Chú cá nhỏ màu bạc sống thành đàn dưới lớp băng mùa đông', 'Chú cá có đốm, rất thích nước lạnh', 'Chú cá đến từ những dòng suối trong vắt trên núi', 'Chú cá có dải màu cầu vồng dọc thân', 'Chú cá bí ẩn mang ánh sao. Rất hiếm khi xuất hiện'],
     prayTitle:'Cầu nguyện', prayTime:'Bạn muốn ở lại bao lâu?', min:n => `${n} phút`, free:'Tự do', intent:'Ý nguyện (không bắt buộc)', intentHint:'Cho ai, cho điều gì', intentNote:'Chỉ lưu trên thiết bị này và không gửi đi đâu cả.', reading:'Cùng đọc những dòng ngắn', prayStart:'Bắt đầu cầu nguyện', standUp:'Đứng dậy',
     left:t => `Còn ${t}`, passed:t => t, finish:'Kết thúc', peace:'Bình an cho bạn', peaceSub:'Mong tấm lòng hôm nay của bạn luôn ấm áp thật lâu.', stay:'Ngồi thêm một chút', toCard:'Đi viết thiệp', toPlaza:'Quay lại quảng trường',
     lit:n => n ? `Bạn đã thắp nến. Hôm nay mọi người đã cùng thắp ${n.toLocaleString('vi')} ngọn nến` : 'Bạn đã thắp nến.',
@@ -1066,8 +1082,11 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     });
   };
   /* 성당 뒤 호수, 물길, 돌다리(12-20 사용자 요청) */
-  { const fan = [LK.x, 0.03, LK.z], e = [0], idx = []; LAKE.forEach(([x, z], i) => { fan.push(x, 0.03, z); e.push(lineD(STREAM, x, z) < 2.4 ? 0.35 : 1);   // 물길 어귀는 얼지 않고 트여 있다
-      idx.push(0, i + 1, (i + 1) % LAKE.length + 1); });
+  { const FX = CX - 2.2;   // 얼음 낚시터(12-25): 이보다 서쪽(돌다리 서쪽 절반)은 두껍게 얼어 걸어 들어간다
+    // 물: 가운데에서 물가로 고리 R개. e는 얼음 정도(가운데 0 → 물가 1, 물길 어귀는 얼지 않고 트여 있다, 낚시터는 모두 1)
+    const R = 7, N = LAKE.length, fan = [], e = [], idx = [];
+    for (let r = 0; r <= R; r++) LAKE.forEach(([x, z], i) => { const u = r/R, px = LK.x + (x - LK.x)*u, pz = LK.z + (z - LK.z)*u; fan.push(px, 0.03, pz);
+      e.push(Math.max(lineD(STREAM, x, z) < 2.4 ? u*0.35 : u, clamp((FX + 0.9 - px)/1.6, 0, 1))); if (r < R) idx.push(r*N + i, (r + 1)*N + i, r*N + (i + 1) % N, r*N + (i + 1) % N, (r + 1)*N + i, (r + 1)*N + (i + 1) % N); });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(fan, 3)); g.setAttribute('e', new T.Float32BufferAttribute(e, 1)); g.setIndex(idx);
     water(g, G, { warm:[CX - 2.6, CX, CX + 2.6], wz:-43 });
     // 물길: 호수에서 숲으로. 폭이 점점 좁아진다
@@ -1086,8 +1105,9 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     // 돌다리: 호수 허리를 남북으로. 가운데가 둥글게 솟고 아래는 아치
     let z0 = 0, z1 = -99; for (let x = CX - 1.6; x <= CX + 1.6; x += 0.2) for (let z = LK.z - 6; z < LK.z + 6; z += 0.05) if (inLake(x, z)){ z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     z0 -= 0.9; z1 += 0.9; const BW = 3.1, zm = (z0 + z1)/2, span = z1 - z0, hD = z => 0.12 + 0.52*Math.sin(PI*clamp((z - z0)/span, 0, 1));
-    P.floor = (x, z) => Math.abs(x - CX) < BW/2 + 0.2 && z > z0 && z < z1 ? hD(z) : 0;   // 다리 위에서는 캐릭터가 저절로 오르내린다
-    P.wet = (x, z) => (inLake(x, z, 0.4) || lineD(STREAM, x, z) < 1.55) && !(Math.abs(x - CX) < BW/2 && z > z0 && z < z1);   // 물에는 못 들어가고 돌다리로만 건넌다
+    P.fishIce = (x, z) => x < FX && inLake(x, z, 0.4);   // 낚시터 얼음(물 면 0.03보다 조금 위를 밟아 그림자 원판이 얼음에 묻히지 않게)
+    P.floor = (x, z) => Math.abs(x - CX) < BW/2 + 0.2 && z > z0 && z < z1 ? hD(z) : P.fishIce(x, z) ? 0.035 : 0;   // 다리 위에서는 캐릭터가 저절로 오르내린다
+    P.wet = (x, z) => (inLake(x, z, 0.4) || lineD(STREAM, x, z) < 1.55) && !(Math.abs(x - CX) < BW/2 && z > z0 && z < z1) && !P.fishIce(x, z);   // 물에는 못 들어가고 돌다리로만 건넌다(낚시터 얼음은 걸어 들어감)
     const side = (top, bot, arch) => { const sh = new T.Shape(), N = 24;
       for (let i = 0; i <= N; i++){ const z = z0 + span*i/N; sh[i ? 'lineTo' : 'moveTo'](-(z - zm), top(z)); }
       if (arch){ sh.lineTo(-(z1 - zm), -0.35); const a = span*0.27; sh.lineTo(-a, -0.35); for (let i = 0; i <= 14; i++){ const u = i/14*PI; sh.lineTo(-a*Math.cos(u), -0.35 + 0.77*Math.sin(u)); } sh.lineTo(-(z0 - zm), -0.35); }
@@ -1102,6 +1122,35 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     });
     B.add(new T.PlaneGeometry(BW - 0.6, span*0.98, 1, 24).rotateX(-PI/2), 0, 0, 0, '#cdd4ec', {});   // 자리표(아래에서 휘어 놓는다)
     const deck = B.p.length/3 - 6*24; for (let k = deck; k < B.p.length/3; k++){ const z = B.p[k*3 + 2]; B.p[k*3] += CX; B.p[k*3 + 2] = zm + z; B.p[k*3 + 1] = hD(zm + z) + 0.015; }   // 다리 바닥에 쓸린 눈
+    /* 얼음 낚시터(12-25 사용자 요청): 얼음 구멍 셋, 북쪽 물가(성당 뒤 길가)에 낚싯대 걸이. 낚싯대를 집어 구멍에 넣으면 물고기가 문다(fishing) */
+    const HOLES = [[-4.3, -47.6], [-1.8, -46.3], [-0.6, -48.7]].map(([x, z]) => ({ x, z })), hp = [], he = [], hi = [];
+    HOLES.forEach(({ x, z }, i) => {
+      B.add(new T.TorusGeometry(0.41, 0.085, 6, 22).rotateX(PI/2), x, 0.045, z, '#e4ecf8', { sy:0.75 });   // 깨낸 얼음 테(아래쪽은 얼음 면 밑에 묻힌다)
+      for (let k = 0; k < 7; k++){ const a = k/7*PI*2 + i, r = 0.62 + rnd()*0.22; B.add(box(0.13 + rnd()*0.1, 0.09, 0.1 + rnd()*0.08), x + Math.cos(a)*r, -0.03, z + Math.sin(a)*r, ['#d6e2f4', '#c4d3ec', '#e8eff9'][k % 3], { ry:rnd()*3, rz:(rnd() - 0.5)*0.5 }); }   // 깨낸 얼음 조각
+      B.add(ball(0.42, 8), x + Math.cos(i*2.1)*1.05, -0.12, z + Math.sin(i*2.1)*0.8, SNOW, { sy:0.4, sx:1.3 });   // 퍼낸 눈 더미
+      const c = new T.CircleGeometry(0.34, 20).rotateX(-PI/2), q = c.attributes.position, n0 = hp.length/3;   // 구멍 속 물(가장자리는 얼음 테 밑)
+      for (let k = 0; k < q.count; k++){ hp.push(q.getX(k) + x, 0.075, q.getZ(k) + z); he.push(0); } c.index.array.forEach(v => hi.push(v + n0));
+      OB.push({ x, z, r:0.4 });
+    });
+    { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(hp, 3)); g.setAttribute('e', new T.Float32BufferAttribute(he, 1)); g.setIndex(hi); water(g, G); }
+    // 물가 작은 등불 하나(밤에 얼음 구멍이 보이게)
+    { const x = -4.7, z = -44.4; ST.add(box(0.07, 1.05, 0.07), x, -0.05, z, '#5b4a3e'); ST.add(box(0.2, 0.05, 0.2), x, 1.0, z, '#3d3a48'); L.add(ball(0.08, 8), x, 1.12, z, '#ffd690'); B.add(new T.ConeGeometry(0.15, 0.12, 4).rotateY(PI/4), x, 1.24, z, SNOW);
+      glows.push([x, 1.12, z, 1.5, '#c07a30', 0.15]); pool.push({ x, z, w:3.6, c:'#ffb05a', k:0.32 }); OB.push({ x, z, r:0.12 }); }
+    // 낚싯대 걸이: 나무 기둥 둘과 가로대, 기대 둔 낚싯대 둘(하나 더는 집어 갈 수 있는 fish.rod), 물통, 물고기 그림 팻말
+    const RX = -1.6, RZ = -43.15, WD = '#7a5236', WD2 = '#94643f';
+    [-0.65, 0.65].forEach(dx => ST.add(box(0.09, 1.15, 0.09), RX + dx, -0.05, RZ, WD)); ST.add(box(1.5, 0.07, 0.09), RX, 1.02, RZ, WD2); B.add(box(1.56, 0.04, 0.14), RX, 1.09, RZ, SNOW);
+    const rodGeo = (() => { const R = new Batch(plainM);
+      R.add(new T.CylinderGeometry(0.024, 0.024, 0.17, 8).translate(0, 0.085, 0), 0, 0, 0, '#c89a62');   // 손잡이
+      R.add(ball(0.04, 8), 0.04, 0.2, 0, '#3b4262', { sx:0.6 });   // 릴
+      R.add(new T.CylinderGeometry(0.005, 0.011, 0.6, 6).translate(0, 0.3, 0), 0, 0.17, 0, '#2b3150');   // 대
+      R.add(ball(0.013, 6), 0, 0.77, 0, '#e8453c'); return R; })();
+    [-0.38, 0.05].forEach((dx, k) => B.add(rodGeo.geo(), RX + dx, 0, RZ - 0.12, k ? '#d4604a' : '#5d78c8', { rx:0.32, rz:0.1 - k*0.18 }));
+    const rodM = rodGeo.mesh(G, false), rodRest = { x:RX + 0.42, y:0, z:RZ - 0.12, rx:0.32, rz:-0.12 }; rodM.position.set(rodRest.x, rodRest.y, rodRest.z); rodM.rotation.set(rodRest.rx, 0, rodRest.rz);
+    B.add(new T.CylinderGeometry(0.17, 0.14, 0.3, 10).translate(0, 0.15, 0), RX - 1.05, -0.02, RZ + 0.05, '#8a5a3a'); B.add(new T.CylinderGeometry(0.15, 0.15, 0.02, 10), RX - 1.05, 0.27, RZ + 0.05, '#2c3c70');   // 물통
+    ST.add(box(0.07, 0.95, 0.07), RX + 1.15, -0.05, RZ, WD); ST.add(box(0.62, 0.36, 0.05), RX + 1.15, 0.86, RZ + 0.03, WD2); B.add(box(0.66, 0.04, 0.09), RX + 1.15, 1.22, RZ + 0.03, SNOW);
+    B.add(ball(0.11, 10), RX + 1.11, 1.04, RZ + 0.065, '#cfe0ff', { sx:1.5, sz:0.25 }); B.add(new T.ConeGeometry(0.08, 0.1, 3).rotateZ(-PI/2), RX + 1.33, 1.04, RZ + 0.065, '#cfe0ff', { sz:0.25 });   // 팻말의 물고기
+    OB.push({ x:RX, z:RZ, w:1.45, d:0.3 }, { x:RX - 1.05, z:RZ + 0.05, r:0.2 }, { x:RX + 1.15, z:RZ, r:0.1 });
+    P.fish = { holes:HOLES, rack:{ x:RX, z:RZ }, rod:rodM, rodRest, ice:P.fishIce };
   }
 
   const toYard = (x, z) => Math.hypot(Math.max(Y.x0 - x, 0, x - Y.x1), Math.max(Y.z0 - z, 0, z - Y.z1));
@@ -1631,6 +1680,7 @@ const POSES = {
   stand:{ p:[0, STAND_Y, 0], r:[0, 0, 0], j:{ lUp:[0.04, 0, 0.34], rUp:[0.04, 0, -0.34], lFore:[-0.16, 0, 0], rFore:[-0.16, 0, 0] } },
   sit:{ p:[0, 0.57, 0.02], r:[0, 0, 0], j:{ spine:[0.04, 0, 0], lUp:[-0.5, 0, 0.16], rUp:[-0.5, 0, -0.16], lFore:[-0.75, 0.3, 0], rFore:[-0.75, -0.3, 0], lThigh:[-1.5, 0, 0.04], rThigh:[-1.5, 0, -0.04], lShin:[1.45, 0, 0], rShin:[1.45, 0, 0] } },
   pray:{ p:[0, 0.57, 0.02], r:[0, 0, 0], j:{ spine:[0.16, 0, 0], head:[0.34, 0, 0], lUp:[-0.85, 0, -0.3], rUp:[-0.85, 0, 0.3], lFore:[-1.25, 0, -0.5], rFore:[-1.25, 0, 0.5], lThigh:[-1.5, 0, 0.04], rThigh:[-1.5, 0, -0.04], lShin:[1.45, 0, 0], rShin:[1.45, 0, 0] } },
+  fish:{ p:[0, STAND_Y - 0.1, 0.02], r:[0, 0, 0], j:{ spine:[0.3, 0, 0], head:[0.2, 0, 0], lUp:[-0.5, 0, 0.3], rUp:[-0.75, 0, -0.12], lFore:[-0.9, 0.5, 0], rFore:[-0.55, 0, 0], lThigh:[-0.7, 0, 0.1], rThigh:[-0.7, 0, -0.1], lShin:[0.95, 0, 0], rShin:[0.95, 0, 0] } },   // 얼음 구멍 앞에 웅크려 낚싯대를 든다(내 화면에서만, 서버에는 stand)
   light:{ p:[0, 0.43, 0], r:[0, 0, 0], j:{ spine:[0.16, 0, 0], head:[0.12, 0, 0], lUp:[0.04, 0, 0.34], rUp:[-1.25, 0, -0.1], lFore:[-0.16, 0, 0], rFore:[-0.35, 0, 0] } },
 };
 Object.values(POSES).forEach(p => { p.q = new Q().setFromEuler(new T.Euler(...p.r)); });
@@ -1962,6 +2012,111 @@ const rink = (() => {
   };
 })();
 
+/* 얼음 낚시(12-25 사용자 요청): 성당 뒤 호수 서쪽 얼음. 물가 걸이에서 낚싯대를 집고(손에 듦) 얼음 구멍 앞에서 '낚싯대 넣기'.
+   찌가 쑥 들어가는 순간(1.35초, 별빛 물고기는 1초) 화면을 누르면 낚인다. 너무 일찍 당기거나 늦으면 다시 기다린다.
+   다섯 종을 모두 낚으면 도감 완성. 도감은 이 기기에만(cathedral-fish). 낚는 모습은 내 화면에서만(서버에는 서 있는 모습). 디버그 fish() */
+const fishing = (() => {
+  const F = PLACES.plaza.fish, G = PLACES.plaza.group, bar = document.getElementById('fishBar'), say = bar.querySelector('p'), act = bar.querySelector('button'), hud = document.getElementById('fishHud');
+  const KINDS = [   // w: 무는 비율, cm: 크기, c: [등, 배], s: 줄 끝에 매달린 모습 크기
+    { w:40, cm:[9, 14], c:['#7f93b0', '#eef3fa'], s:0.6 },
+    { w:25, cm:[30, 44], c:['#76704a', '#efe3c4'], s:0.95, dots:'#3d3524' },
+    { w:18, cm:[22, 30], c:['#5c6e8c', '#e8ebf2'], s:0.8, bars:'#3f4a66' },
+    { w:12, cm:[35, 52], c:['#58806c', '#f4ecec'], s:1.05, band:'#e8768c' },
+    { w:5, cm:[20, 26], c:['#f2b23a', '#fff4cc'], s:0.75, star:true },
+  ];
+  const book = () => new Set((store.get('fish') || '').split(',').filter(k => /^[0-4]$/.test(k)).map(Number));
+  let held = false, st = null, hinted = false, warned = false, done = null;
+  // 찌, 낚싯줄, 줄 끝의 물고기(낚는 동안만 보인다)
+  const bob = (() => { const b = new Batch(plainM); b.add(ball(0.04, 8), 0, 0, 0, '#f2f2f6', { sy:0.8 }); b.add(ball(0.041, 8), 0, 0.012, 0, '#e2413a', { sy:0.6 }); b.add(new T.CylinderGeometry(0.006, 0.006, 0.07, 5), 0, 0.05, 0, '#e2413a'); return b.mesh(G, false); })();
+  const line = new T.Line(new T.BufferGeometry().setFromPoints([new V3(), new V3()]), new T.LineBasicMaterial({ color:0xe8eeff, transparent:true, opacity:0.75, toneMapped:false }));
+  line.frustumCulled = false; G.add(line); bob.visible = line.visible = false;
+  const fishMesh = KINDS.map(k => { const b = new Batch(plainM), back = tcol(k.c[0]), belly = tcol(k.c[1]), band = k.band && tcol(k.band), dot = k.dots && tcol(k.dots);
+    b.add(ball(0.5, 12), 0, 0, 0, (v, l) => band && Math.abs(l.y) < 0.09 ? band : dot && l.y > 0.05 && Math.sin(l.z*40)*Math.sin(l.x*30 + l.y*40) > 0.55 ? dot : l.y > 0.02 ? back : belly, { sx:0.24, sy:0.36, sz:1 });
+    b.add(new T.ConeGeometry(0.2, 0.3, 4).rotateX(PI/2), 0, 0, -0.6, back, { sx:0.25 }); b.add(new T.ConeGeometry(0.1, 0.18, 3).rotateX(-PI/2), 0, 0.2, 0.05, back, { sx:0.2 });
+    [-1, 1].forEach(s => b.add(ball(0.045, 6), s*0.1, 0.06, 0.34, '#1c1f30'));
+    const m = b.mesh(G, false); m.visible = false; m.scale.setScalar(k.s*0.32); return m; });
+  const star = new T.Sprite(new T.SpriteMaterial({ map:glowTex, color:0xffd070, transparent:true, blending:T.AdditiveBlending, depthWrite:false, toneMapped:false })); star.visible = false; G.add(star);
+  const tip = new V3(), _w = new V3();
+  // 낚싯대를 손에 들거나 걸이에 되돌린다. 손에서는 오른손 끝에서 앞으로 뻗는다
+  function hold(on){
+    held = on; const r = F.rod, R = F.rodRest;
+    if (on){ me.J.rFore.add(r); r.position.set(0, -0.15, 0.01); r.rotation.set(1.75, 0, 0); r.scale.setScalar(0.85); }
+    else { G.add(r); r.position.set(R.x, R.y, R.z); r.rotation.set(R.rx, 0, R.rz); r.scale.setScalar(1); }
+    show();
+  }
+  const fx = kind => { if (!band || !soundOn || bench || actx.state !== 'running') return; const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();   // 퐁(넣기), 톡(입질), 첨벙(낚음)
+    o.type = 'sine'; const [f0, f1, d, v] = kind === 'plop' ? [520, 140, 0.18, 0.16] : kind === 'tick' ? [880, 660, 0.08, 0.1] : [300, 900, 0.35, 0.14];
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.05); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.1); };
+  const tell = (k, bite) => { say.textContent = tr(k); bar.classList.toggle('bite', !!bite); act.textContent = tr(bite ? 'fishPull' : 'fishStop'); };
+  act.addEventListener('click', e => { e.stopPropagation(); if (bar.classList.contains('bite')) fishing.pull(); else resetMode(); });
+  function show(){ const n = book().size, on = held && place === 'plaza' && entered; hud.textContent = tr('fishBook', n, KINDS.length); hud.classList.toggle('on', on && !uiOpen && mode !== 'photo'); }
+  const waitT = () => 2.6 + Math.random()*5;
+  function pick(){ const got = book(), ws = KINDS.map((k, i) => k.w*(got.has(i) ? 1 : 3)), sum = ws.reduce((a, b) => a + b); let r = Math.random()*sum; for (let i = 0; i < ws.length; i++){ r -= ws[i]; if (r < 0) return i; } return 0; }
+  function start(h){ mode = 'fish'; path = null; arrive = null; const ry = Math.atan2(h.x - me.holder.position.x, h.z - me.holder.position.z), sd = [ry + PI/2, ry - PI/2].sort((u, v) => Math.abs(wrapAng(u - yaw)) - Math.abs(wrapAng(v - yaw)))[0];
+    if (!view0) view0 = [yaw, pitch, zoom]; viewGoal = [sd, 0.4, 0.6];   // 옆에서 당겨 보아 낚싯대·찌·구멍이 함께 보이게(그만하면 resetMode가 되돌림)
+    st = { h, ph:'cast', t:0, until:0.7, nib:0 }; bar.hidden = false; tell('fishWait'); }
+  function end(){ st = null; bar.hidden = true; bar.classList.remove('bite'); bob.visible = line.visible = star.visible = false; fishMesh.forEach(m => { m.visible = false; }); if (held){ const r = F.rod; r.rotation.set(1.75, 0, 0); } }
+  function caught(i, cm){
+    const got = book(), fresh = !got.has(i); got.add(i); store.set('fish', [...got].sort().join(',')); show();
+    const all = fresh && got.size === KINDS.length, k = KINDS[i];
+    const pic = document.createElement('canvas'); pic.width = 320; pic.height = 170; pic.className = 'fishPic'; drawFish(pic.getContext('2d'), k);
+    const close = () => { closePanel(); fishMesh[i].visible = star.visible = false; if (st){ st.ph = 'wait'; st.t = 0; st.until = waitT(); tell('fishWait'); } if (all) setTimeout(() => openPanel(tr('fishDoneTitle'), [el('div', { className:'gift', text:'🏆' }), el('h2', { text:tr('fishDoneTitle') }), el('p', { text:tr('fishDone') }), el('div', { className:'row mid' }, btn('close', closePanel, 'main'))], { esc:closePanel, cls:'center' }), 350); };
+    openPanel(tr('fishGot'), [pic, el('h2', { text:tr('fishKinds')[i] }), el('p', { text:`${cm} cm` }), el('p', { className:'giftMsg', text:tr('fishAbout')[i] }), fresh ? el('p', { text:tr('fishNew') }) : null, el('p', { text:tr('fishBook', got.size, KINDS.length) }), el('div', { className:'row mid' }, btn('fishRelease', close, 'main'))], { esc:close, cls:'center' });
+  }
+  // 도감 그림: 옆모습 물고기 한 마리(캔버스 2D)
+  function drawFish(c, k){
+    const W = 320, H = 170; c.clearRect(0, 0, W, H); c.save(); c.translate(W/2 + 16, H/2);
+    if (k.star){ const g = c.createRadialGradient(0, 0, 10, 0, 0, 120); g.addColorStop(0, 'rgba(255,214,120,.55)'); g.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = g; c.fillRect(-W, -H, W*2, H*2); }
+    c.fillStyle = k.c[0]; c.beginPath(); c.moveTo(-92, 0); c.lineTo(-138, -34); c.lineTo(-128, 0); c.lineTo(-138, 34); c.closePath(); c.fill();   // 꼬리
+    c.beginPath(); c.moveTo(-10, -36); c.quadraticCurveTo(10, -62, 34, -40); c.closePath(); c.fill();   // 등지느러미
+    const g = c.createLinearGradient(0, -42, 0, 42); g.addColorStop(0, k.c[0]); g.addColorStop(0.55, k.c[0]); g.addColorStop(0.62, k.c[1]); g.addColorStop(1, k.c[1]);
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, 100, 40, 0, 0, PI*2); c.fill();
+    c.save(); c.beginPath(); c.ellipse(0, 0, 100, 40, 0, 0, PI*2); c.clip();
+    if (k.band){ c.fillStyle = k.band; c.globalAlpha = 0.85; c.fillRect(-100, -6, 200, 12); c.globalAlpha = 1; }
+    if (k.bars){ c.fillStyle = k.bars; c.globalAlpha = 0.6; for (let x = -60; x < 70; x += 22){ c.beginPath(); c.ellipse(x, -14, 7, 16, 0, 0, PI*2); c.fill(); } c.globalAlpha = 1; }
+    if (k.dots){ c.fillStyle = k.dots; for (let i = 0; i < 26; i++){ const x = -80 + (i*37 % 160), y = -30 + (i*23 % 30); c.beginPath(); c.arc(x, y, 3, 0, PI*2); c.fill(); } }
+    if (k.star){ c.fillStyle = '#fffbe8'; [[-40, -14], [0, -24], [36, -8], [-12, 4], [58, -22]].forEach(([x, y]) => { c.beginPath(); for (let j = 0; j < 10; j++){ const r = j % 2 ? 2.5 : 7, a = j*PI/5 - PI/2; c[j ? 'lineTo' : 'moveTo'](x + Math.cos(a)*r, y + Math.sin(a)*r); } c.fill(); }); }
+    c.restore(); c.fillStyle = '#fff'; c.beginPath(); c.arc(70, -8, 9, 0, PI*2); c.fill(); c.fillStyle = '#1c1f30'; c.beginPath(); c.arc(72, -8, 5, 0, PI*2); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 2; c.beginPath(); c.arc(50, 0, 26, -0.9, 0.9); c.stroke(); c.restore();
+  }
+  return {
+    has:() => held,
+    info:() => ({ held, phase:st && st.ph, t:st && +st.t.toFixed(2), until:st && +st.until.toFixed(2), book:[...book()], mode }),
+    near(){ if (!held || place !== 'plaza') return null; const p = me.holder.position; let b = null, bd = 1.9; F.holes.forEach(h => { const d = Math.hypot(h.x - p.x, h.z - p.z); if (d < bd){ bd = d; b = h; } }); return b; },
+    goRack(){ const R = F.rack; walkTo(R.x, R.z + 0.75, false, () => { if (distTo(R.x, R.z) > 1.6) return; me.holder.rotation.y = PI; hold(!held); if (held && !hinted){ hinted = true; toast(tr('rodHint')); } }); },
+    goHole(h){ const p = me.holder.position, a0 = Math.atan2(p.z - h.z, p.x - h.x); let at = null;   // 다가온 쪽에서 얼음 위 한 자리
+      for (let k = 0; k < 12 && !at; k++){ const a = a0 + (k % 2 ? 1 : -1)*Math.ceil(k/2)*0.5, x = h.x + Math.cos(a)*0.85, z = h.z + Math.sin(a)*0.85; if (F.ice(x, z) && inWalk(x, z)) at = [x, z]; }
+      if (!at) return; walkTo(at[0], at[1], false, () => { if (Math.hypot(h.x - me.holder.position.x, h.z - me.holder.position.z) > 1.3) return; me.holder.rotation.y = Math.atan2(h.x - me.holder.position.x, h.z - me.holder.position.z); start(h); }); },
+    pull(){ if (!st || uiOpen) return; if (st.ph === 'bite'){ const k = KINDS[st.k]; st.ph = 'reel'; st.t = 0; st.cm = Math.round(k.cm[0] + Math.random()*(k.cm[1] - k.cm[0])); bar.classList.remove('bite'); say.textContent = ''; act.textContent = tr('fishStop'); fx('splash'); }
+      else if (st.ph === 'wait'){ toast(tr('fishEarly')); st.t = 0; st.until = waitT(); } },
+    end, give:() => hold(true),
+    bite(){ if (st && st.ph === 'wait') st.until = st.t; },
+    update(dt){
+      const p = me.holder.position;
+      if (held && place !== 'plaza'){ hold(false); toast(tr('rodBack')); }   // 성당 안으로는 들고 가지 않는다
+      show();
+      if (!held && !warned && place === 'plaza' && F.holes.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 1.6)){ warned = true; toast(tr('needRod')); }
+      if (!st){ if (mode === 'fish') resetMode(); return; }
+      if (mode !== 'fish'){ end(); return; }
+      const h = st.h; bar.style.bottom = chatEl.hidden ? '' : '86px';
+      me.holder.rotation.y = angLerp(me.holder.rotation.y, Math.atan2(h.x - p.x, h.z - p.z), 1 - Math.exp(-8*dt));
+      if (uiOpen) return; st.t += dt;
+      let dip = 0, lift = 0;
+      if (st.ph === 'cast'){ lift = -Math.sin(clamp(st.t/0.7, 0, 1)*PI)*0.5; if (st.t > 0.45 && !bob.visible){ bob.visible = line.visible = true; fx('plop'); } if (st.t >= st.until){ st.ph = 'wait'; st.t = 0; st.until = waitT(); } }
+      else if (st.ph === 'wait'){ st.nib -= dt; if (st.nib < -2 - Math.random()*2) st.nib = 0.25; if (st.nib > 0) dip = 0.012*Math.sin(st.nib*60);   // 가끔 톡톡 건드린다
+        if (st.t >= st.until){ st.k = pick(); st.ph = 'bite'; st.t = 0; st.until = KINDS[st.k].star ? 1.0 : 1.35; fx('tick'); tell('fishBite', true); try { navigator.vibrate && navigator.vibrate(90); } catch {} } }
+      else if (st.ph === 'bite'){ dip = 0.045 + 0.01*Math.sin(st.t*40); lift = 0.08*Math.sin(st.t*30); if (st.t >= st.until){ st.ph = 'wait'; st.t = 0; st.until = waitT(); toast(tr('fishMiss')); tell('fishWait'); } }
+      else if (st.ph === 'reel'){ const u = clamp(st.t/1.1, 0, 1); lift = 0.55*Math.sin(Math.min(1, u*1.4)*PI/2); bob.visible = false;
+        const m = fishMesh[st.k]; m.visible = true; F.rod.localToWorld(tip.set(0, 0.77, 0)); _w.set(h.x, 0.08, h.z).lerp(tip, u*u*(3 - 2*u)); m.position.set(_w.x, _w.y - 0.12*u, _w.z);
+        m.rotation.set(PI/2 - 0.2, me.holder.rotation.y + Math.sin(st.t*22)*0.6, 0); if (KINDS[st.k].star){ star.visible = true; star.position.copy(m.position); star.scale.setScalar(0.9 + 0.2*Math.sin(st.t*9)); }
+        if (st.t > 1.5){ st.ph = 'show'; caught(st.k, st.cm); } }
+      F.rod.rotation.set(1.75 - lift, 0, 0);
+      bob.position.set(h.x, 0.075 - dip + Math.sin(clock*2.4)*0.004, h.z);
+      if (line.visible){ F.rod.localToWorld(tip.set(0, 0.77, 0)); const a = line.geometry.attributes.position; a.setXYZ(0, tip.x, tip.y, tip.z); const e = st.ph === 'reel' ? fishMesh[st.k].position : bob.position; a.setXYZ(1, e.x, e.y + (st.ph === 'reel' ? 0.1 : 0.03), e.z); a.needsUpdate = true; }
+    }
+  };
+})();
+
 /* ---------- 매 프레임 ---------- */
 function update(dt){
   clock += dt; uTime.value = clock;
@@ -1989,14 +2144,14 @@ function update(dt){
   }
   me.moveAmp += ((stride ? 1 : 0) - me.moveAmp)*(1 - Math.exp(-10*dt));
   me.walkPhase += dt*12.5*me.moveAmp*(glide.on ? 0.5 : 1);   // 얼음에서는 길게 밀며 나간다
-  me.pose = myPose(); ring.visible = mode !== 'pray' && mode !== 'photo';
+  me.pose = mode === 'fish' ? 'fish' : myPose(); ring.visible = mode !== 'pray' && mode !== 'photo';
   updateQuiet(dt); updateEnv(dt); netTick(dt);
   animateAvatar(me, dt);
   if (bumpT > 0){ bumpT = Math.max(0, bumpT - dt); me.char.rotateZ(Math.sin(bumpT*26)*bumpT*0.45); me.char.rotateX(-bumpT*0.25); }   // 부딪혀 비틀
   if (fallT > 0) me.char.rotateX(-Math.min(1, fallT)*0.9);   // 꽈당: 뒤로 기울었다 일어난다
   others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); animateAvatar(av, dt); });   // 안팎이 이어져 있어 모두 그린다
   updateCamera(dt); updateCut(dt);
-  updateSpots(); updateChat(); updateMusic(); updateShow(dt); rink.update(dt);
+  updateSpots(); updateChat(); updateMusic(); updateShow(dt); rink.update(dt); fishing.update(dt);
 }
 
 /* 안내 버튼: 할 수 있는 일 가까이 가면 그 위에 뜬다 */
@@ -2007,6 +2162,8 @@ const SPOTS = [
   { up:54, key:() => 'pickCard', on:() => place === 'plaza' && distTo(PLACES.plaza.tree.x, PLACES.plaza.tree.z) < 6.2, at:() => [PLACES.plaza.tree.x, 3.2, PLACES.plaza.tree.z], act:() => goTree(openWriter) },
   { key:() => 'postCard', on:() => place === 'plaza' && distTo(PLACES.plaza.mailbox.x, PLACES.plaza.mailbox.z) < 3.2, at:() => [PLACES.plaza.mailbox.x, 1.8, PLACES.plaza.mailbox.z], act:goMailbox },
   { key:() => 'ringBell', on:() => place === 'plaza' && inRect(CATH.belfry, me.holder.position.x, me.holder.position.z), at:() => [CATH.tower.x, CATH.tower.by + 3.2, CATH.tower.z], act:() => ringBell(true) },
+  { key:() => fishing.has() ? 'dropRod' : 'takeRod', on:() => place === 'plaza' && distTo(PLACES.plaza.fish.rack.x, PLACES.plaza.fish.rack.z) < 2.4, at:() => [PLACES.plaza.fish.rack.x, 1.7, PLACES.plaza.fish.rack.z], act:() => fishing.goRack() },
+  { key:() => 'castLine', on(){ this.hole = fishing.near(); return !!this.hole; }, at(){ return [this.hole.x, 0.9, this.hole.z]; }, act(){ fishing.goHole(this.hole); } },
   { key:() => 'light', on:() => place === 'nave' && distTo(PLACES.nave.stand.x, PLACES.nave.stand.z) < 3.4, at:() => [PLACES.nave.stand.x, 1.75, PLACES.nave.stand.z], act:goCandle },
   { key:() => 'sit', on(){ const s = place === 'nave' && freeSeat(me.holder.position.x, me.holder.position.z); this.seat = s; return s && distTo(s.x, s.z) < 1.5; }, at(){ return [this.seat.x, 1.55, this.seat.z]; }, act(){ goSeat(this.seat); } },
 ];
@@ -2039,9 +2196,10 @@ function freeSeat(x, z){ let b = null, bd = 1e9; PLACES.nave.seats.forEach((s, i
 function goSeat(s){ walkTo(s.x, s.front, false, () => { if (distTo(s.x, s.front) > 0.5) return; if (taken.has(PLACES.nave.seats.indexOf(s))) toast(tr('seatTaken')); else sitDown(s); }); }
 function sitDown(s){ seat = s; mode = 'sit'; path = null; openPray(); }
 function standUp(){ if (!seat) return; const s = seat; resetMode(); me.holder.position.set(s.x, 0, s.front); }
-const myPose = () => mode === 'walk' || mode === 'photo' ? 'stand' : mode;
+const myPose = () => mode === 'walk' || mode === 'photo' || mode === 'fish' ? 'stand' : mode;   // fish는 서버 허용 목록에 없어 남에게는 서 있는 모습
 function resetMode(){
   if (prayer) endPrayer();
+  if (mode === 'fish') fishing.end();
   mode = 'walk'; seat = null; lighting = null; viewGoal = null;
   if (view0){ [yaw, pitch, zoom] = view0; view0 = null; }
 }
@@ -2086,7 +2244,7 @@ function openPanel(label, kids, { esc = null, cls = '', closeBtn = true } = {}){
   panelEl.replaceChildren(box); panelEl.hidden = false; box.focus({ preventScroll:true }); return box;
 }
 function closePanel(){ uiOpen = false; onEsc = null; panelEl.hidden = true; panelEl.replaceChildren(); if (focus0 && focus0.isConnected && focus0 !== document.body) focus0.focus({ preventScroll:true }); focus0 = null; if (!entered) setTimeout(() => { if (!uiOpen && !entered) openEntry(); }, 400); }   // 카드부터 본 사람은 창을 닫으면 첫 화면으로
-window.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing){ if (onEsc){ e.preventDefault(); onEsc(); } else if (mode === 'pray') showPrayBar(); else if (mode === 'photo') endPhoto(); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing){ if (onEsc){ e.preventDefault(); onEsc(); } else if (mode === 'pray') showPrayBar(); else if (mode === 'photo') endPhoto(); else if (mode === 'fish') resetMode(); } });
 
 /* 기도 준비 */
 const PRAY_MIN = [1, 3, 5, 0];   // 0 = 자유
@@ -2463,6 +2621,7 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom*(1 + Ma
 function tap(cx, cy){
   if (!entered || fade || uiOpen || (bench && !bench.done)) return;   // 측정 중에 걸어가면 사람들이 화면 밖으로 나가 결과가 틀어진다
   if (mode === 'pray'){ showPrayBar(); return; }
+  if (mode === 'fish'){ fishing.pull(); return; }   // 낚는 중에는 화면 어디를 눌러도 당기기
   if (mode !== 'walk') return;
   aim(cx, cy);
   const A = PLACES.plaza, N = PLACES.nave, hits = [...A.socks.map(k => [k.hit, () => goSock(k)]), [A.tree.hit, goTree], [A.mailbox.hit, goMailbox], [N.stand.hit, goCandle], ...N.pewHits.map(h => [h, pt => { const s = freeSeat(pt.x, pt.z); if (s) goSeat(s); }])];   // 안팎이 이어져 있어 어디서든
@@ -2476,7 +2635,8 @@ window.addEventListener('keydown', e => {
   if (e.target.matches && e.target.matches('input, textarea')) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (uiOpen || (bench && !bench.done)) return;
-  const d = DIRS[e.code]; if (d){ if (mode === 'pray') showPrayBar(); keys[d] = true; e.preventDefault(); }
+  if (mode === 'fish' && (e.code === 'Space' || e.code === 'Enter')){ e.preventDefault(); if (!e.repeat) fishing.pull(); return; }
+  const d = DIRS[e.code]; if (d){ if (mode === 'pray') showPrayBar(); if (mode === 'fish') resetMode(); keys[d] = true; e.preventDefault(); }
 });
 window.addEventListener('keyup', e => { const d = DIRS[e.code]; if (d) keys[d] = false; });
 window.addEventListener('blur', () => Object.keys(keys).forEach(k => { keys[k] = false; }));
@@ -3071,7 +3231,7 @@ window.__gameDebug = {
   view(y, p){ yaw = y; if (p != null) pitch = p; return this.step(0.05); },   // 끌어서 돌린 것처럼
   zoom(z){ setZoom(z); return this.step(0.05); },
   sit(i = 0){ sitDown(PLACES.nave.seats[i]); return this.step(1.5); }, skip(ms){ timeShift += ms; },   // skip: 기도 시간을 앞당긴다
-  candle:() => goCandle(), slide:(vx, vz) => { glide.x = vx; glide.z = vz; return true; }, rink:v => rink.set(v), rinkInfo:() => rink.info(), sock:i => { const k = PLACES.plaza.socks[i]; goSock(k); return k.surprise; }, tree:() => goTree(), write:() => openWriter(), art:cardArt, cardImage,
+  candle:() => goCandle(), slide:(vx, vz) => { glide.x = vx; glide.z = vz; return true; }, rink:v => rink.set(v), rinkInfo:() => rink.info(), fish:() => fishing.info(), fishGive:() => fishing.give(), fishBite:() => fishing.bite(), sock:i => { const k = PLACES.plaza.socks[i]; goSock(k); return k.surprise; }, tree:() => goTree(), write:() => openWriter(), art:cardArt, cardImage,
   bots(n, at){ setBots(n, at); return this.step(0.05); }, lite(n){ setQuality(n); return this.step(0.05); }, bench:() => (bench ? { i:bench.i, done:bench.done, out:bench.out } : startBench()),
   // 한 장면을 계산하고 그리는 데 걸리는 시간(ms). 화면 갱신 속도와 상관없이 잰다
   cost(n = 60){ const gl = renderer.getContext(), px = new Uint8Array(4), t0 = performance.now(); let cpu = 0; for (let i = 0; i < n; i++){ const a = performance.now(); update(1/60); draw(); cpu += performance.now() - a; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return { total:+((performance.now() - t0)/n).toFixed(2), cpu:+(cpu/n).toFixed(2), calls:renderer.info.render.calls }; },
