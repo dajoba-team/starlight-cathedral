@@ -51,8 +51,20 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 #toast.on{opacity:1}
 #rinkHud{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(22px,env(safe-area-inset-top));padding:8px 14px;border-radius:12px;background:rgba(19,26,56,.85);color:#ffe2a6;font-size:15px;font-weight:700;opacity:0;transition:opacity .4s;pointer-events:none}
 #rinkHud.on{opacity:1}
-#fishHud{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(22px,env(safe-area-inset-top));padding:8px 14px;border-radius:12px;background:rgba(19,26,56,.85);color:#cfe0ff;font-size:15px;font-weight:700;opacity:0;transition:opacity .4s;pointer-events:none}
+#fishHud{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(22px,env(safe-area-inset-top));display:flex;gap:8px;opacity:0;transition:opacity .4s;pointer-events:none}
 #fishHud.on{opacity:1}
+#fishHud .spot{position:static;color:#cfe0ff;font-weight:700}
+#fishHud.on .spot{pointer-events:auto}
+.fishGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 4px}
+.fishGrid div{padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}
+.fishGrid canvas,.basket canvas{display:block;width:100%;height:auto}
+.fishGrid b{display:block;font-size:15px}.fishGrid small{display:block;color:#bcc6e6;font-size:13px}
+.fishGrid .no{opacity:.55}
+.basket{list-style:none;margin:6px 0;padding:0;max-height:52vh;overflow:auto}
+.basket li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(246,239,224,.12)}
+.basket canvas{width:84px;flex:none}
+.basket span{flex:1;font-size:15px}
+.basket .btn{min-height:38px;padding:6px 12px;font-size:14px}
 #fishBar{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
 #fishBar[hidden]{display:none}
 #fishBar p{position:fixed;left:0;right:0;top:max(74px,calc(env(safe-area-inset-top) + 60px));width:fit-content;max-width:86vw;margin:0 auto;padding:7px 14px;border-radius:12px;background:rgba(19,26,56,.8);color:var(--ink);font-size:15px;text-align:center}   /* 안내는 위에: 아래쪽 구멍과 찌를 가리지 않게 */
@@ -225,7 +237,7 @@ a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none
 <div id="flash"></div>
 <div id="toast" role="status"></div>
 <div id="rinkHud" aria-live="polite"></div>
-<div id="fishHud"></div>
+<div id="fishHud"><button type="button" class="spot" id="bookBtn"></button><button type="button" class="spot" id="basketBtn"></button></div>
 <div id="fishBar" hidden><p aria-live="polite"></p><button type="button" class="spot"></button></div>
 <div id="merry" role="status"><b></b><span></span></div>
 <h1 id="brand" hidden></h1>
@@ -266,6 +278,7 @@ const STR = {
     pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', postCard:'우체통에 카드 넣기', sockEmpty:'이 양말은 비어 있어요. 다른 양말도 살펴볼까요?', sockTitle:'축하해요!', sockFound:'숨겨진 서프라이즈 양말을 찾았어요', sockGift:'산타가 준비한 선물이 있어요',
     rinkHint:'오늘은 산타의 링크 미션! 트리를 한 바퀴 돌듯 금빛 고리를 1번부터 4번까지 지나고 다시 1번으로 돌아오세요. 가로등이나 나무에 세게 부딪혀 넘어지면 처음부터예요', rinkGo:(n, all) => `링크 미션 ${n}/${all}`, rinkFall:'꽈당! 처음부터 다시 해 볼까요?', 
     rinkDoneTitle:'미션 성공!', rinkDone:'넘어지지 않고 링크를 한 바퀴 돌았어요', rinkSock:'트리 뒤쪽 양말 하나가 금빛으로 반짝이기 시작했어요. 찾아가 보세요', rinkBadge:'링크 미션까지 해낸 당신을 위해 산타가 선물을 하나 더 넣어 두었어요', sit:'앉아서 기도하기', light:'초 켜기', ringBell:'종 치기',
+    bookBtn:(n, m) => `📖 도감 ${n}/${m}`, basketBtn:n => `🧺 바구니 ${n}`, keepFish:'바구니에 담기', basketFull:'바구니가 가득 찼어요. 바구니에서 몇 마리를 살려 주면 더 담을 수 있어요', basketTitle:'물고기 바구니', basketEmpty:'아직 바구니가 비어 있어요. 낚은 물고기를 담아 보세요', basketCount:(n, m) => `${n}/${m}마리`, letGo:'살려주기', letGoAll:'모두 살려주기', letGone:'물고기가 호수로 헤엄쳐 갔어요', kept:'바구니에 담았어요', bookTitle:'얼음 낚시 도감', bookUnknown:'아직 못 만났어요', bookBest:n => `가장 큰 ${n} cm`,
     takeRod:'낚싯대 집기', dropRod:'낚싯대 내려놓기', castLine:'낚싯대 넣기', rodHint:'얼음 구멍 가까이 가서 낚싯대를 넣어 보세요', needRod:'호숫가 걸이에서 낚싯대를 먼저 가져오세요', rodBack:'낚싯대는 호숫가 걸이에 돌려 두었어요', fishWait:'찌를 보며 기다려요. 쑥 들어가면 눌러서 당기세요', fishBite:'지금이에요! 당기세요!', fishPull:'당기기', fishStop:'그만하기', fishEarly:'너무 일찍 당겼어요. 조금 더 기다려 보세요', fishMiss:'물고기가 미끼만 먹고 달아났어요', fishGot:'낚았어요!', fishNew:'도감에 새로 올렸어요', fishBook:(n, m) => `얼음 낚시 도감 ${n}/${m}`, fishRelease:'놓아주기', fishDoneTitle:'도감 완성!', fishDone:'호수에 사는 물고기 다섯 종을 모두 만났어요. 별빛 물고기까지 찾아낸 당신은 얼음 낚시 명인이에요', fishKinds:['빙어', '송어', '산천어', '무지개송어', '별빛 물고기'], fishAbout:['겨울 얼음 밑에 무리 지어 사는 작은 은빛 물고기', '차가운 물을 좋아하는 점박이 물고기', '맑은 산골 물에서 내려온 물고기', '몸에 무지갯빛 띠가 흐르는 물고기', '별빛을 머금은 신비한 물고기. 아주 드물게 나타나요'],
     prayTitle:'기도하기', prayTime:'얼마나 머무를까요?', min:n => `${n}분`, free:'자유롭게', intent:'기도 지향 (선택)', intentHint:'누구를 위해, 무엇을 위해', intentNote:'이 기기에만 저장되고 어디에도 보내지 않아요.', reading:'짧은 글 함께 보기', prayStart:'기도 시작', standUp:'일어나기',
     left:t => `${t} 남음`, passed:t => `${t}째`, finish:'마치기', peace:'평화를 빕니다', peaceSub:'오늘 품은 마음이 오래 따뜻하기를.', stay:'조금 더 앉아 있기', toCard:'카드 쓰러 가기', toPlaza:'광장으로 돌아가기',
@@ -295,6 +308,7 @@ const STR = {
     pickCard:'Write a card', seeTree:'See the cards', postCard:'Post a card', sockEmpty:'This stocking is empty. Try another one?', sockTitle:'Congratulations!', sockFound:'You found the hidden surprise stocking', sockGift:'Santa has a gift for you',
     rinkHint:"Today is Santa's rink challenge! Circle the tree through the gold rings 1 to 4, then back to ring 1. Crash hard into a lamp or tree and you start over", rinkGo:(n, all) => `Rink challenge ${n}/${all}`, rinkFall:'Whoops! Want to try again from the start?',
     rinkDoneTitle:'You did it!', rinkDone:'You skated a full lap without falling', rinkSock:'A stocking behind the tree has started to glow gold. Go and find it', rinkBadge:'For finishing the rink challenge, Santa tucked in one more gift for you', sit:'Sit and pray', light:'Light a candle', ringBell:'Ring the bell',
+    bookBtn:(n, m) => `📖 Book ${n}/${m}`, basketBtn:n => `🧺 Basket ${n}`, keepFish:'Put in basket', basketFull:'Your basket is full. Let some fish go to make room', basketTitle:'Fish basket', basketEmpty:'Your basket is empty. Put the fish you catch in here', basketCount:(n, m) => `${n}/${m} fish`, letGo:'Let go', letGoAll:'Let them all go', letGone:'The fish swam back into the lake', kept:'Into the basket', bookTitle:'Ice fishing book', bookUnknown:'Not met yet', bookBest:n => `Biggest ${n} cm`,
     takeRod:'Take a fishing rod', dropRod:'Put the rod back', castLine:'Drop your line', rodHint:'Walk up to an ice hole and drop your line', needRod:'Grab a rod from the rack by the shore first', rodBack:'You left the rod on the rack by the lake', fishWait:'Watch the float. Tap to pull when it dips', fishBite:'Now! Pull!', fishPull:'Pull', fishStop:'Stop', fishEarly:'Too soon! Wait a little longer', fishMiss:'The fish took the bait and got away', fishGot:'You caught one!', fishNew:'New in your fish book', fishBook:(n, m) => `Fish book ${n}/${m}`, fishRelease:'Let it go', fishDoneTitle:'Fish book complete!', fishDone:'You met all five fish in the lake, even the Starlight Fish. You are an ice fishing master', fishKinds:['Smelt', 'Trout', 'Mountain Trout', 'Rainbow Trout', 'Starlight Fish'], fishAbout:['A little silver fish that swims in schools under the winter ice', 'A spotted fish that loves cold water', 'A fish that came down from clear mountain streams', 'A fish with a rainbow stripe along its side', 'A mysterious fish that holds the starlight. It appears very rarely'],
     prayTitle:'A quiet moment', prayTime:'How long would you like to stay?', min:n => `${n} min`, free:'No limit', intent:'Intention (optional)', intentHint:'For whom, or for what', intentNote:'Kept on this device only. It is never sent anywhere.', reading:'Show short reflections', prayStart:'Begin', standUp:'Stand up',
     left:t => `${t} left`, passed:t => t, finish:'Finish', peace:'Peace be with you', peaceSub:'May what you hold today stay warm for a long time.', stay:'Stay a little longer', toCard:'Write a card', toPlaza:'Back to the square',
@@ -323,6 +337,7 @@ const STR = {
     pickCard:'Viết thiệp', seeTree:'Xem thiệp trên cây', postCard:'Bỏ thiệp vào hòm thư', sockEmpty:'Chiếc tất này trống. Thử xem những chiếc khác nhé?', sockTitle:'Chúc mừng!', sockFound:'Bạn đã tìm thấy chiếc tất bất ngờ được giấu kín', sockGift:'Ông già Noel đã chuẩn bị một món quà cho bạn',
     rinkHint:'Hôm nay có thử thách sân băng của Ông già Noel! Hãy đi qua các vòng vàng từ số 1 đến số 4 như vòng quanh cây thông, rồi quay lại số 1. Nếu va mạnh vào cột đèn hay cái cây mà ngã thì phải làm lại từ đầu', rinkGo:(n, all) => `Thử thách sân băng ${n}/${all}`, rinkFall:'Ối! Thử lại từ đầu nhé?',
     rinkDoneTitle:'Thành công!', rinkDone:'Bạn đã trượt hết một vòng mà không bị ngã', rinkSock:'Một chiếc tất phía sau cây thông bắt đầu lấp lánh ánh vàng. Hãy đến tìm nhé', rinkBadge:'Vì bạn đã hoàn thành cả thử thách sân băng, Ông già Noel đã để thêm một món quà nữa', sit:'Ngồi cầu nguyện', light:'Thắp nến', ringBell:'Đánh chuông',
+    bookBtn:(n, m) => `📖 Sổ cá ${n}/${m}`, basketBtn:n => `🧺 Giỏ ${n}`, keepFish:'Bỏ vào giỏ', basketFull:'Giỏ đã đầy. Hãy thả bớt vài con cá để có thêm chỗ', basketTitle:'Giỏ cá', basketEmpty:'Giỏ vẫn còn trống. Hãy bỏ cá bạn câu được vào đây', basketCount:(n, m) => `${n}/${m} con`, letGo:'Thả về hồ', letGoAll:'Thả hết về hồ', letGone:'Chú cá đã bơi về hồ', kept:'Đã bỏ vào giỏ', bookTitle:'Sổ cá trên băng', bookUnknown:'Chưa gặp', bookBest:n => `Lớn nhất ${n} cm`,
     takeRod:'Lấy cần câu', dropRod:'Cất cần câu', castLine:'Thả câu', rodHint:'Hãy đến gần lỗ băng và thả câu nhé', needRod:'Hãy lấy cần câu ở giá bên bờ hồ trước nhé', rodBack:'Bạn đã để cần câu lại giá bên hồ', fishWait:'Hãy nhìn phao. Khi phao chìm xuống thì chạm để kéo', fishBite:'Ngay bây giờ! Kéo!', fishPull:'Kéo', fishStop:'Dừng', fishEarly:'Sớm quá! Chờ thêm chút nữa nhé', fishMiss:'Cá ăn mồi rồi bỏ chạy mất', fishGot:'Câu được rồi!', fishNew:'Mới có trong sổ cá', fishBook:(n, m) => `Sổ cá trên băng ${n}/${m}`, fishRelease:'Thả cá về hồ', fishDoneTitle:'Hoàn thành sổ cá!', fishDone:'Bạn đã gặp đủ năm loài cá trong hồ, cả Cá ánh sao. Bạn là bậc thầy câu cá trên băng', fishKinds:['Cá băng bạc', 'Cá hồi suối', 'Cá hồi núi', 'Cá hồi vân', 'Cá ánh sao'], fishAbout:['Chú cá nhỏ màu bạc sống thành đàn dưới lớp băng mùa đông', 'Chú cá có đốm, rất thích nước lạnh', 'Chú cá đến từ những dòng suối trong vắt trên núi', 'Chú cá có dải màu cầu vồng dọc thân', 'Chú cá bí ẩn mang ánh sao. Rất hiếm khi xuất hiện'],
     prayTitle:'Cầu nguyện', prayTime:'Bạn muốn ở lại bao lâu?', min:n => `${n} phút`, free:'Tự do', intent:'Ý nguyện (không bắt buộc)', intentHint:'Cho ai, cho điều gì', intentNote:'Chỉ lưu trên thiết bị này và không gửi đi đâu cả.', reading:'Cùng đọc những dòng ngắn', prayStart:'Bắt đầu cầu nguyện', standUp:'Đứng dậy',
     left:t => `Còn ${t}`, passed:t => t, finish:'Kết thúc', peace:'Bình an cho bạn', peaceSub:'Mong tấm lòng hôm nay của bạn luôn ấm áp thật lâu.', stay:'Ngồi thêm một chút', toCard:'Đi viết thiệp', toPlaza:'Quay lại quảng trường',
@@ -2025,6 +2040,23 @@ const fishing = (() => {
     { w:5, cm:[20, 26], c:['#f2b23a', '#fff4cc'], s:0.75, star:true },
   ];
   const book = () => new Set((store.get('fish') || '').split(',').filter(k => /^[0-4]$/.test(k)).map(Number));
+  // 바구니: 낚은 물고기를 골라 담고(최대 BASKET마리) 골라 살려 준다. [종, 크기]를 이 기기에만(cathedral-basket). 종마다 가장 큰 크기는 도감에(cathedral-fishbig)
+  const BASKET = 10, okFish = f => Array.isArray(f) && Number.isInteger(f[0]) && f[0] >= 0 && f[0] < KINDS.length && Number.isInteger(f[1]) && f[1] > 0 && f[1] < 100;
+  const basket = () => { try { const a = JSON.parse(store.get('basket') || '[]'); return Array.isArray(a) ? a.filter(okFish).slice(0, BASKET) : []; } catch { return []; } };
+  const saveBasket = a => store.set('basket', JSON.stringify(a));
+  const big = () => { const a = (store.get('fishbig') || '').split(',').map(Number); return KINDS.map((k, i) => Number.isInteger(a[i]) && a[i] > 0 && a[i] < 100 ? a[i] : 0); };
+  const pic = (k, w, dark) => { const c = document.createElement('canvas'); c.width = 320; c.height = 170; c.style.maxWidth = w + 'px'; drawFish(c.getContext('2d'), dark ? { c:['#2d3766', '#2d3766'] } : k); return c; };
+  const bookBtn = document.getElementById('bookBtn'), basketBtn = document.getElementById('basketBtn');
+  function openBook(){ const got = book(), bg = big();
+    openPanel(tr('bookTitle'), [el('h2', { text:tr('bookTitle') }), el('p', { text:tr('fishBook', got.size, KINDS.length) }),
+      el('div', { className:'fishGrid' }, ...KINDS.map((k, i) => got.has(i) ? el('div', {}, pic(k, 150), el('b', { text:tr('fishKinds')[i] }), el('small', { text:bg[i] ? tr('bookBest', bg[i]) : '' }), el('small', { text:tr('fishAbout')[i] }))
+        : el('div', { className:'no' }, pic(k, 150, true), el('b', { text:'???' }), el('small', { text:tr('bookUnknown') })))),
+      el('div', { className:'row mid' }, btn('close', closePanel, 'main'))], { esc:closePanel, cls:'center' }); }
+  function openBasket(){ const a = basket(), go = i => { const b = basket(); b.splice(i, 1); saveBasket(b); show(); toast(tr('letGone')); openBasket(); }, all = () => { saveBasket([]); show(); toast(tr('letGone')); openBasket(); };
+    openPanel(tr('basketTitle'), [el('h2', { text:tr('basketTitle') }), el('p', { text:tr('basketCount', a.length, BASKET) }),
+      a.length ? el('ul', { className:'basket' }, ...a.map(([k, cm], i) => el('li', {}, pic(KINDS[k], 84), el('span', { text:`${tr('fishKinds')[k]} · ${cm} cm` }), btn('letGo', () => go(i))))) : el('p', { text:tr('basketEmpty') }),
+      el('div', { className:'row mid' }, a.length > 1 ? btn('letGoAll', all) : null, btn('close', closePanel, 'main'))], { esc:closePanel, cls:'center' }); }
+  bookBtn.addEventListener('click', () => { if (!uiOpen) openBook(); }); basketBtn.addEventListener('click', () => { if (!uiOpen) openBasket(); });
   let held = false, st = null, hinted = false, warned = false, done = null;
   // 찌, 낚싯줄, 줄 끝의 물고기(낚는 동안만 보인다)
   const bob = (() => { const b = new Batch(plainM); b.add(ball(0.04, 8), 0, 0, 0, '#f2f2f6', { sy:0.8 }); b.add(ball(0.041, 8), 0, 0.012, 0, '#e2413a', { sy:0.6 }); b.add(new T.CylinderGeometry(0.006, 0.006, 0.07, 5), 0, 0.05, 0, '#e2413a'); return b.mesh(G, false); })();
@@ -2049,7 +2081,9 @@ const fishing = (() => {
     o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.05); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.1); };
   const tell = (k, bite) => { say.textContent = tr(k); bar.classList.toggle('bite', !!bite); act.textContent = tr(bite ? 'fishPull' : 'fishStop'); };
   act.addEventListener('click', e => { e.stopPropagation(); if (bar.classList.contains('bite')) fishing.pull(); else resetMode(); });
-  function show(){ const n = book().size, on = held && place === 'plaza' && entered; hud.textContent = tr('fishBook', n, KINDS.length); hud.classList.toggle('on', on && !uiOpen && mode !== 'photo'); }
+  function show(){ const p = me.holder.position, near = held || (p.x > -11 && p.x < 3 && p.z > -55 && p.z < -42), on = near && place === 'plaza' && entered && !uiOpen && mode !== 'photo';   // 낚싯대를 들었거나 낚시터 근처면
+    if (on){ const a = tr('bookBtn', book().size, KINDS.length), b = tr('basketBtn', basket().length); if (bookBtn.textContent !== a) bookBtn.textContent = a; if (basketBtn.textContent !== b) basketBtn.textContent = b; }
+    if (hud.classList.contains('on') !== on) hud.classList.toggle('on', on); }
   const waitT = () => 2.6 + Math.random()*5;
   function pick(){ const got = book(), ws = KINDS.map((k, i) => k.w*(got.has(i) ? 1 : 3)), sum = ws.reduce((a, b) => a + b); let r = Math.random()*sum; for (let i = 0; i < ws.length; i++){ r -= ws[i]; if (r < 0) return i; } return 0; }
   function start(h){ mode = 'fish'; path = null; arrive = null; const ry = Math.atan2(h.x - me.holder.position.x, h.z - me.holder.position.z), sd = [ry + PI/2, ry - PI/2].sort((u, v) => Math.abs(wrapAng(u - yaw)) - Math.abs(wrapAng(v - yaw)))[0];
@@ -2057,11 +2091,14 @@ const fishing = (() => {
     st = { h, ph:'cast', t:0, until:0.7, nib:0 }; bar.hidden = false; tell('fishWait'); }
   function end(){ st = null; bar.hidden = true; bar.classList.remove('bite'); bob.visible = line.visible = star.visible = false; fishMesh.forEach(m => { m.visible = false; }); if (held){ const r = F.rod; r.rotation.set(1.75, 0, 0); } }
   function caught(i, cm){
-    const got = book(), fresh = !got.has(i); got.add(i); store.set('fish', [...got].sort().join(',')); show();
-    const all = fresh && got.size === KINDS.length, k = KINDS[i];
+    const got = book(), fresh = !got.has(i); got.add(i); store.set('fish', [...got].sort().join(','));
+    const bg = big(); if (cm > bg[i]){ bg[i] = cm; store.set('fishbig', bg.join(',')); } show();
+    const all = fresh && got.size === KINDS.length, k = KINDS[i], full = basket().length >= BASKET;
     const pic = document.createElement('canvas'); pic.width = 320; pic.height = 170; pic.className = 'fishPic'; drawFish(pic.getContext('2d'), k);
+    const keep = () => { const b = basket(); if (b.length < BASKET){ b.push([i, cm]); saveBasket(b); toast(tr('kept')); } close(); };
     const close = () => { closePanel(); fishMesh[i].visible = star.visible = false; if (st){ st.ph = 'wait'; st.t = 0; st.until = waitT(); tell('fishWait'); } if (all) setTimeout(() => openPanel(tr('fishDoneTitle'), [el('div', { className:'gift', text:'🏆' }), el('h2', { text:tr('fishDoneTitle') }), el('p', { text:tr('fishDone') }), el('div', { className:'row mid' }, btn('close', closePanel, 'main'))], { esc:closePanel, cls:'center' }), 350); };
-    openPanel(tr('fishGot'), [pic, el('h2', { text:tr('fishKinds')[i] }), el('p', { text:`${cm} cm` }), el('p', { className:'giftMsg', text:tr('fishAbout')[i] }), fresh ? el('p', { text:tr('fishNew') }) : null, el('p', { text:tr('fishBook', got.size, KINDS.length) }), el('div', { className:'row mid' }, btn('fishRelease', close, 'main'))], { esc:close, cls:'center' });
+    openPanel(tr('fishGot'), [pic, el('h2', { text:tr('fishKinds')[i] }), el('p', { text:`${cm} cm` }), el('p', { className:'giftMsg', text:tr('fishAbout')[i] }), fresh ? el('p', { text:tr('fishNew') }) : null, el('p', { text:tr('fishBook', got.size, KINDS.length) }), full ? el('p', { className:'trial', text:tr('basketFull') }) : null,
+      el('div', { className:'row mid' }, btn('fishRelease', close), full ? null : btn('keepFish', keep, 'main'))], { esc:close, cls:'center' });
   }
   // 도감 그림: 옆모습 물고기 한 마리(캔버스 2D)
   function drawFish(c, k){
@@ -2080,8 +2117,8 @@ const fishing = (() => {
     c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 2; c.beginPath(); c.arc(50, 0, 26, -0.9, 0.9); c.stroke(); c.restore();
   }
   return {
-    has:() => held,
-    info:() => ({ held, phase:st && st.ph, t:st && +st.t.toFixed(2), until:st && +st.until.toFixed(2), book:[...book()], mode }),
+    has:() => held, openBook, openBasket,
+    info:() => ({ held, phase:st && st.ph, t:st && +st.t.toFixed(2), until:st && +st.until.toFixed(2), book:[...book()], basket:basket(), big:big(), mode }),
     near(){ if (!held || place !== 'plaza') return null; const p = me.holder.position; let b = null, bd = 1.9; F.holes.forEach(h => { const d = Math.hypot(h.x - p.x, h.z - p.z); if (d < bd){ bd = d; b = h; } }); return b; },
     goRack(){ const R = F.rack; walkTo(R.x, R.z + 0.75, false, () => { if (distTo(R.x, R.z) > 1.6) return; me.holder.rotation.y = PI; hold(!held); if (held && !hinted){ hinted = true; toast(tr('rodHint')); } }); },
     goHole(h){ const p = me.holder.position, a0 = Math.atan2(p.z - h.z, p.x - h.x); let at = null;   // 다가온 쪽에서 얼음 위 한 자리
@@ -3024,7 +3061,7 @@ function enter(){
 }
 function openMenu(){
   const done = closePanel, n = others.filter(a => a.net).length + 1;
-  openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), net.id ? el('p', { text:tr('myName', nickOf(net.nick)) }) : null, el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('p', { className:'q', text:tr('langQ') }), langSeg('three', openMenu),
+  openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), net.id ? el('p', { text:tr('myName', nickOf(net.nick)) }) : null, el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('div', { className:'row two-btn' }, btn('bookTitle', fishing.openBook), btn('basketTitle', fishing.openBasket)), el('p', { className:'q', text:tr('langQ') }), langSeg('three', openMenu),
     soundCheck('soundOn'),
     net.chat ? el('label', { className:'check' }, el('input', { type:'checkbox', checked:chatShown, onchange:e => { chatShown = e.target.checked; store.set('chat', chatShown ? '1' : '0'); } }), el('span', {}, tr('chatShow'), el('small', { text:tr('chatNote') }))) : null,
     el('p', { className:'q', text:tr('how') }), el('ul', {}, ...tr('hows').map(t => el('li', { text:t }))), el('p', { className:'q', text:tr('makers') }), el('p', {}, tr('madeBy') + ' ', dajobaLink('', tr('adGo'))), el('p', { className:'links' }, mailLink(), privacyLink())], { esc:done, cls:'menu' });
