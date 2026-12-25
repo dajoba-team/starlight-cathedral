@@ -41,6 +41,12 @@ try {
   console.log('얼음 낚시'); a.send({ t:'state', pose:'fish' }); ok(!await b.next('state', 300), '낚시터 밖에서는 낚시 자세 안 됨');
   a.send({ t:'move', p:0, x:-1.8, z:-45.4, ry:3 }); await b.next('move'); a.send({ t:'state', pose:'fish' }); ok((await b.next('state')).pose === 'fish', '낚시터에서 낚시 자세');
   a.send({ t:'state', pose:'stand' }); await b.next('state'); a.send({ t:'move', p:0, x:1, z:8, ry:3 }); await b.next('move');
+  console.log('차 타기'); [b, c].forEach(x => x.send('ping')); a.send({ t:'ride', d:0 }); ok(!await b.next('ride', 300), '정류장에서 멀면 못 탐');
+  a.send({ t:'move', p:0, x:9, z:92, ry:0 }); await b.next('move'); for (const d of [2, '0', null]) a.send({ t:'ride', d }); ok(!await b.next('ride', 300), '없는 정류장은 무시');
+  a.send({ t:'ride', d:0 }); const rd = await b.next('ride'), rc = await c.next('ride'); ok(rd && rd.id === a.me.id && rd.d === 0 && rc, '마을 정류장에서 타면 방 모두에게');
+  a.send({ t:'ride', d:0 }); ok(!await b.next('ride', 300), '가는 동안 다시 못 탐');
+  { const e = await enter(), pa = e.me.players.find(p => p.id === a.me.id); ok(pa.x === 5.3 && pa.z === 341, '새로 온 사람에게는 내린 곳에 보임'); e.ws.close(); await b.next('leave'); await c.next('leave'); }
+  [b, c].forEach(x => x.send('ping')); a.send({ t:'move', p:0, x:1, z:8, ry:3 }); await b.next('move');
   console.log('채팅'); a.send({ t:'chat', text:'  안녕\n하세요\u202e  ' }); const ch = await b.next('chat'); ok(a.me.chat === true && ch.id === a.me.id && ch.text === '안녕 하세요', '광장 사람에게 전달, 줄바꿈과 숨은 글자 정리');
   a.send({ t:'chat', text:'또' }); ok((await a.next('chat')).why === 'fast' && !await b.next('chat', 200), '1초에 하나'); await sleep(1100);
   a.send({ t:'chat', text:'이 새끼야' }); ok((await a.next('chat')).why === 'word', '나쁜 말 거절'); a.send({ t:'chat', text:'abc.com 와' }); ok((await a.next('chat')).why === 'link', '링크 거절');
