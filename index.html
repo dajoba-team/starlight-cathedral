@@ -643,12 +643,18 @@ function mist(cx, cz, rings, parent, h){   // rings: [[반지름, 높이, 진하
   m.renderOrder = 3; m.frustumCulled = false; parent.add(m); return m;
 }
 
+const WATER_V = `attribute float e; varying vec3 vW; varying float vE;
+#include <fog_pars_vertex>
+void main(){ vE = e; vec4 w = modelMatrix*vec4(position, 1.0); vW = w.xyz; vec4 mvPosition = viewMatrix*w; gl_Position = projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`;
 // 물: 깊은 남색에 하늘빛이 비치고(낮게 볼수록 더), 잔물결, 별빛 반짝임, 가장자리 살얼음(e: 0 가운데 ~ 1 물가), 성당 뒤 창의 따뜻한 불빛 기둥
 function water(g, parent, o = {}){   // o.flow: 흐르는 방향과 빠르기 [x, z], o.warm: 불빛이 비치는 x 자리들, o.wz: 불빛 기둥이 끝나는 z
   const wx = (o.warm || [-999, -999, -999]).slice(0, 3); while (wx.length < 3) wx.push(-999);
-  const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms:{ t:uTime, fv:{ value:new T.Vector2(...(o.flow || [0.06, 0.03])) }, wx:{ value:new T.Vector3(...wx) }, wz:{ value:o.wz ?? -999 } }, side:T.DoubleSide,   // 감은 방향과 상관없이 위에서 보이게
-    vertexShader:'attribute float e; varying vec3 vW; varying float vE; void main(){ vE = e; vec4 w = modelMatrix*vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+  const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms:Object.assign(T.UniformsUtils.clone(T.UniformsLib.fog), { t:uTime, fv:{ value:new T.Vector2(...(o.flow || [0.06, 0.03])) }, wx:{ value:new T.Vector3(...wx) }, wz:{ value:o.wz ?? -999 } }), side:T.DoubleSide, fog:true,   // 감은 방향과 상관없이 위에서 보이게. 먼 강이 안개에 묻히게 fog
+    vertexShader:WATER_V,
     fragmentShader:`uniform float t; uniform vec2 fv; uniform vec3 wx; uniform float wz; varying vec3 vW; varying float vE; ${NOISE}
+#include <fog_pars_fragment>
       void main(){ vec3 V = normalize(cameraPosition - vW); float fr = pow(1.0 - clamp(V.y, 0.0, 1.0), 2.0);
         float n = vn(vW.xz*1.3 - fv*t*4.0) + 0.5*vn(vW.xz*3.1 - fv.yx*t*6.0 + 7.0);
         vec3 c = mix(vec3(0.035, 0.065, 0.16), vec3(0.17, 0.22, 0.44), clamp(0.3 + 0.55*fr + (n - 0.75)*0.3, 0.0, 1.0));
@@ -657,7 +663,51 @@ function water(g, parent, o = {}){   // o.flow: 흐르는 방향과 빠르기 [x
         vec2 q = vW.xz*4.0, cl = floor(q); float r = hn(cl), d = length(fract(q) - 0.5);
         c += step(0.965, r)*smoothstep(0.14, 0.0, d)*pow(0.5 + 0.5*sin(t*3.0 + r*50.0), 6.0)*0.7;
         float ice = smoothstep(0.8, 0.96, vE + (n - 0.75)*0.12);
-        gl_FragColor = vec4(mix(c, vec3(0.7, 0.78, 0.92), ice*0.85), 1.0); }` }));
+        gl_FragColor = vec4(mix(c, vec3(0.7, 0.78, 0.92), ice*0.85), 1.0);
+        #include <fog_fragment>
+      }` }));
+  m.renderOrder = 1; m.receiveShadow = false; parent.add(m); return m;
+}
+// 얼어붙은 큰 호수(12-25 둘째 사용자 요청, 참고 사진: 푸른 청록 얼음): e는 얼음 정도(0 녹은 물 ~ 1 얼음). 가운데는 깊은 청록, 물가로 갈수록 옅은 하늘빛,
+// 맑게 언 검은 얼음 얼룩, 크고 작은 금(보로노이), 얼음 속 기포, 바람에 쓸린 눈 자국, 낮은 각도에서 하늘빛 반사, 성당 창의 따뜻한 불빛 기둥.
+// 녹은 물길은 water()와 같은 물빛이고 가장자리는 살얼음 테. C·R: 호수 가운데와 반지름
+function lakeIce(g, parent, o){
+  const wx = o.warm.slice(0, 3);
+  const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms:Object.assign(T.UniformsUtils.clone(T.UniformsLib.fog), { t:uTime, C:{ value:new T.Vector2(o.x, o.z) }, R:{ value:o.r }, wx:{ value:new T.Vector3(...wx) }, wz:{ value:o.wz } }), fog:true, side:T.DoubleSide,
+    vertexShader:WATER_V,
+    fragmentShader:`uniform float t; uniform vec2 C; uniform float R; uniform vec3 wx; uniform float wz; varying vec3 vW; varying float vE; ${NOISE}
+      #include <fog_pars_fragment>
+      float cell(vec2 p){ vec2 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0;   // 금: 가장 가까운 두 점까지 거리의 차가 작은 곳
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){ vec2 q = vec2(float(x), float(y)), r = q + vec2(hn(i + q), hn(i + q + 17.3)) - f; float d = dot(r, r); if (d < d1){ d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+        return sqrt(d2) - sqrt(d1); }
+      void main(){ vec3 V = normalize(cameraPosition - vW); float fr = pow(1.0 - clamp(V.y, 0.0, 1.0), 2.0), s = length(vW.xz - C)/R;
+        float n = vn(vW.xz*0.33) + 0.5*vn(vW.xz*1.05 + 3.0);
+        // 얼음 몸: 깊은 청록 → 물가 옅은 하늘빛
+        vec3 ice = mix(vec3(0.07, 0.17, 0.27), vec3(0.17, 0.33, 0.45), clamp(smoothstep(0.15, 0.85, s) + (n - 0.75)*0.45, 0.0, 1.0));
+        ice = mix(ice, vec3(0.42, 0.55, 0.69), smoothstep(0.8, 1.0, s)*0.75);
+        float clr = smoothstep(0.58, 0.82, vn(vW.xz*0.16 + 9.0))*(1.0 - smoothstep(0.75, 0.95, s));   // 맑게 언 검은 얼음
+        ice = mix(ice, vec3(0.03, 0.08, 0.15), clr*0.7);
+        vec2 q = vW.xz*4.5, cl = floor(q); float bb = hn(cl + 2.0), bd = length(fract(q) - 0.5);   // 얼음 속 하얀 기포
+        ice += step(0.9, bb)*smoothstep(0.12, 0.03, bd)*vec3(0.32, 0.4, 0.48)*(0.4 + clr);
+        float c1 = (1.0 - smoothstep(0.0, 0.03, cell(vW.xz*0.14 + vec2(vn(vW.xz*0.5), vn(vW.xz*0.5 + 5.0))*0.45)))*smoothstep(0.25, 0.6, vn(vW.xz*0.2 + 8.0));   // 큰 금(끊기며 이어진다)
+        float c2 = (1.0 - smoothstep(0.0, 0.025, cell(vW.xz*0.9 + 4.0)))*smoothstep(0.6, 0.9, vn(vW.xz*0.35 + 2.0));   // 잔금(군데군데)
+        ice += vec3(0.4, 0.53, 0.64)*(c1*0.42 + c2*0.2);
+        ice = mix(ice, vec3(0.24, 0.31, 0.56), fr*0.55);   // 낮은 각도: 밤하늘 반사
+        ice += vec3(0.45, 0.58, 0.85)*pow(vn(vW.xz*vec2(0.22, 1.5) + 1.3), 3.0)*0.13*(0.35 + fr);   // 미끈한 윤기
+        float sn = 0.65*vn(vW.xz*vec2(0.12, 0.42) + 1.7) + 0.35*vn(vW.xz*vec2(0.9, 2.2)), sh = smoothstep(0.75, 1.0, s);   // 바람에 쓸린 눈 자국(동서로 길게): 물가일수록 많이
+        float sa = smoothstep(0.7 - 0.32*sh, 0.92 - 0.3*sh, sn);
+        ice = mix(ice, vec3(0.72, 0.78, 0.91) - 0.06*vn(vW.xz*3.0), sa*0.85);
+        float wn = vn(vW.xz*1.3 - vec2(0.32, 0.04)*t*4.0) + 0.5*vn(vW.xz*3.1 - vec2(0.05, 0.2)*t*6.0 + 7.0), near = smoothstep(wz - 14.0, wz - 2.0, vW.z);
+        for (int i = 0; i < 3; i++){ float dx = abs(vW.x + (wn - 0.75)*0.5 - wx[i]); ice += vec3(1.0, 0.6, 0.25)*smoothstep(0.8, 0.0, dx)*near*0.16*(1.0 - sa); }
+        // 녹은 물길
+        vec3 c = mix(vec3(0.03, 0.06, 0.14), vec3(0.16, 0.21, 0.42), clamp(0.3 + 0.55*fr + (wn - 0.75)*0.3, 0.0, 1.0));
+        vec2 qq = vW.xz*4.0, cc = floor(qq); float r = hn(cc), d = length(fract(qq) - 0.5);
+        c += step(0.965, r)*smoothstep(0.14, 0.0, d)*pow(0.5 + 0.5*sin(t*3.0 + r*50.0), 6.0)*0.7;
+        float ed = vE + (vn(vW.xz*1.6) - 0.5)*0.35, k = smoothstep(0.32, 0.46, ed), rim = smoothstep(0.28, 0.42, ed)*(1.0 - smoothstep(0.46, 0.72, ed));   // 가장자리는 들쭉날쭉한 살얼음
+        vec3 col = mix(c, ice, k) + vec3(0.3, 0.36, 0.46)*rim*0.6;
+        gl_FragColor = vec4(col, 1.0);
+        #include <fog_fragment>
+      }` }));
   m.renderOrder = 1; m.receiveShadow = false; parent.add(m); return m;
 }
 
@@ -677,16 +727,17 @@ const roadX = z => 1.2 + Math.sin((z - 40)*0.075)*5.5*clamp((z - 40)/12, 0, 1);
 const VIL = { z0:39.4, z1:84, hw:12 };
 const PLACES = {
   // 광장: walk 네모(서버 room.js의 WALK와 같게) 안 어디든 걷는다(12-22 넷째). 담 안 yard, 숲속 산책로 trails(나무 없는 길)는 땅 그림·숲 자리에 쓴다
-  plaza:{ walk:{ x0:-44, x1:38.5, z0:-56, z1:VIL.z1 }, off:(x, z) => z > VIL.z0 && Math.abs(x - roadX(z)) > VIL.hw, yard:{ x0:-25.4, x1:21.6, z0:-11.4, z1:39.4 }, trailW:1.25,
+  plaza:{ walk:{ x0:-44, x1:38.5, z0:-88, z1:VIL.z1 }, off:(x, z) => z > VIL.z0 && Math.abs(x - roadX(z)) > VIL.hw, yard:{ x0:-25.4, x1:21.6, z0:-11.4, z1:39.4 }, trailW:1.25,
     trails:[[[-24, 2], [-31, 0.5], [-37.5, 4.5], [-41.5, 13], [-41, 22.5], [-36.5, 30.5], [-30, 33.5], [-24, 31]],
       [[20.2, 6], [27, 4.5], [33, 9], [36, 17.5], [33.5, 25.5], [27.5, 28.5], [20.2, 26]],
       // 성당 둘레(12-20): 서쪽 옆 → 뒤 → 종탑 동쪽 옆. 그리고 뒤 호수의 돌다리를 건너 호수 북쪽을 돌아 돌아오는 길
       // 12-22: 성당을 키우며(폭 14m, 깊이 약 17m) 둘레 길을 바깥으로 옮겼다
       // 12-22 둘째: 성당을 더 키워(폭 15.8m, 깊이 25.6m) 둘레 길과 뒤 호수를 8.5m 뒤로 옮겼다. 12-25: 동쪽 옆 길은 종탑 바깥 돌계단을 피해 약 3m 바깥으로
       [[-7.9, -10.6], [-7.9, -16], [-7.9, -24], [-7.7, -33], [-6.7, -39.4], [-2.4, -41.4], [3.4, -41.7], [9.2, -41.4], [14.2, -40.4], [16, -37], [16.3, -32], [16.3, -24], [16.3, -19.4], [16.7, -16], [16.6, -12.8], [16.4, -10.4]],
-      [[3.4, -41.7], [3.4, -44.5], [3.4, -47.5], [3.4, -50.5], [3.4, -52.3], [0.5, -53.7], [-4.5, -53.9], [-9, -51.5], [-10.3, -47], [-9.4, -43], [-7.4, -39.6]]],
+      // 12-25 둘째: 호수를 크게 키워 호숫가를 한 바퀴 도는 길로(동쪽 물길은 돌다리로 건넘). 남쪽 끝이 성당 뒤 길과 만난다
+      Array.from({ length:17 }, (_, i) => { const a = PI/2 + i/16*PI*2; return [-1 + Math.cos(a)*20.6, -62 + Math.sin(a)*20.6]; })],
     obstacles:[], spawn:[0.6, 22, PI],
-    cam:{ pitch:0.44, d:12.7, ahead:4.2, up:1.9, box:[-48, 42, -62, VIL.z1 + 12, 40] }, sun:[-2, 2], shade:48, bg:0x1b2550, fog:[0x28356b, 32, 140],
+    cam:{ pitch:0.44, d:12.7, ahead:4.2, up:1.9, box:[-48, 42, -96, VIL.z1 + 12, 40] }, sun:[-2, 2], shade:48, bg:0x1b2550, fog:[0x28356b, 32, 140],
     hemi:[0xa9bcff, 0x8f9fd8, 0.62], key:[0xd5e0ff, 1.35, [-27, 51, 39]] },
   // 성당 안(12-22 사용자 요청): 광장과 같은 좌표에 있다. 계단을 올라 열린 문으로 걸어 들어가면 그 자리에서 'nave'가 되고, 걷는 범위·장애물·바닥 높이는 광장과 함께 쓴다(아래에서 이어 붙임)
   // room: 성당 안 네모(이 안이면 nave). box: 카메라가 벽을 뚫고 나가지 않게 [x0, x1, z0, z1, 최고 높이]
@@ -734,10 +785,17 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   const seg = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax)*dx + (z - az)*dz)/(dx*dx + dz*dz), 0, 1); return Math.hypot(x - ax - dx*t, z - az - dz*t); };   // 걷기 코드의 segD보다 먼저 만들어지므로 따로 둔다
   const lineD = (l, x, z) => Math.min(...l.slice(1).map((b, i) => seg(x, z, l[i], b)));
   const mainPath = [...bez([1.2, 41], [-0.6, 29], [1.8, 20.4], 16), ...bez([1.8, 20.4], [4.6, 11], [CX, -12], 20).slice(1)];   // 남쪽 언덕길에서 성당 문까지
-  // 성당 뒤 작은 호수(가운데 LK, 물가 둘레 LAKE)와 동쪽으로 흘러 나가는 물길(STREAM). 다리는 호수 허리(x = CX)를 남북으로 건넌다
-  const LK = { x:3.4, z:-47.5, rx:9.5, rz:3.3 }, LAKE = Array.from({ length:72 }, (_, i) => { const a = i/72*PI*2, k = 1 + 0.07*Math.cos(4*a + 0.6) + 0.05*Math.sin(3*a); return [LK.x + Math.cos(a)*LK.rx*k, LK.z + Math.sin(a)*LK.rz*k]; });
-  const inLake = (x, z, m = 0) => { const a = Math.atan2((z - LK.z)/LK.rz, (x - LK.x)/LK.rx), k = 1 + 0.07*Math.cos(4*a + 0.6) + 0.05*Math.sin(3*a); return Math.hypot((x - LK.x)/(LK.rx*k + m), (z - LK.z)/(LK.rz*k + m)) < 1; };
-  const STREAM = [...bez([11.6, -48.1], [16.5, -49.5], [18.6, -54.5], 8), ...bez([18.6, -54.5], [20.6, -59.5], [18.4, -66.5], 8).slice(1)];
+  // 성당 뒤 큰 원형 호수(12-25 둘째 사용자 요청): 가운데 LK, 반지름 r, 물가 둘레 LAKE. 거의 다 얼어 걸어 들어가고, 가운데에서 동쪽 물가로
+  // 녹은 물길 OPEN만 트여 흐른다. 물가를 나간 물길 STREAM은 동쪽으로 돌아 북쪽의 큰 강 RIVER(걷는 범위 밖 배경)로 이어진다
+  // 낚시터(얼음 구멍·낚싯대 걸이)는 남쪽 물가 그대로다(서버 room.js FISHING)
+  const LK = { x:-1, z:-62, r:17.5 }, lakeK = a => 1 + 0.035*Math.cos(3*a + 0.8) + 0.025*Math.sin(5*a + 0.3);
+  const LAKE = Array.from({ length:120 }, (_, i) => { const a = i/120*PI*2, k = lakeK(a)*LK.r; return [LK.x + Math.cos(a)*k, LK.z + Math.sin(a)*k]; });
+  const inLake = (x, z, m = 0) => Math.hypot(x - LK.x, z - LK.z) < lakeK(Math.atan2(z - LK.z, x - LK.x))*LK.r + m;
+  const OPEN = [[-9, -70.5], [-5.5, -67.8], [-1.5, -67.4], [2.5, -65], [6.5, -64.6], [10.5, -62.6], [14, -62.6], [17.6, -61.7]], OPENW = [0.35, 0.8, 1.05, 1.25, 1.45, 1.7, 2.0, 2.4];   // 녹은 물길: 가운데 x, z와 반폭
+  const openD = (x, z) => { let d = 99; for (let i = 1; i < OPEN.length; i++){ const [ax, az] = OPEN[i - 1], [bx, bz] = OPEN[i], dx = bx - ax, dz = bz - az, t = clamp(((x - ax)*dx + (z - az)*dz)/(dx*dx + dz*dz), 0, 1);
+    d = Math.min(d, Math.hypot(x - ax - dx*t, z - az - dz*t) - (OPENW[i - 1] + (OPENW[i] - OPENW[i - 1])*t)); } return d; };   // 물길 가장자리까지 거리(안이면 음수)
+  const STREAM = [...bez([17, -61.8], [23.5, -62.2], [27.5, -68], 8), ...bez([27.5, -68], [31, -76], [29.5, -86], 8).slice(1), ...bez([29.5, -86], [28.5, -92], [26, -97], 5).slice(1)];
+  const riverZ = x => -99 + 2.6*Math.sin(x*0.032 + 0.6) + 1.2*Math.sin(x*0.083);   // 큰 강 가운데 선(반폭 6.5)
   const links = [bez([-25, 1.7], [-14, 2], [-8.6, 7.2], 12), bez([-25, 31.7], [-12, 31], [0.6, 25], 12), bez([21.4, 5.7], [12, 5], [3.5, 3], 12), bez([21.4, 26.5], [10, 27], [0.8, 23], 12)];   // 산책로 입구에서 돌길까지
   // 아이스링크(12-20 사용자 요청): 가운데 돌길 서쪽, 트리 둘레 돌바닥을 U자로 감싼 눈밭에 얼음을 깐다. 안의 가로등·나무는 그대로 두어 부딪힌다
   // iceD: 얼음 안쪽으로 들어간 거리(0보다 크면 얼음). 모서리는 둥글게 이어 붙인다
@@ -803,6 +861,18 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   };
   const ground = new T.Mesh(new T.PlaneGeometry(S, S).rotateX(-PI/2), groundM);
   ground.position.set(GX, 0, GZ); ground.receiveShadow = true; G.add(ground);
+  // 북쪽 눈밭(12-25 둘째): 큰 호수 둘레와 강가까지 걷게 되어 바닥을 한 장 더 붙인다(z -56 ~ -92). 재질은 같은 셰이더
+  { const NZ0 = -92, NZ1 = GZ - S/2, NH = NZ1 - NZ0, u = 2048/S, X = x => (x - GX + S/2)*u, Z = z => (z - NZ0)*u;
+    const ntex = canvasTex(2048, Math.round(NH*u), (c, w, h) => {
+      c.fillStyle = '#dfe7fb'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1200; i++){ c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(168,184,226,.12)'; c.beginPath(); c.ellipse(rnd()*w, rnd()*h, 8 + rnd()*40, 5 + rnd()*16, rnd()*3, 0, PI*2); c.fill(); }
+      const line = (l, lw, st) => { c.lineWidth = lw*u; c.strokeStyle = st; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); l.forEach(([x, z], i) => c[i ? 'lineTo' : 'moveTo'](X(x), Z(z))); c.stroke(); };
+      c.fillStyle = 'rgba(150,164,206,.55)'; c.beginPath(); LAKE.forEach(([x, z], i) => { const a = Math.atan2(z - LK.z, x - LK.x); c[i ? 'lineTo' : 'moveTo'](X(x + Math.cos(a)*1.1), Z(z + Math.sin(a)*1.1)); }); c.fill();
+      line(STREAM, 5.2, 'rgba(150,164,206,.55)');
+      P.trails.forEach(l => line(l, 3, 'rgba(160,172,214,.7)')); P.trails.forEach(l => line(l, 2.3, '#c2cae7'));
+    });
+    const gn = new T.Mesh(new T.PlaneGeometry(S, NH).rotateX(-PI/2), Object.assign(groundM.clone(), { map:ntex }));
+    gn.material.onBeforeCompile = groundM.onBeforeCompile; gn.position.set(GX, 0, NZ0 + NH/2); gn.receiveShadow = true; G.add(gn); }
   // 눈 위 발자국: 몇 사람이 오간 자국(눈밭과 산책로). 걷는 범위 계산보다 먼저 만들어지므로 따로 판단한다
   { const ok = (x, z) => ((x > Y.x0 + 0.6 && x < Y.x1 - 0.6 && z > Y.z0 + 3 && z < Y.z1 - 0.6 && Math.hypot(x - TRX, z - TRZ) > RING + 0.6 && lineD(mainPath, x, z) > 1.8 && links.every(k => lineD(k, x, z) > 1.3)) || P.trails.some(l => lineD(l, x, z) < 0.9)) && iceD(x, z) < -0.6;   // 돌길과 얼음 위에는 찍지 않는다
     for (let w = 0; w < 18; w++){
@@ -819,7 +889,8 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
   const outer = new T.Mesh(new T.RingGeometry(20, 190, 40, 1).rotateX(-PI/2), new T.MeshToonMaterial({ color:tcol('#dfe7fb'), gradientMap:grad, toneMapped:false })); outer.position.y = -0.06; G.add(outer);
 
   /* 먼 언덕과 마을 불빛 */
-  [[-52, -62, 34, 9], [-14, -82, 46, 12], [38, -74, 40, 11], [64, -44, 30, 8], [-70, -30, 26, 7], [-74, 14, 32, 9], [72, 12, 34, 10], [-46, 66, 36, 10], [44, 72, 40, 12], [2, 104, 60, 14]].forEach(([x, z, r, h]) => B.add(ball(1, 20), x*1.45 - 3, -1, z*1.45 + 8, '#aab8e6', { sx:r*1.2, sy:h*1.2, sz:r*0.72 }));   // 광장을 넓히며 바깥으로 밀었다
+  [[64, -44, 30, 8], [-70, -30, 26, 7], [-74, 14, 32, 9], [72, 12, 34, 10], [-46, 66, 36, 10], [44, 72, 40, 12], [2, 104, 60, 14]].forEach(([x, z, r, h]) => B.add(ball(1, 20), x*1.45 - 3, -1, z*1.45 + 8, '#aab8e6', { sx:r*1.2, sy:h*1.2, sz:r*0.72 }));   // 광장을 넓히며 바깥으로 밀었다
+  [[-92, -130, 46, 9], [-28, -138, 58, 11], [40, -132, 52, 10], [100, -120, 40, 8]].forEach(([x, z, r, h]) => B.add(ball(1, 20), x, -1, z, '#9aa8da', { sx:r, sy:h, sz:17 }));   // 북쪽 언덕은 큰 강 너머로(12-25 둘째)
   for (let i = 0; i < 58; i++){
     const north = i < 26, f = north ? 1 : -1, left = i % 2, x = left ? (north ? -30 : -14) - rnd()*32 : (north ? 26 : 17) + rnd()*30, z = north ? -24 - rnd()*30 : 52 + rnd()*38, s = 1.6 + rnd()*1.2;   // f: 불 켜진 창이 광장을 본다
     B.add(box(s*1.3, s, s), x, 0, z, ['#6f5a72', '#7b6570', '#5c5f86'][i % 3]);
@@ -1096,47 +1167,77 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
       }, { sx:r*k*s, sz:r*k*s, sy:h*s, ry:rnd()*PI*2, rz:lean });
     });
   };
-  /* 성당 뒤 호수, 물길, 돌다리(12-20 사용자 요청) */
-  { const FX = CX - 2.2;   // 얼음 낚시터(12-25): 이보다 서쪽(돌다리 서쪽 절반)은 두껍게 얼어 걸어 들어간다
-    // 물: 가운데에서 물가로 고리 R개. e는 얼음 정도(가운데 0 → 물가 1, 물길 어귀는 얼지 않고 트여 있다, 낚시터는 모두 1)
-    const R = 7, N = LAKE.length, fan = [], e = [], idx = [];
-    for (let r = 0; r <= R; r++) LAKE.forEach(([x, z], i) => { const u = r/R, px = LK.x + (x - LK.x)*u, pz = LK.z + (z - LK.z)*u; fan.push(px, 0.03, pz);
-      e.push(Math.max(lineD(STREAM, x, z) < 2.4 ? u*0.35 : u, clamp((FX + 0.9 - px)/1.6, 0, 1))); if (r < R) idx.push(r*N + i, (r + 1)*N + i, r*N + (i + 1) % N, r*N + (i + 1) % N, (r + 1)*N + i, (r + 1)*N + (i + 1) % N); });
+  /* 성당 뒤 큰 호수(12-25 둘째 사용자 요청), 녹은 물길, 물가를 나가는 물길과 돌다리, 북쪽 큰 강 */
+  // 물가 바위: 이십면체를 고르지 않게 부풀려 각진 면이 보이고, 윗면에 눈이 얹힌다(모양 4가지를 크기·방향만 바꿔 씀)
+  const ROCK = [0, 1, 2, 3].map(k => { const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position, fr = v => v - Math.floor(v);
+    const hh = (x, y, z) => fr(Math.sin(Math.round(x*1e3)*0.1271 + Math.round(y*1e3)*0.3117 + Math.round(z*1e3)*0.0747 + k*19.3)*43758.5453);   // 같은 꼭짓점은 같은 값(면 사이가 벌어지지 않게)
+    for (let i = 0; i < p.count; i++){ const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 0.72 + 0.45*hh(x, y, z); p.setXYZ(i, x*f, (y < -0.3 ? -0.3 - (y + 0.3)*0.3 : y)*f, z*f); }
+    g.computeVertexNormals(); return g; });
+  const ROCKC = ['#7b7a8c', '#6d6c80', '#8b899b', '#77758a'];
+  const rock = (x, z, s, ice) => { const k = rnd()*4|0, ph = rnd()*9, sy = 0.5 + rnd()*0.35;
+    B.add(ROCK[k], x, s*sy*0.28 + (ice ? 0.02 : -0.06), z, (v, l) => l.y > 0.3 + 0.18*Math.sin(l.x*4 + l.z*5 + ph) ? SNOW : l.y < -0.12 ? '#57566a' : ROCKC[(Math.floor(l.x*3 + 9) + Math.floor(l.z*3 + 9)) % 4],
+      { sx:s*(0.9 + rnd()*0.4), sy:s*sy, sz:s*(0.8 + rnd()*0.4), ry:rnd()*PI*2 }); return s; };
+  { // 호수: 가운데에서 물가로 고리 RR개. e는 얼음 정도(녹은 물길 0 → 물길 가장자리에서 1.4m에 걸쳐 1)
+    const RR = 28, N = LAKE.length, fan = [], e = [], idx = [];
+    for (let r = 0; r <= RR; r++) LAKE.forEach(([x, z], i) => { const u = r/RR, px = LK.x + (x - LK.x)*u, pz = LK.z + (z - LK.z)*u; fan.push(px, 0.03, pz);
+      e.push(clamp((openD(px, pz) + 0.2)/1.4, 0, 1)); if (r < RR) idx.push(r*N + i, (r + 1)*N + i, r*N + (i + 1) % N, r*N + (i + 1) % N, (r + 1)*N + i, (r + 1)*N + (i + 1) % N); });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(fan, 3)); g.setAttribute('e', new T.Float32BufferAttribute(e, 1)); g.setIndex(idx);
-    water(g, G, { warm:[CX - 2.6, CX, CX + 2.6], wz:-43 });
-    // 물길: 호수에서 숲으로. 폭이 점점 좁아진다
-    const sp = new T.CatmullRomCurve3(STREAM.map(([x, z]) => new V3(x, 0.012, z))).getPoints(60), pos = [], ee = [], ii = [];   // 호수보다 낮게: 겹친 곳은 호수가 덮어 깜빡이지 않는다
-    sp.forEach((q, i) => { const a = sp[Math.max(0, i - 1)], b = sp[Math.min(sp.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, n = Math.hypot(dx, dz), w = 1.25 - 0.45*i/sp.length;
-      pos.push(q.x + dz/n*w, 0.012, q.z - dx/n*w, q.x, 0.012, q.z, q.x - dz/n*w, 0.012, q.z + dx/n*w); const r = i < 6 ? 0.3 : 0.85; ee.push(r, 0, r);
+    lakeIce(g, G, { x:LK.x, z:LK.z, r:LK.r, warm:[CX - 2.6, CX, CX + 2.6], wz:-46 });
+    // 물길: 동쪽 물가에서 숲을 돌아 북쪽 큰 강으로. 강에 가까울수록 넓어진다
+    const sw = i => 2.2 + 0.9*i;   // i: 0 ~ 1
+    const sp = new T.CatmullRomCurve3(STREAM.map(([x, z]) => new V3(x, 0.012, z))).getPoints(80), pos = [], ee = [], ii = [];   // 호수보다 낮게: 겹친 곳은 호수가 덮어 깜빡이지 않는다
+    sp.forEach((q, i) => { const a = sp[Math.max(0, i - 1)], b = sp[Math.min(sp.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, n = Math.hypot(dx, dz), w = sw(i/sp.length);
+      pos.push(q.x + dz/n*w, 0.012, q.z - dx/n*w, q.x, 0.012, q.z, q.x - dz/n*w, 0.012, q.z + dx/n*w); ee.push(0.86, 0, 0.86);
       if (i) { const k = (i - 1)*3; ii.push(k, k + 3, k + 1, k + 1, k + 3, k + 4, k + 1, k + 4, k + 2, k + 2, k + 4, k + 5); } });
     const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); sg.setAttribute('e', new T.Float32BufferAttribute(ee, 1)); sg.setIndex(ii);
-    water(sg, G, { flow:[0.06, -0.22] });
-    // 물가의 돌과 눈 둑, 마른 갈대
-    LAKE.forEach(([x, z], i) => { if (Math.abs(x - CX) < 2.4 || lineD(STREAM, x, z) < 3) return;   // 다리 밑과 물길 어귀는 비운다
-      const a = Math.atan2(z - LK.z, x - LK.x), k = 0.25 + rnd()*0.5, px = x + Math.cos(a)*k, pz = z + Math.sin(a)*k;
-      if (i % 2) ST.add(ball(0.22 + rnd()*0.22, 7), px, 0, pz, ['#8d8aa0', '#a19db2', '#7c7a92'][i % 3], { sy:0.45 + rnd()*0.3 }); else B.add(ball(0.5, 8), px + Math.cos(a)*0.4, -0.1, pz + Math.sin(a)*0.4, SNOW, { sy:0.35, sx:1.2 });
-      if (i % 5 === 0) for (let r = 0; r < 6; r++) B.add(new T.ConeGeometry(0.015, 0.5 + rnd()*0.45, 3), px + (rnd() - 0.5)*0.4, 0.22, pz + (rnd() - 0.5)*0.4, '#a08a62', { rz:(rnd() - 0.5)*0.4 }); });
-    STREAM.forEach(([x, z], i) => { if (i < 3) return; const [px, pz] = STREAM[i - 1], dx = x - px, dz = z - pz, n = Math.hypot(dx, dz); [-1, 1].forEach(sd => { if (rnd() < 0.5) ST.add(ball(0.16 + rnd()*0.16, 6), x + sd*dz/n*(1.75 + rnd()*0.3), 0, z - sd*dx/n*(1.75 + rnd()*0.3), '#8d8aa0', { sy:0.5 }); }); });   // 돌은 물길 밖 둑에만
-    // 돌다리: 호수 허리를 남북으로. 가운데가 둥글게 솟고 아래는 아치
-    let z0 = 0, z1 = -99; for (let x = CX - 1.6; x <= CX + 1.6; x += 0.2) for (let z = LK.z - 6; z < LK.z + 6; z += 0.05) if (inLake(x, z)){ z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-    z0 -= 0.9; z1 += 0.9; const BW = 3.1, zm = (z0 + z1)/2, span = z1 - z0, hD = z => 0.12 + 0.52*Math.sin(PI*clamp((z - z0)/span, 0, 1));
-    P.fishIce = (x, z) => x < FX && inLake(x, z, 0.4);   // 낚시터 얼음(물 면 0.03보다 조금 위를 밟아 그림자 원판이 얼음에 묻히지 않게)
-    P.floor = (x, z) => Math.abs(x - CX) < BW/2 + 0.2 && z > z0 && z < z1 ? hD(z) : P.fishIce(x, z) ? 0.035 : 0;   // 다리 위에서는 캐릭터가 저절로 오르내린다
-    P.wet = (x, z) => (inLake(x, z, 0.4) || lineD(STREAM, x, z) < 1.55) && !(Math.abs(x - CX) < BW/2 && z > z0 && z < z1) && !P.fishIce(x, z);   // 물에는 못 들어가고 돌다리로만 건넌다(낚시터 얼음은 걸어 들어감)
+    water(sg, G, { flow:[0.08, -0.24] });
+    sp.forEach((q, i) => { if (i < 5 || i % 2) return; const a = sp[i - 1], dx = q.x - a.x, dz = q.z - a.z, n = Math.hypot(dx, dz), w = sw(i/sp.length);   // 물길 둑: 바위와 눈 둔덕
+      [-1, 1].forEach(sd => { const o = w + 0.35 + rnd()*0.5, x = q.x + sd*dz/n*o, z = q.z - sd*dx/n*o; if (rnd() < 0.55) rock(x, z, 0.35 + rnd()*0.4); else B.add(ball(0.7, 9), x + sd*dz/n*0.5, -0.2, z - sd*dx/n*0.5, SNOW, { sy:0.4, sx:1.3, sz:1.1, ry:rnd()*3 }); }); });
+    // 큰 강(걷는 범위 밖 배경): 동서로 길게 흐르고, 가장자리는 살얼음, 떠내려가는 얼음 조각, 양쪽 둑에 눈과 바위
+    const rp = [], re = [], ri = [], RW = 6.6;
+    for (let x = -170, k = 0; x <= 170; x += 4, k++){ const z = riverZ(x); rp.push(x, -0.02, z - RW, x, -0.02, z, x, -0.02, z + RW); re.push(0.9, 0, 0.9);
+      if (k) { const j = (k - 1)*3; ri.push(j, j + 1, j + 3, j + 1, j + 4, j + 3, j + 1, j + 2, j + 4, j + 2, j + 5, j + 4); } }
+    const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rp, 3)); rg.setAttribute('e', new T.Float32BufferAttribute(re, 1)); rg.setIndex(ri);
+    water(rg, G, { flow:[0.3, 0.02] });
+    for (let i = 0; i < 26; i++){ const x = -70 + rnd()*150, z = riverZ(x) + (rnd() - 0.5)*8; B.add(new T.CylinderGeometry(1, 0.9, 0.07, 7), x, 0.0, z, ['#dfe7f5', '#cdd8ec', '#e9eff9'][i % 3], { sx:0.6 + rnd()*1.4, sz:0.4 + rnd()*0.9, ry:rnd()*3 }); }
+    for (let x = -64; x < 80; x += 3.5 + rnd()*3) [-1, 1].forEach(sd => { const z = riverZ(x) + sd*(RW + 0.9 + rnd()*0.8);
+      if (rnd() < 0.3) rock(x, z, 0.5 + rnd()*0.7); else B.add(ball(1, 7), x, -0.45, z, SNOW, { sx:1.8 + rnd()*1.4, sy:0.75 + rnd()*0.3, sz:1.2, ry:rnd()*0.4 }); });
+    // 물가: 바위(크고 작은 무리, 일부는 얼음에 박힘), 눈 둔덕, 마른 갈대. 낚싯대 걸이 앞과 물길 어귀는 비운다
+    LAKE.forEach(([x, z], i) => { if ((x > -4 && x < 1.5 && z > -46) || lineD(STREAM, x, z) < 4 || openD(x, z) < 2) return;
+      const a = Math.atan2(z - LK.z, x - LK.x), k = 0.3 + rnd()*0.9, px = x + Math.cos(a)*k, pz = z + Math.sin(a)*k;
+      if (i % 3 === 0){ const s = rock(px, pz, 0.35 + rnd()*0.45); if (rnd() < 0.5) rock(px + Math.cos(a + 1.6)*s*1.1, pz + Math.sin(a + 1.6)*s*1.1, s*0.55); }
+      else if (i % 3 === 1) B.add(ball(0.6, 9), px + Math.cos(a)*0.5, -0.14, pz + Math.sin(a)*0.5, SNOW, { sy:0.38, sx:1.5, sz:1.1, ry:-a });
+      if (i % 9 === 4 && rnd() < 0.6) rock(x - Math.cos(a)*(0.8 + rnd()), z - Math.sin(a)*(0.8 + rnd()), 0.25 + rnd()*0.25, true);   // 얼음에 박힌 돌
+      if (i % 7 === 2) for (let r = 0; r < 7; r++) B.add(new T.ConeGeometry(0.015, 0.5 + rnd()*0.5, 3), px + (rnd() - 0.5)*0.5, 0.2, pz + (rnd() - 0.5)*0.5, ['#a08a62', '#8f7a56', '#b39a6e'][r % 3], { rz:(rnd() - 0.5)*0.45 }); });
+    [[-15.5, -58, 1.3], [12.8, -75.4, 1.1], [-12.5, -74.5, 1.4], [6, -79.6, 1.0]].forEach(([x, z, s]) => { const a = Math.atan2(z - LK.z, x - LK.x), d = lakeK(a)*LK.r + 1.5, px = LK.x + Math.cos(a)*d, pz = LK.z + Math.sin(a)*d;   // 물가 큰 바위
+      rock(px, pz, s); rock(px + Math.cos(a + 1.2)*s, pz + Math.sin(a + 1.2)*s, s*0.5); OB.push({ x:px, z:pz, r:s*0.85 }); });
+    // 돌다리: 호숫가 길이 물길을 건너는 곳(동쪽). 가운데가 둥글게 솟고 아래는 아치
+    const BX = 19.6; let z0 = 0, z1 = -999; for (let x = BX - 1.6; x <= BX + 1.6; x += 0.2) for (let z = -72; z < -52; z += 0.05) if (lineD(STREAM, x, z) < 2.4){ z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    z0 -= 0.9; z1 += 0.9; const BW = 3.1, zm = (z0 + z1)/2, span = z1 - z0, hD = z => 0.12 + 0.52*Math.sin(PI*clamp((z - z0)/span, 0, 1)), onDeck = (x, z, m) => Math.abs(x - BX) < BW/2 + m && z > z0 && z < z1;
+    const wet = (x, z) => (inLake(x, z, 0.3) && openD(x, z) < 0.35) || lineD(STREAM, x, z) < 2.5;
+    P.fishIce = (x, z) => inLake(x, z, 0.3) && openD(x, z) >= 0.35;   // 얼어붙은 호수: 걸어 들어간다(물 면 0.03보다 조금 위를 밟아 그림자 원판이 얼음에 묻히지 않게). 낚시터도 이 위
+    P.floor = (x, z) => onDeck(x, z, 0.2) ? hD(z) : P.fishIce(x, z) ? 0.035 : 0;   // 다리 위에서는 캐릭터가 저절로 오르내린다
+    P.wet = (x, z) => wet(x, z) && !onDeck(x, z, 0);   // 녹은 물길과 흐르는 물에는 못 들어가고 돌다리로만 건넌다
     const side = (top, bot, arch) => { const sh = new T.Shape(), N = 24;
       for (let i = 0; i <= N; i++){ const z = z0 + span*i/N; sh[i ? 'lineTo' : 'moveTo'](-(z - zm), top(z)); }
       if (arch){ sh.lineTo(-(z1 - zm), -0.35); const a = span*0.27; sh.lineTo(-a, -0.35); for (let i = 0; i <= 14; i++){ const u = i/14*PI; sh.lineTo(-a*Math.cos(u), -0.35 + 0.77*Math.sin(u)); } sh.lineTo(-(z0 - zm), -0.35); }
       else for (let i = N; i >= 0; i--){ const z = z0 + span*i/N; sh.lineTo(-(z - zm), bot(z)); }
       return sh; };
     const slab = (sh, d, x, c, bt = ST) => bt.add(new T.ExtrudeGeometry(sh, { depth:d, bevelEnabled:false, curveSegments:4 }).rotateY(PI/2), x, 0, zm, c);
-    slab(side(hD, null, true), BW, CX - BW/2, '#a6a1b6');
-    [-1, 1].forEach(sd => { const x = sd < 0 ? CX - BW/2 : CX + BW/2 - 0.24;
+    slab(side(hD, null, true), BW, BX - BW/2, '#a6a1b6');
+    [-1, 1].forEach(sd => { const x = sd < 0 ? BX - BW/2 : BX + BW/2 - 0.24;
       slab(side(z => hD(z) + 0.45, z => hD(z) - 0.02), 0.24, x, '#9c97ad'); slab(side(z => hD(z) + 0.5, z => hD(z) + 0.45), 0.3, x - 0.03, SNOW, B);
       OB.push({ x:x + 0.12, z:zm, w:0.26, d:span });
       [z0 + 0.2, z1 - 0.2].forEach(z => { ST.add(box(0.36, 0.95, 0.36), x + 0.12, 0, z, '#9a95ab'); B.add(box(0.42, 0.06, 0.42), x + 0.12, 0.95, z, SNOW); L.add(ball(0.09, 8), x + 0.12, 1.08, z, '#ffd690'); glows.push([x + 0.12, 1.08, z, 1.4, '#c07a30', 0.15]); pool.push({ x:x + 0.12, z, w:2.4, c:'#ffa14a', k:0.45 }); });
     });
     B.add(new T.PlaneGeometry(BW - 0.6, span*0.98, 1, 24).rotateX(-PI/2), 0, 0, 0, '#cdd4ec', {});   // 자리표(아래에서 휘어 놓는다)
-    const deck = B.p.length/3 - 6*24; for (let k = deck; k < B.p.length/3; k++){ const z = B.p[k*3 + 2]; B.p[k*3] += CX; B.p[k*3 + 2] = zm + z; B.p[k*3 + 1] = hD(zm + z) + 0.015; }   // 다리 바닥에 쓸린 눈
+    const deck = B.p.length/3 - 6*24; for (let k = deck; k < B.p.length/3; k++){ const z = B.p[k*3 + 2]; B.p[k*3] += BX; B.p[k*3 + 2] = zm + z; B.p[k*3 + 1] = hD(zm + z) + 0.015; }   // 다리 바닥에 쓸린 눈
+    // 북쪽 강가: 걷는 범위 끝에 낮은 나무 울타리와 눈 둑(너머로 큰 강이 보이게 나무를 비운다)
+    { const z = PLACES.plaza.walk.z0 - 0.6, xa = -32, xb = 25.6;
+      for (let x = xa; x <= xb + 0.01; x += 1.6){ B.add(box(0.14, 1.0, 0.14), x, -0.05, z + Math.sin(x*0.7)*0.08, '#6e4b36'); B.add(box(0.2, 0.08, 0.2), x, 0.95, z, SNOW); }
+      [0.36, 0.74].forEach(y => B.add(box(xb - xa, 0.1, 0.06), (xa + xb)/2, y, z, '#7d5640')); B.add(box(xb - xa, 0.05, 0.1), (xa + xb)/2, 0.84, z, SNOW);
+      for (let x = xa; x < xb; x += 2.4) B.add(ball(0.8, 9), x + rnd(), -0.3, z - 1.3 - rnd()*0.8, SNOW, { sy:0.5, sx:1.3 + rnd()*0.6 });
+      OB.push({ x:(xa + xb)/2, z, w:xb - xa, d:0.3 }); }
     /* 얼음 낚시터(12-25 사용자 요청): 얼음 구멍 셋, 북쪽 물가(성당 뒤 길가)에 낚싯대 걸이. 낚싯대를 집어 구멍에 넣으면 물고기가 문다(fishing) */
     const HOLES = [[-4.3, -47.6], [-1.8, -46.3], [-0.6, -48.7]].map(([x, z]) => ({ x, z })), hp = [], he = [], hi = [];
     HOLES.forEach(({ x, z }, i) => {
@@ -1412,12 +1513,31 @@ PLACES.nave.cam.box = [CATH.CX - CATH.W + 0.5, CATH.CX + CATH.W - 0.5, CATH.Z0 +
     B.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 0.012, 3, false), 0, 0, 0, '#1c2a33');
     pts.forEach((q, k) => { if (k > 0 && k < 16) glows.push([q.x, q.y - 0.05, q.z, 0.5, BULB[(k + i) % 6], 0.35]); });
   });
-  // 숲: 담 밖과 산책로 양옆에 촘촘히, 멀수록 듬성듬성. 길·성당·언덕길 자리는 비운다
-  for (let gx = -60; gx <= 54; gx += 3.3) for (let gz = -60; gz <= 52; gz += 3.3){
+  // 호숫가 나무(12-25 둘째 사용자 요청, 참고 사진): 서리꽃이 하얗게 핀 활엽수와 눈을 무겁게 인 가문비나무를 호숫가 길 바깥에 둘러 심는다
+  { const FROSTY = ['#eef3fb', '#dde6f3', '#c9d5e9', '#b4c2db'], BARK = '#5c5462';
+    const frosty = (x, z, s) => {   // 줄기·가지 위에 서리 뭉치 여러 개(면이 각져 보이는 이십면체)
+      B.add(cyl(0.07*s, 0.13*s, 1.7*s, 7), x, 0, z, BARK);
+      for (let k = 0; k < 3; k++){ const a = k/3*PI*2 + rnd(); B.add(cyl(0.025*s, 0.055*s, 1.0*s, 5), x, 1.0*s, z, BARK, { rz:Math.cos(a)*0.65, rx:Math.sin(a)*0.65 }); }
+      const n = 5 + (rnd()*3|0);
+      for (let k = 0; k < n; k++){ const a = rnd()*PI*2, r = (0.25 + rnd()*0.55)*s, y = (1.75 + rnd()*1.1 - r*0.4)*s, q = (0.45 + rnd()*0.35)*s, ph = rnd()*9;
+        B.add(ROCK[k % 4], x + Math.cos(a)*r, y, z + Math.sin(a)*r, (v, l) => FROSTY[clamp(Math.floor(1.6 - l.y*1.6 + 0.4*Math.sin(l.x*5 + ph)), 0, 3)], { sx:q, sy:q*0.85, sz:q, ry:rnd()*6 }); }
+      OB.push({ x, z, r:0.2*s }); TALL.push({ x, z, r:1.0*s, y0:1.4*s, top:3.2*s }); HOUSES.push([x, z, 1.3*s]); };
+    const spruce = (x, z, s) => {   // 가늘고 키 큰 일곱 층, 층마다 눈을 두껍게
+      const ph0 = rnd()*9; B.add(cyl(0.08, 0.15, 0.8, 7), x, 0, z, WOOD, { s });
+      for (let i = 0; i < 7; i++){ const y = 0.3 + i*0.43, r = 1.0 - i*0.13, ph = ph0 + i*2.3;
+        B.add(TIER[(i + (rnd()*3|0)) % 3], x, y*s, z, (v, l) => { const a = Math.atan2(l.z, l.x), n = Math.sin(a*3 + ph) + Math.sin(a*5 - ph*1.7)*0.6;
+          return l.y > 0.3 ? (n > -0.9 ? SNOW : FROST) : l.y > 0 ? (n > 0.2 ? SNOW : n > -0.5 ? FROST : NEEDLE[i % 3]) : n > 0.9 ? FROST : NEEDLE[(i + 1) % 3]; },
+          { sx:r*s*0.95, sz:r*s*0.95, sy:0.9*s, ry:rnd()*PI*2 }); }
+      OB.push({ x, z, r:0.45*s }); TALL.push({ x, z, r:1.2*s, y0:0.3*s, top:3.6*s }); HOUSES.push([x, z, 1.1*s]); };
+    for (let i = 0; i < 36; i++){ const a = i/36*PI*2 + (rnd() - 0.5)*0.12, d = 23 + rnd()*4.5, x = LK.x + Math.cos(a)*d, z = LK.z + Math.sin(a)*d;
+      if (z > -48 || lineD(STREAM, x, z) < 4.5 || z < PLACES.plaza.walk.z0 + 1.5) continue;   // 성당 뒤(남쪽)와 물길·강가 울타리 쪽은 비운다
+      if (i % 3 === 1) frosty(x, z, 1.0 + rnd()*0.35); else spruce(x, z, 1.25 + rnd()*0.5); } }
+  // 숲: 담 밖과 산책로 양옆에 촘촘히, 멀수록 듬성듬성. 길·성당·언덕길 자리는 비운다(12-25 둘째: 북쪽은 큰 강 너머까지)
+  for (let gx = -60; gx <= 54; gx += 3.3) for (let gz = -122; gz <= 52; gz += 3.3){
     const x = gx + (rnd() - 0.5)*2.6, z = gz + (rnd() - 0.5)*2.6, tr = Math.min(...P.trails.map(l => lineD(l, x, z))), yd = toYard(x, z), d = Math.min(yd, tr), keep = rnd(), s = 1.25 + rnd()*0.75;
-    if (yd < 1.7 || tr < P.trailW + 1.5 || (z < -9.5 && z > -42.3 && x > CX - 12.3 && x < CX + 14.8) || inLake(x, z, 2.6) || lineD(STREAM, x, z) < 3.2 || HOUSES.some(([hx, hz, hr]) => Math.hypot(x - hx, z - hz) < hr + 1.4) || (z > Y.z1 - 2 && z < VIL.z1 - 1 && Math.abs(x - roadX(z)) < 4.2)) continue;
+    if (yd < 1.7 || tr < P.trailW + 1.5 || (z < -9.5 && z > -42.3 && x > CX - 12.3 && x < CX + 14.8) || inLake(x, z, 2.6) || lineD(STREAM, x, z) < 3.6 || Math.abs(z - riverZ(x)) < 9.5 || z < riverZ(x) - 26 || (z < riverZ(x) && rnd() < 0.35) || (x > -34 && x < 27 && z < -84 && z > riverZ(x)) || HOUSES.some(([hx, hz, hr]) => Math.hypot(x - hx, z - hz) < hr + 1.4) || (z > Y.z1 - 2 && z < VIL.z1 - 1 && Math.abs(x - roadX(z)) < 4.2)) continue;
     const W = P.walk, rd = Math.abs(x - roadX(z)), ed = z > VIL.z0 && rd < VIL.hw + 6 ? Math.min(VIL.hw - rd, VIL.z1 - z) : Math.min(x - W.x0, W.x1 - x, z - W.z0, VIL.z0 - z);   // 걷는 범위 끝까지 거리(밖이면 음수). 담 남쪽은 마을 길 띠 기준
-    if (keep >= (d < 7 ? 0.9 : d < 14 ? 0.55 : 0.22) && (ed > 1.6 || ed < -2.2)) continue;   // 걷는 범위 끝은 빽빽한 숲으로 둘러 막힌 게 자연스럽게
+    if (keep >= (d < 7 ? 0.9 : d < 14 ? 0.55 : 0.22)*(z < -58 ? 0.6 : 1) && (ed > 1.6 || ed < -2.2)) continue;   // 북쪽 호수·강 둘레는 조금 성기게(폰 부담)   // 걷는 범위 끝은 빽빽한 숲으로 둘러 막힌 게 자연스럽게
     const S2 = s + Math.min(d, 20)*0.02; if (tr < 8){ FB.post = [x, z, 1.15*S2, 3.1*S2]; pine(x, z, S2, FB); } else pine(x, z, S2);
     if (ed > -1.5){ OB.push({ x, z, r:0.5*S2 }); TALL.push({ x, z, r:1.4*S2, y0:0.3*S2, top:3.3*S2 }); }   // 12-22 넷째: 숲 속을 걸으니 나무에 부딪힌다
   }
@@ -2263,8 +2383,8 @@ function updateQuiet(dt){
     if (Math.abs(Math.sin((yaw - viewGoal[0])/2)) + Math.abs(pitch - viewGoal[1]) + Math.abs(zoom - viewGoal[2]) < 0.004) viewGoal = null;
   }
   // 성당 뒤로 가면 카메라가 성당 벽 너머에 남지 않게 반대편으로 천천히 돈다. 선을 넘을 때만 바꾸므로 끌어서 돌린 시야는 그대로 둔다
-  // turned: 0 앞(광장 쪽), 1 성당 뒤, 2 종탑 계단·종루(12-25: 동쪽 옆에서 보아 종탑에 가려지지 않게)
-  if (place === 'plaza' && mode === 'walk' && !viewGoal){ const { y, z } = me.holder.position, up = y > 1.5 ? true : y < 0.5 ? false : turned === 2, b = up ? 2 : z < -40.6 ? 1 : z > -38.9 || turned === 2 ? 0 : turned;
+  // turned: 0 앞(광장 쪽, 호수 위에서도), 1 성당 바로 뒤, 2 종탑 계단·종루(12-25: 동쪽 옆에서 보아 종탑에 가려지지 않게)
+  if (place === 'plaza' && mode === 'walk' && !viewGoal){ const { y, z } = me.holder.position, up = y > 1.5 ? true : y < 0.5 ? false : turned === 2, b = up ? 2 : z < -52.5 ? 0 : z < -49.5 ? (turned === 1 ? 1 : 0) : z < -40.6 ? 1 : z > -38.9 || turned === 2 ? 0 : turned;   // 12-25 둘째: 큰 호수 위로 나가면 다시 앞(북쪽 호수·강을 보며)
     if (b !== turned){ turned = b; viewGoal = [[0, PI, 1.2][b], pitch, zoom]; } }
   const near = place === 'plaza' && distTo(PLACES.plaza.tree.x, PLACES.plaza.tree.z) < 6.2, g = PLACES.plaza.cardGlow;
   g.value += ((near ? 3.2 : 1) - g.value)*(1 - Math.exp(-3*dt));
