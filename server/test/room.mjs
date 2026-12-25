@@ -60,6 +60,10 @@ try {
   a.send({ t:'unseat' }); ok((await b.next('seat')).i === null, '일어나기'); b.send({ t:'seat', i:3 }); ok((await a.next('seat')).i === 3, '빈 자리에 앉기');
   [a, c].forEach(x => { x.box.length = 0; }); a.send({ t:'move', p:1, x:0, z:5, ry:3 }); a.send({ t:'seat', i:9 }); c.send({ t:'move', p:1, x:0, z:5, ry:3 }); await sleep(100); c.send({ t:'seat', i:9 }); await sleep(400); ok(c.box.some(m => m.t === 'seat' && m.ok === false) && !a.box.some(m => m.t === 'seat'), '동시에 앉으면 한 명만');
 
+  console.log('카페 자리'); [a, c].forEach(x => { x.box.length = 0; }); c.send({ t:'move', p:0, x:0, z:5, ry:0 }); await sleep(100); c.send({ t:'seat', i:20 }); ok(!await a.next('seat', 300), '마을 밖에서는 카페 자리에 못 앉음');
+  c.send({ t:'move', p:0, x:4.6, z:-113.6, ry:0 }); await sleep(100); c.send({ t:'seat', i:28 }); c.send({ t:'seat', i:20 }); ok((await a.next('seat')).i === 20, '마을에서 카페 자리에 앉기');
+  c.send({ t:'state', pose:'pray' }); ok(!await a.next('state', 300), '카페에서는 기도 자세 안 됨'); c.send({ t:'unseat' }); ok((await a.next('seat')).i === null, '카페에서 일어나기');
+
   console.log('정원과 다시 들어오기'); const s = sid(), d = await enter({ sid:s, p:1, x:0, z:5 }); const e = client(); await e.open; e.send(J()); ok(await e.shut() === 4001, '5번째는 꽉 참');
   d.send({ t:'seat', i:12 }); await a.next('seat'); const d2 = await enter({ sid:s, p:1, x:0, z:5 }); ok(d2.me.nick.join() === d.me.nick.join(), '다시 와도 같은 이름'); ok(d2.me && await d.shut() === 4004, '같은 사람이 다시 오면 옛 접속을 치움'); d2.box.length = 0; d2.send({ t:'seat', i:12 }); ok(!await d2.next('seat', 300), '앉았던 자리에 다시 앉음');
   const oth = await enter({}, 2); ok(oth.me.players.length === 0, '다른 방은 따로');

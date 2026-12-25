@@ -67,6 +67,13 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-fam
 .basket .btn{min-height:38px;padding:6px 12px;font-size:14px}
 #fishBar{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
 #fishBar[hidden]{display:none}
+#cafeBar{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;pointer-events:none}
+#cafeBar[hidden]{display:none}
+#cafeBar p{position:fixed;left:0;right:0;top:max(74px,calc(env(safe-area-inset-top) + 60px));width:fit-content;max-width:86vw;margin:0 auto;padding:7px 14px;border-radius:12px;background:rgba(19,26,56,.8);color:var(--ink);font-size:15px;text-align:center}
+#cafeBar .spot{position:static;pointer-events:auto}
+.drinks button{display:grid;justify-items:center;gap:3px;padding:8px 6px;border:1px solid rgba(246,239,224,.25);border-radius:12px;background:rgba(255,255,255,.05);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.drinks button:hover{background:rgba(255,226,166,.12)}
+.drinks small{opacity:.8;font-size:13px}
 #fishBar p{position:fixed;left:0;right:0;top:max(74px,calc(env(safe-area-inset-top) + 60px));width:fit-content;max-width:86vw;margin:0 auto;padding:7px 14px;border-radius:12px;background:rgba(19,26,56,.8);color:var(--ink);font-size:15px;text-align:center}   /* 안내는 위에: 아래쪽 구멍과 찌를 가리지 않게 */
 #fishBar p:empty{display:none}
 #fishBar .spot{position:static;pointer-events:auto}
@@ -238,6 +245,7 @@ a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none
 <div id="toast" role="status"></div>
 <div id="rinkHud" aria-live="polite"></div>
 <div id="fishHud"><button type="button" class="spot" id="bookBtn"></button><button type="button" class="spot" id="basketBtn"></button></div>
+<div id="cafeBar" hidden><p aria-live="polite"></p><button type="button" class="spot"></button><button type="button" class="spot"></button></div>
 <div id="fishBar" hidden><p aria-live="polite"></p><button type="button" class="spot"></button></div>
 <div id="merry" role="status"><b></b><span></span></div>
 <h1 id="brand" hidden></h1>
@@ -278,6 +286,10 @@ const STR = {
     fwLook:'불꽃놀이가 시작됐어요! 화면을 아래로 끌면 하늘을 올려다볼 수 있어요', rideCity:'차 타고 도시로', rideVillage:'차 타고 마을로', pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', postCard:'우체통에 카드 넣기', sockEmpty:'이 양말은 비어 있어요. 다른 양말도 살펴볼까요?', sockTitle:'축하해요!', sockFound:'숨겨진 서프라이즈 양말을 찾았어요', sockGift:'산타가 준비한 선물이 있어요',
     rinkHint:'오늘은 산타의 링크 미션! 트리를 한 바퀴 돌듯 금빛 고리를 1번부터 4번까지 지나고 다시 1번으로 돌아오세요. 가로등이나 나무에 세게 부딪혀 넘어지면 처음부터예요', rinkGo:(n, all) => `링크 미션 ${n}/${all}`, rinkFall:'꽈당! 처음부터 다시 해 볼까요?', 
     rinkDoneTitle:'미션 성공!', rinkDone:'넘어지지 않고 링크를 한 바퀴 돌았어요', rinkSock:'트리 뒤쪽 양말 하나가 금빛으로 반짝이기 시작했어요. 찾아가 보세요', rinkBadge:'링크 미션까지 해낸 당신을 위해 산타가 선물을 하나 더 넣어 두었어요', sit:'앉아서 기도하기', light:'초 켜기', ringBell:'종 치기',
+    coffee:'☕ 커피 마시기', cafeTitle:'별빛 카페', cafeIntro:'따뜻한 음료를 한 잔 고르면 창가 자리에 앉아 마셔요. 처음 마셔 보는 음료마다 커피 도장을 찍어 드려요.', drinks:['아메리카노', '카페라테', '핫초코', '뱅쇼', '베트남 연유커피'],
+    drinkAbout:['진하고 깔끔한 기본 커피', '부드러운 우유 거품에 하트 하나', '생크림을 듬뿍 올린 달콤한 초콜릿', '오렌지와 계피를 넣어 따뜻하게 끓인 겨울 음료', '진한 커피 아래 달콤한 연유가 깔린 베트남식 커피'],
+    cafeFull:'창가 자리가 모두 찼어요. 조금 뒤에 다시 와 주세요', sipping:n => `${n} 한 잔을 마시는 중이에요 ☕`, sipNow:'한 모금', oneMore:'한 잔 더', getUp:'일어나기', drunk:'다 마셨어요. 몸이 따뜻해졌어요', stamped:(k, m) => `도장 쾅! 커피 도장 ${k}/${m}`,
+    stampTitle:'커피 도장', stampBtn:'☕ 커피 도장', stampIntro:(k, m) => `두 카페에서 다섯 가지 음료를 모두 마셔 보세요. 지금 ${k}/${m}`, stampNew:'아직 안 마셔 봤어요', stampGot:'마셔 봤어요', stampAllTitle:'커피 도장을 다 모았어요!', stampAll:'다섯 가지 음료를 모두 마셔 봤어요. 마을의 겨울이 조금 더 따뜻해졌어요.',
     bookBtn:'📖 도감', basketBtn:(k, m) => `🧺 바구니 ${k}/${m}종`, keepFish:'바구니에 담기', basketFull:'바구니가 가득 찼어요. 바구니에서 몇 마리를 살려 주면 더 담을 수 있어요', basketTitle:'물고기 바구니', basketEmpty:'아직 바구니가 비어 있어요. 낚은 물고기를 담아 보세요', basketCount:(n, m) => `${n}/${m}마리`, letGo:'살려주기', letGoAll:'모두 살려주기', letGone:'물고기가 호수로 헤엄쳐 갔어요', kept:'바구니에 담았어요', bookTitle:'얼음 낚시 도감', bookIntro:'이 호수에는 물고기 다섯 종이 살아요. 다섯 종을 모두 바구니에 모아 보세요', inBasket:'🧺 바구니에 있어요', bookBest:n => `가장 큰 ${n} cm`,
     takeRod:'낚싯대 집기', dropRod:'낚싯대 내려놓기', castLine:'낚싯대 넣기', rodHint:'얼음 구멍 가까이 가서 낚싯대를 넣어 보세요', needRod:'호숫가 걸이에서 낚싯대를 먼저 가져오세요', rodBack:'낚싯대는 호숫가 걸이에 돌려 두었어요', fishWait:'찌를 보며 기다려요. 쑥 들어가면 눌러서 당기세요', fishBite:'지금이에요! 당기세요!', fishPull:'당기기', fishStop:'그만하기', fishEarly:'너무 일찍 당겼어요. 조금 더 기다려 보세요', fishMiss:'물고기가 미끼만 먹고 달아났어요', fishGot:'낚았어요!', fishBook:(n, m) => `바구니에 모은 종류 ${n}/${m}`, fishRelease:'놓아주기', fishDoneTitle:'바구니 완성!', fishDone:'호수에 사는 물고기 다섯 종을 바구니에 모두 모았어요. 별빛 물고기까지 낚은 당신은 얼음 낚시 명인이에요', fishKinds:['빙어', '송어', '산천어', '무지개송어', '별빛 물고기'], fishAbout:['겨울 얼음 밑에 무리 지어 사는 작은 은빛 물고기', '차가운 물을 좋아하는 점박이 물고기', '맑은 산골 물에서 내려온 물고기', '몸에 무지갯빛 띠가 흐르는 물고기', '별빛을 머금은 신비한 물고기. 아주 드물게 나타나요'],
     prayTitle:'기도하기', prayTime:'얼마나 머무를까요?', min:n => `${n}분`, free:'자유롭게', intent:'기도 지향 (선택)', intentHint:'누구를 위해, 무엇을 위해', intentNote:'이 기기에만 저장되고 어디에도 보내지 않아요.', reading:'짧은 글 함께 보기', prayStart:'기도 시작', standUp:'일어나기',
@@ -308,6 +320,10 @@ const STR = {
     fwLook:'Fireworks are starting! Drag the screen down to look up at the sky', rideCity:'Ride to the city', rideVillage:'Ride to the village', pickCard:'Write a card', seeTree:'See the cards', postCard:'Post a card', sockEmpty:'This stocking is empty. Try another one?', sockTitle:'Congratulations!', sockFound:'You found the hidden surprise stocking', sockGift:'Santa has a gift for you',
     rinkHint:"Today is Santa's rink challenge! Circle the tree through the gold rings 1 to 4, then back to ring 1. Crash hard into a lamp or tree and you start over", rinkGo:(n, all) => `Rink challenge ${n}/${all}`, rinkFall:'Whoops! Want to try again from the start?',
     rinkDoneTitle:'You did it!', rinkDone:'You skated a full lap without falling', rinkSock:'A stocking behind the tree has started to glow gold. Go and find it', rinkBadge:'For finishing the rink challenge, Santa tucked in one more gift for you', sit:'Sit and pray', light:'Light a candle', ringBell:'Ring the bell',
+    coffee:'☕ Have a drink', cafeTitle:'Starlight Café', cafeIntro:'Pick a warm drink and you will sit by the window to enjoy it. Every drink you try for the first time gets a coffee stamp.', drinks:['Americano', 'Caffè latte', 'Hot chocolate', 'Mulled wine', 'Vietnamese milk coffee'],
+    drinkAbout:['A rich, clean classic', 'Soft milk foam with a little heart', 'Sweet chocolate under a pile of whipped cream', 'A warm winter drink simmered with orange and cinnamon', 'Strong coffee over sweet condensed milk, Vietnamese style'],
+    cafeFull:'All the window seats are taken. Please come back in a little while', sipping:n => `Enjoying a ${n} ☕`, sipNow:'Take a sip', oneMore:'One more', getUp:'Stand up', drunk:'All gone. You feel warm inside', stamped:(k, m) => `Stamped! Coffee stamps ${k}/${m}`,
+    stampTitle:'Coffee stamps', stampBtn:'☕ Coffee stamps', stampIntro:(k, m) => `Try all five drinks at the two cafés. So far ${k}/${m}`, stampNew:'Not tried yet', stampGot:'Tried', stampAllTitle:'You collected every coffee stamp!', stampAll:'You have tried all five drinks. Winter in the village feels a little warmer now.',
     bookBtn:'📖 Fish book', basketBtn:(k, m) => `🧺 Basket ${k}/${m} kinds`, keepFish:'Put in basket', basketFull:'Your basket is full. Let some fish go to make room', basketTitle:'Fish basket', basketEmpty:'Your basket is empty. Put the fish you catch in here', basketCount:(n, m) => `${n}/${m} fish`, letGo:'Let go', letGoAll:'Let them all go', letGone:'The fish swam back into the lake', kept:'Into the basket', bookTitle:'Ice fishing book', bookIntro:'Five kinds of fish live in this lake. Try to gather all five in your basket', inBasket:'🧺 In your basket', bookBest:n => `Biggest ${n} cm`,
     takeRod:'Take a fishing rod', dropRod:'Put the rod back', castLine:'Drop your line', rodHint:'Walk up to an ice hole and drop your line', needRod:'Grab a rod from the rack by the shore first', rodBack:'You left the rod on the rack by the lake', fishWait:'Watch the float. Tap to pull when it dips', fishBite:'Now! Pull!', fishPull:'Pull', fishStop:'Stop', fishEarly:'Too soon! Wait a little longer', fishMiss:'The fish took the bait and got away', fishGot:'You caught one!', fishBook:(n, m) => `Kinds in your basket ${n}/${m}`, fishRelease:'Let it go', fishDoneTitle:'Basket complete!', fishDone:'You gathered all five fish of the lake in your basket, even the Starlight Fish. You are an ice fishing master', fishKinds:['Smelt', 'Trout', 'Mountain Trout', 'Rainbow Trout', 'Starlight Fish'], fishAbout:['A little silver fish that swims in schools under the winter ice', 'A spotted fish that loves cold water', 'A fish that came down from clear mountain streams', 'A fish with a rainbow stripe along its side', 'A mysterious fish that holds the starlight. It appears very rarely'],
     prayTitle:'A quiet moment', prayTime:'How long would you like to stay?', min:n => `${n} min`, free:'No limit', intent:'Intention (optional)', intentHint:'For whom, or for what', intentNote:'Kept on this device only. It is never sent anywhere.', reading:'Show short reflections', prayStart:'Begin', standUp:'Stand up',
@@ -337,6 +353,10 @@ const STR = {
     fwLook:'Pháo hoa bắt đầu rồi! Kéo màn hình xuống để ngước nhìn bầu trời', rideCity:'Đi xe vào thành phố', rideVillage:'Đi xe về làng', pickCard:'Viết thiệp', seeTree:'Xem thiệp trên cây', postCard:'Bỏ thiệp vào hòm thư', sockEmpty:'Chiếc tất này trống. Thử xem những chiếc khác nhé?', sockTitle:'Chúc mừng!', sockFound:'Bạn đã tìm thấy chiếc tất bất ngờ được giấu kín', sockGift:'Ông già Noel đã chuẩn bị một món quà cho bạn',
     rinkHint:'Hôm nay có thử thách sân băng của Ông già Noel! Hãy đi qua các vòng vàng từ số 1 đến số 4 như vòng quanh cây thông, rồi quay lại số 1. Nếu va mạnh vào cột đèn hay cái cây mà ngã thì phải làm lại từ đầu', rinkGo:(n, all) => `Thử thách sân băng ${n}/${all}`, rinkFall:'Ối! Thử lại từ đầu nhé?',
     rinkDoneTitle:'Thành công!', rinkDone:'Bạn đã trượt hết một vòng mà không bị ngã', rinkSock:'Một chiếc tất phía sau cây thông bắt đầu lấp lánh ánh vàng. Hãy đến tìm nhé', rinkBadge:'Vì bạn đã hoàn thành cả thử thách sân băng, Ông già Noel đã để thêm một món quà nữa', sit:'Ngồi cầu nguyện', light:'Thắp nến', ringBell:'Đánh chuông',
+    coffee:'☕ Uống gì đó', cafeTitle:'Quán cà phê Ánh Sao', cafeIntro:'Chọn một ly đồ uống nóng rồi ngồi bên cửa sổ để thưởng thức. Mỗi món uống lần đầu sẽ được đóng một con dấu cà phê.', drinks:['Americano', 'Cà phê latte', 'Sô-cô-la nóng', 'Rượu vang nóng', 'Cà phê sữa Việt Nam'],
+    drinkAbout:['Cà phê cơ bản, đậm và thanh', 'Bọt sữa mềm với một trái tim nhỏ', 'Sô-cô-la ngọt phủ đầy kem tươi', 'Thức uống mùa đông nấu ấm với cam và quế', 'Cà phê đậm trên lớp sữa đặc ngọt kiểu Việt Nam'],
+    cafeFull:'Các chỗ bên cửa sổ đã kín. Bạn quay lại sau một chút nhé', sipping:n => `Đang thưởng thức một ly ${n} ☕`, sipNow:'Nhấp một ngụm', oneMore:'Thêm ly nữa', getUp:'Đứng dậy', drunk:'Uống hết rồi. Người ấm hẳn lên', stamped:(k, m) => `Đóng dấu! Dấu cà phê ${k}/${m}`,
+    stampTitle:'Dấu cà phê', stampBtn:'☕ Dấu cà phê', stampIntro:(k, m) => `Hãy thử đủ năm món ở hai quán cà phê. Hiện có ${k}/${m}`, stampNew:'Chưa thử', stampGot:'Đã thử', stampAllTitle:'Bạn đã có đủ dấu cà phê!', stampAll:'Bạn đã thử cả năm món. Mùa đông trong làng như ấm hơn một chút.',
     bookBtn:'📖 Sổ cá', basketBtn:(k, m) => `🧺 Giỏ ${k}/${m} loài`, keepFish:'Bỏ vào giỏ', basketFull:'Giỏ đã đầy. Hãy thả bớt vài con cá để có thêm chỗ', basketTitle:'Giỏ cá', basketEmpty:'Giỏ vẫn còn trống. Hãy bỏ cá bạn câu được vào đây', basketCount:(n, m) => `${n}/${m} con`, letGo:'Thả về hồ', letGoAll:'Thả hết về hồ', letGone:'Chú cá đã bơi về hồ', kept:'Đã bỏ vào giỏ', bookTitle:'Sổ cá trên băng', bookIntro:'Hồ này có năm loài cá. Hãy gom đủ cả năm loài vào giỏ nhé', inBasket:'🧺 Đã có trong giỏ', bookBest:n => `Lớn nhất ${n} cm`,
     takeRod:'Lấy cần câu', dropRod:'Cất cần câu', castLine:'Thả câu', rodHint:'Hãy đến gần lỗ băng và thả câu nhé', needRod:'Hãy lấy cần câu ở giá bên bờ hồ trước nhé', rodBack:'Bạn đã để cần câu lại giá bên hồ', fishWait:'Hãy nhìn phao. Khi phao chìm xuống thì chạm để kéo', fishBite:'Ngay bây giờ! Kéo!', fishPull:'Kéo', fishStop:'Dừng', fishEarly:'Sớm quá! Chờ thêm chút nữa nhé', fishMiss:'Cá ăn mồi rồi bỏ chạy mất', fishGot:'Câu được rồi!', fishBook:(n, m) => `Số loài trong giỏ ${n}/${m}`, fishRelease:'Thả cá về hồ', fishDoneTitle:'Giỏ cá đã đủ!', fishDone:'Bạn đã gom đủ năm loài cá trong hồ vào giỏ, cả Cá ánh sao. Bạn là bậc thầy câu cá trên băng', fishKinds:['Cá băng bạc', 'Cá hồi suối', 'Cá hồi núi', 'Cá hồi vân', 'Cá ánh sao'], fishAbout:['Chú cá nhỏ màu bạc sống thành đàn dưới lớp băng mùa đông', 'Chú cá có đốm, rất thích nước lạnh', 'Chú cá đến từ những dòng suối trong vắt trên núi', 'Chú cá có dải màu cầu vồng dọc thân', 'Chú cá bí ẩn mang ánh sao. Rất hiếm khi xuất hiện'],
     prayTitle:'Cầu nguyện', prayTime:'Bạn muốn ở lại bao lâu?', min:n => `${n} phút`, free:'Tự do', intent:'Ý nguyện (không bắt buộc)', intentHint:'Cho ai, cho điều gì', intentNote:'Chỉ lưu trên thiết bị này và không gửi đi đâu cả.', reading:'Cùng đọc những dòng ngắn', prayStart:'Bắt đầu cầu nguyện', standUp:'Đứng dậy',
@@ -2333,11 +2353,14 @@ const shadowM = new T.MeshBasicMaterial({ map:glowTex, color:0x0a0f2a, transpare
 const ringM = new T.MeshBasicMaterial({ color:0xffd98a, transparent:true, opacity:0.7, depthWrite:false, toneMapped:false });
 
 /* 포즈는 데이터. p: 골반 위치, r: 몸 전체 회전, j: 관절 회전(x 음수 = 앞) */
+const SEATED = new Set(['sit', 'pray', 'cup', 'sip']);
 const POSES = {
   stand:{ p:[0, STAND_Y, 0], r:[0, 0, 0], j:{ lUp:[0.04, 0, 0.34], rUp:[0.04, 0, -0.34], lFore:[-0.16, 0, 0], rFore:[-0.16, 0, 0] } },
   sit:{ p:[0, 0.57, 0.02], r:[0, 0, 0], j:{ spine:[0.04, 0, 0], lUp:[-0.5, 0, 0.16], rUp:[-0.5, 0, -0.16], lFore:[-0.75, 0.3, 0], rFore:[-0.75, -0.3, 0], lThigh:[-1.5, 0, 0.04], rThigh:[-1.5, 0, -0.04], lShin:[1.45, 0, 0], rShin:[1.45, 0, 0] } },
   pray:{ p:[0, 0.57, 0.02], r:[0, 0, 0], j:{ spine:[0.16, 0, 0], head:[0.34, 0, 0], lUp:[-0.85, 0, -0.3], rUp:[-0.85, 0, 0.3], lFore:[-1.25, 0, -0.5], rFore:[-1.25, 0, 0.5], lThigh:[-1.5, 0, 0.04], rThigh:[-1.5, 0, -0.04], lShin:[1.45, 0, 0], rShin:[1.45, 0, 0] } },
   fish:{ p:[0, STAND_Y - 0.1, 0.02], r:[0, 0, 0], j:{ spine:[0.3, 0, 0], head:[0.2, 0, 0], lUp:[-0.5, 0, 0.3], rUp:[-0.75, 0, -0.12], lFore:[-0.9, 0.5, 0], rFore:[-0.55, 0, 0], lThigh:[-0.7, 0, 0.1], rThigh:[-0.7, 0, -0.1], lShin:[0.95, 0, 0], rShin:[0.95, 0, 0] } },   // 얼음 구멍 앞에 웅크려 낚싯대를 든다(내 화면에서만, 서버에는 stand)
+  cup:{ p:[0, 0.57, 0.02], r:[0, 0, 0], j:{ spine:[0.04, 0, 0], lUp:[-0.5, 0, 0.16], rUp:[-0.42, 0, -0.08], lFore:[-0.75, 0.3, 0], rFore:[-1.25, -0.35, 0], lThigh:[-1.5, 0, 0.04], rThigh:[-1.5, 0, -0.04], lShin:[1.45, 0, 0], rShin:[1.45, 0, 0] } },   // 카페 의자에 앉아 잔을 가슴 앞에(12-26)
+  sip:{ p:[0, 0.57, 0.02], r:[0, 0, 0], j:{ spine:[-0.02, 0, 0], head:[-0.18, 0, 0], lUp:[-0.5, 0, 0.16], rUp:[-1.0, 0, 0.02], lFore:[-0.75, 0.3, 0], rFore:[-1.9, -0.45, 0], lThigh:[-1.5, 0, 0.04], rThigh:[-1.5, 0, -0.04], lShin:[1.45, 0, 0], rShin:[1.45, 0, 0] } },   // 한 모금
   light:{ p:[0, 0.43, 0], r:[0, 0, 0], j:{ spine:[0.16, 0, 0], head:[0.12, 0, 0], lUp:[0.04, 0, 0.34], rUp:[-1.25, 0, -0.1], lFore:[-0.16, 0, 0], rFore:[-0.35, 0, 0] } },
 };
 Object.values(POSES).forEach(p => { p.q = new Q().setFromEuler(new T.Euler(...p.r)); });
@@ -2375,7 +2398,7 @@ const floorAt = (at, x, z) => PLACES[at].floor ? PLACES[at].floor(x, z) : 0;
 function animateAvatar(av, dt){
   const pose = POSES[av.pose] || POSES.stand, k = 1 - Math.exp(-10*dt), sw = Math.sin(av.walkPhase)*av.moveAmp;
   av.breath += dt; const H = av.holder.position; H.y += (floorAt(av === me ? place : av.place, H.x, H.z) + (av.lift || 0) - H.y)*(1 - Math.exp(-14*dt));   // 계단
-  av.shadow.visible = av.pose !== 'sit' && av.pose !== 'pray';   // 앉으면 의자 밑으로 비쳐 얼룩처럼 보인다
+  av.shadow.visible = !SEATED.has(av.pose);   // 앉으면 의자 밑으로 비쳐 얼룩처럼 보인다
   _v.set(pose.p[0], pose.p[1] + Math.abs(Math.cos(av.walkPhase))*0.028*av.moveAmp, pose.p[2]);
   av.char.position.lerp(_v, k); av.char.quaternion.slerp(pose.q, k);
   JOINTS.forEach(n => {
@@ -2823,6 +2846,117 @@ const fishing = (() => {
   };
 })();
 
+/* 커피 마시기(12-26 사용자 요청): 강 건너 마을 카페 앞에서 음료를 고르면 창가 자리에 앉아 잔을 들고 가끔 한 모금.
+   자리는 서버가 장의자처럼 잠근다(번호는 장의자 뒤로 이어짐, seatsAll). 남의 화면에는 앉아서 잔을 든 모습(음료 종류와 한 모금은 각 화면이 그림).
+   처음 마셔 보는 음료마다 커피 도장(cathedral-coffee, 이 기기에만), 다섯 가지를 다 모으면 축하 창 */
+let ALLSEATS = null;
+const seatsAll = () => ALLSEATS || (ALLSEATS = [...PLACES.nave.seats, ...coffee.seats]);
+const coffee = (() => {
+  const C = PLACES.plaza.cafes, G = PLACES.plaza.group, bar = document.getElementById('cafeBar'), say = bar.querySelector('p'), [b1, b2] = bar.querySelectorAll('button');
+  // 자리: 장의자와 같은 꼴(x, z, rot) + 일어설 때 설 곳(door), 바라볼 쪽(out), 어느 카페인지
+  const seats = C.flatMap((c, k) => c.seats.map(s => ({ x:s.x, z:s.z, rot:s.ry, door:c.door, out:c.ry, cafe:k })));
+  const N = PLACES.nave.seats.length;
+  // 음료 다섯: 잔 색, 음료 색, 위에 얹은 것
+  const DR = [
+    { cup:'#f6f2ea', c:'#3b2416' },
+    { cup:'#f6f2ea', c:'#c99a6c', art:'#f6ead4' },
+    { cup:'#d24a42', c:'#5a2f1e', cream:'#fffaf2' },
+    { cup:'#e7d9e2', c:'#7d1f30', glass:true, fruit:'#f29a3a' },
+    { cup:'#efe7da', c:'#5e3720', glass:true, milk:'#f3e2b8' },
+  ];
+  const cups = DR.map(d => { const b = new Batch(litM, true);
+    b.add(new T.CylinderGeometry(0.042, 0.034, 0.085, 14), 0, 0.0425, 0, d.glass ? d.c : d.cup);
+    if (d.milk) b.add(new T.CylinderGeometry(0.036, 0.034, 0.03, 14), 0, 0.016, 0, d.milk);
+    b.add(new T.CylinderGeometry(0.037, 0.037, 0.006, 14), 0, 0.08, 0, d.c);
+    if (d.art) b.add(new T.CircleGeometry(0.017, 10).rotateX(-PI/2), 0, 0.0835, 0, d.art);
+    if (d.cream) b.add(ball(0.036, 10), 0, 0.086, 0, d.cream, { sy:0.55 });
+    if (d.fruit) b.add(new T.CylinderGeometry(0.024, 0.024, 0.006, 10).rotateZ(PI/2), 0.03, 0.082, 0, d.fruit);
+    if (!d.glass) b.add(new T.TorusGeometry(0.02, 0.006, 5, 10), 0.046, 0.045, 0, d.cup, { rx:0 });
+    else b.add(new T.CylinderGeometry(0.044, 0.044, 0.006, 14), 0, 0.087, 0, '#f4f0f6');
+    const m = b.mesh(G, false); m.visible = false; return m; });   // 잔은 스스로 빛나는 재질(카페 불빛 아래 푸르게 보이지 않게)
+  // 김: 잔 위로 피어오르는 흰 빛 셋
+  const steam = [0, 1, 2].map(() => { const s = new T.Sprite(new T.SpriteMaterial({ map:glowTex, color:0xffffff, transparent:true, opacity:0, depthWrite:false, toneMapped:false })); s.scale.setScalar(0.09); G.add(s); return s; });
+  const got = () => new Set((store.get('coffee') || '').split(',').filter(Boolean).map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < DR.length));
+  // 그림: 받침 접시 위 잔, 김. 도장을 받았으면 빨간 별 도장
+  function pic(i, stamped, w = 120){
+    const c = document.createElement('canvas'); c.width = 240; c.height = 200; c.style.maxWidth = w + 'px'; const g = c.getContext('2d'), d = DR[i];
+    g.globalAlpha = stamped === false ? 0.45 : 1;
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 5; g.lineCap = 'round'; [-22, 0, 22].forEach(o => { g.beginPath(); g.moveTo(120 + o, 64); g.bezierCurveTo(108 + o, 48, 132 + o, 36, 120 + o, 18); g.stroke(); });
+    g.fillStyle = '#e9e4ef'; g.beginPath(); g.ellipse(120, 172, 92, 18, 0, 0, PI*2); g.fill();
+    g.fillStyle = d.glass ? d.c : d.cup; g.beginPath(); g.moveTo(62, 80); g.lineTo(178, 80); g.lineTo(164, 168); g.lineTo(76, 168); g.closePath(); g.fill();
+    if (d.milk){ g.fillStyle = d.milk; g.beginPath(); g.moveTo(72, 142); g.lineTo(168, 142); g.lineTo(164, 168); g.lineTo(76, 168); g.closePath(); g.fill(); }
+    if (d.glass){ g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(72, 86, 10, 74); }
+    if (!d.glass){ g.strokeStyle = d.cup; g.lineWidth = 11; g.beginPath(); g.arc(182, 116, 18, -PI/2, PI/2); g.stroke(); }
+    g.fillStyle = d.c; g.beginPath(); g.ellipse(120, 82, 56, 10, 0, 0, PI*2); g.fill();
+    if (d.art){ g.fillStyle = d.art; g.beginPath(); g.moveTo(120, 90); g.bezierCurveTo(98, 78, 108, 70, 120, 78); g.bezierCurveTo(132, 70, 142, 78, 120, 90); g.fill(); }
+    if (d.cream){ g.fillStyle = d.cream; [[100, 74, 20], [140, 74, 20], [120, 64, 22]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, PI*2); g.fill(); }); }
+    if (d.fruit){ g.fillStyle = d.fruit; g.beginPath(); g.arc(150, 80, 16, PI, PI*2); g.fill(); }
+    if (stamped){ g.globalAlpha = 0.9; g.save(); g.translate(188, 46); g.rotate(-0.25); g.strokeStyle = '#e0413a'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 34, 0, PI*2); g.stroke();
+      g.fillStyle = '#e0413a'; g.beginPath(); for (let k = 0; k < 10; k++){ const r = k % 2 ? 9 : 22, a = -PI/2 + k*PI/5; g.lineTo(Math.cos(a)*r, Math.sin(a)*r); } g.closePath(); g.fill(); g.restore(); }
+    return c;
+  }
+  let cup = null, held = -1, here = -1;
+  const near = () => { if (place !== 'plaza' || me.holder.position.z > -100) return null; let b = null, bd = 3.6; C.forEach((c, k) => { const d = distTo(c.door[0], c.door[1]); if (d < bd){ bd = d; b = k; } }); return b; };
+  function open(k){ here = k; const g = got();
+    openPanel(tr('cafeTitle'), [el('h2', { text:tr('cafeTitle') }), el('p', { text:tr('cafeIntro') }),
+      el('div', { className:'fishGrid drinks' }, ...DR.map((d, i) => el('button', { type:'button', onclick:() => { closePanel(); order(k, i); } }, pic(i, g.has(i) || undefined, 110), el('b', { text:tr('drinks')[i] }), el('small', { text:tr('drinkAbout')[i] })))),
+      el('div', { className:'row mid' }, btn('stampTitle', book), btn('close', closePanel, 'main'))], { esc:closePanel, cls:'center' }); }
+  function book(){ const g = got();
+    openPanel(tr('stampTitle'), [el('h2', { text:tr('stampTitle') }), el('p', { text:tr('stampIntro', g.size, DR.length) }),
+      el('div', { className:'fishGrid' }, ...DR.map((d, i) => el('div', {}, pic(i, g.has(i), 120), el('b', { text:tr('drinks')[i] }), el('small', { className:g.has(i) ? 'got' : '', text:tr(g.has(i) ? 'stampGot' : 'stampNew') })))),
+      el('div', { className:'row mid' }, btn('close', closePanel, 'main'))], { esc:closePanel, cls:'center' }); }
+  const freeAt = k => seats.findIndex((s, j) => s.cafe === k && !taken.has(N + j));
+  function order(k, i){
+    if (mode === 'cafe' && seat && seat.cafe === k){ pour(i); return; }   // 앉은 채로 한 잔 더
+    if (freeAt(k) < 0){ toast(tr('cafeFull')); return; }
+    const c = C[k]; walkTo(c.door[0], c.door[1], false, () => { if (distTo(c.door[0], c.door[1]) > 0.9) return; const j = freeAt(k); if (j < 0){ toast(tr('cafeFull')); return; } sitAt(j, i); });
+  }
+  function sitAt(j, i){
+    path = null; seat = seats[j]; mode = 'cafe'; wakeSound();
+    view0 = [yaw, pitch, zoom]; viewGoal = [C[seat.cafe].ry + 0.35, 0.16, 0.6];   // 창밖에서 비스듬히 들여다본다
+    pour(i);
+  }
+  function pour(i){
+    if (held >= 0) cups[held].visible = false; held = i; const m = cups[i]; me.J.rFore.add(m); m.position.set(0, -0.2, 0.06); m.visible = true;
+    cup = { i, t:0, sips:0, next:2.5, sip:0, done:false }; show();
+  }
+  function show(){
+    bar.hidden = false; const d = cup && cup.done;
+    say.textContent = d ? tr('drunk') : tr('sipping', tr('drinks')[cup.i]);
+    b1.textContent = tr(d ? 'oneMore' : 'sipNow'); b2.textContent = tr('getUp');
+  }
+  b1.addEventListener('click', () => { if (mode !== 'cafe' || uiOpen) return; if (cup.done) open(seat.cafe); else sip(); });
+  b2.addEventListener('click', () => { if (mode === 'cafe' && !uiOpen) standUp(); });
+  function sip(){ if (cup.sip > 0 || cup.done) return; cup.sip = 1.9; cup.next = cup.t + 6 + Math.random()*3; }
+  function finish(){
+    cup.done = true; const g = got(), was = g.size; g.add(cup.i); store.set('coffee', [...g].join(',')); show();
+    if (g.size > was){ toast(tr('stamped', g.size, DR.length)); if (g.size === DR.length) setTimeout(() => { if (!uiOpen) openPanel(tr('stampAllTitle'), [el('h2', { text:'☕ ' + tr('stampAllTitle') }), el('p', { text:tr('stampAll') }), el('div', { className:'row mid' }, btn('stampTitle', book), btn('close', closePanel, 'main'))], { esc:closePanel, cls:'center' }); }, 1400); }
+  }
+  function end(){ bar.hidden = true; if (held >= 0){ cups[held].visible = false; G.add(cups[held]); } held = -1; cup = null; steam.forEach(s => { s.material.opacity = 0; }); }
+  const _q = new T.Quaternion(), _h = new T.Quaternion(), _x = new T.Quaternion(), _w = new V3();
+  // 잔은 팔을 따라가도 늘 똑바로 서 있고, 한 모금 할 때만 입 쪽으로 기운다
+  function upright(av, m, tilt){ av.J.rFore.getWorldQuaternion(_q); av.holder.getWorldQuaternion(_h); _x.setFromAxisAngle(_w.set(1, 0, 0), -tilt); m.quaternion.copy(_q.invert()).multiply(_h).multiply(_x); }
+  return {
+    seats, near, open, book, end, sitAt, sip,
+    pose:() => cup && cup.sip > 0.25 && cup.sip < 1.65 ? 'sip' : 'cup',
+    update(dt){
+      if (mode !== 'cafe' || !cup){ return; }
+      cup.t += dt;
+      if (!cup.done && cup.t > cup.next) sip();
+      if (cup.sip > 0){ cup.sip -= dt; if (cup.sip <= 0){ cup.sip = 0; if (++cup.sips >= 4) finish(); } }
+      const m = cups[held], s = cup.sip, tilt = s > 0.45 && s < 1.45 ? 0.9 : 0; upright(me, m, tilt);
+      m.getWorldPosition(_w); steam.forEach((p, k) => { const u = (cup.t*0.45 + k/3) % 1; p.position.set(_w.x + Math.sin(u*7 + k*2)*0.02, _w.y + 0.1 + u*0.22, _w.z); p.material.opacity = cup.done || s > 0 ? 0 : Math.sin(u*PI)*0.32; p.scale.setScalar(0.06 + u*0.08); });
+    },
+    // 남의 화면: 카페 자리에 앉은 사람은 잔을 들고 이따금 한 모금(각 화면의 시계로)
+    other(av){
+      const on = av.net && av.net.seat !== null && av.net.seat >= N;
+      if (!on){ if (av.cup){ av.cup.visible = false; } return; }
+      if (!av.cup){ const k = av.net.id.charCodeAt(0) % DR.length; av.cup = new T.Mesh(cups[k].geometry, cups[k].material); av.cup.position.set(0, -0.2, 0.06); av.J.rFore.add(av.cup); av.ph = av.net.id.charCodeAt(1) % 9; }
+      av.cup.visible = true; const u = (clock + av.ph) % 9; av.pose = u > 7 && u < 8.6 ? 'sip' : 'cup'; upright(av, av.cup, u > 7.3 && u < 8.4 ? 0.9 : 0);
+    },
+  };
+})();
+
 /* ---------- 매 프레임 ---------- */
 function update(dt){
   clock += dt; uTime.value = clock;
@@ -2851,14 +2985,14 @@ function update(dt){
   me.moveAmp += ((stride ? 1 : 0) - me.moveAmp)*(1 - Math.exp(-10*dt));
   me.walkPhase += dt*12.5*me.moveAmp*(glide.on ? 0.5 : 1);   // 얼음에서는 길게 밀며 나간다
   if (mode === 'car' && ride) updateRide();
-  me.pose = mode === 'car' ? 'sit' : myPose(); ring.visible = mode !== 'pray' && mode !== 'photo' && mode !== 'car';
+  me.pose = mode === 'car' ? 'sit' : mode === 'cafe' ? coffee.pose() : myPose(); ring.visible = mode !== 'pray' && mode !== 'photo' && mode !== 'car';
   updateQuiet(dt); updateEnv(dt); netTick(dt);
   animateAvatar(me, dt);
   if (bumpT > 0){ bumpT = Math.max(0, bumpT - dt); me.char.rotateZ(Math.sin(bumpT*26)*bumpT*0.45); me.char.rotateX(-bumpT*0.25); }   // 부딪혀 비틀
   if (fallT > 0) me.char.rotateX(-Math.min(1, fallT)*0.9);   // 꽈당: 뒤로 기울었다 일어난다
-  others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); animateAvatar(av, dt); fishing.other(av, dt); });   // 안팎이 이어져 있어 모두 그린다
+  others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); animateAvatar(av, dt); fishing.other(av, dt); coffee.other(av); });   // 안팎이 이어져 있어 모두 그린다
   updateCamera(dt); updateCut(dt);
-  updateSpots(); updateChat(); updateMusic(); updateShow(dt); fireworks.update(); rink.update(dt); fishing.update(dt);
+  updateSpots(); updateChat(); updateMusic(); updateShow(dt); fireworks.update(); rink.update(dt); fishing.update(dt); coffee.update(dt);
 }
 
 /* 안내 버튼: 할 수 있는 일 가까이 가면 그 위에 뜬다 */
@@ -2871,6 +3005,7 @@ const SPOTS = [
   { key:() => 'ringBell', on:() => place === 'plaza' && inRect(CATH.belfry, me.holder.position.x, me.holder.position.z), at:() => [CATH.tower.x, CATH.tower.by + 3.2, CATH.tower.z], act:() => ringBell(true) },
   { key:() => fishing.has() ? 'dropRod' : 'takeRod', on:() => place === 'plaza' && distTo(PLACES.plaza.fish.rack.x, PLACES.plaza.fish.rack.z) < 2.4, at:() => [PLACES.plaza.fish.rack.x, 1.7, PLACES.plaza.fish.rack.z], act:() => fishing.goRack() },
   { key:() => 'castLine', on(){ this.hole = fishing.near(); return !!this.hole; }, at(){ return [this.hole.x, 0.9, this.hole.z]; }, act(){ fishing.goHole(this.hole); } },
+  { key:() => 'coffee', on(){ this.c = coffee.near(); return this.c !== null; }, at(){ const d = PLACES.plaza.cafes[this.c].door; return [d[0], 2.2, d[1]]; }, act(){ coffee.open(this.c); } },
   ...RIDE.stops.map((st, k) => ({ key:() => k ? 'rideVillage' : 'rideCity', on:() => place === 'plaza' && distTo(st.x, st.z) < 4.2, at:() => [st.x, 2.0, st.z], act:() => startRide(k) })),
   { key:() => 'light', on:() => place === 'nave' && distTo(PLACES.nave.stand.x, PLACES.nave.stand.z) < 3.4, at:() => [PLACES.nave.stand.x, 1.75, PLACES.nave.stand.z], act:goCandle },
   { key:() => 'sit', on(){ const s = place === 'nave' && freeSeat(me.holder.position.x, me.holder.position.z); this.seat = s; return s && distTo(s.x, s.z) < 1.5; }, at(){ return [this.seat.x, 1.55, this.seat.z]; }, act(){ goSeat(this.seat); } },
@@ -2927,12 +3062,13 @@ const taken = new Set();   // 다른 사람이 앉은 자리 번호(방 서버�
 function freeSeat(x, z){ let b = null, bd = 1e9; PLACES.nave.seats.forEach((s, i) => { if (taken.has(i)) return; const d = Math.hypot(s.x - x, s.z - z); if (d < bd){ bd = d; b = s; } }); return b; }
 function goSeat(s){ walkTo(s.x, s.front, false, () => { if (distTo(s.x, s.front) > 0.5) return; if (taken.has(PLACES.nave.seats.indexOf(s))) toast(tr('seatTaken')); else sitDown(s); }); }
 function sitDown(s){ seat = s; mode = 'sit'; path = null; openPray(); }
-function standUp(){ if (!seat) return; const s = seat; resetMode(); me.holder.position.set(s.x, 0, s.front); }
-const myPose = () => mode === 'walk' || mode === 'photo' || mode === 'car' ? 'stand' : mode;   // 차에 탄 것은 서버에 ride로 알린다   // fish는 서버가 낚시터 안에서만 받아 준다(room.js FISHING)
+function standUp(){ if (!seat) return; const s = seat; resetMode(); if (s.door){ me.holder.position.set(s.door[0], 0, s.door[1]); me.holder.rotation.y = s.out; } else me.holder.position.set(s.x, 0, s.front); }
+const myPose = () => mode === 'walk' || mode === 'photo' || mode === 'car' ? 'stand' : mode === 'cafe' ? 'sit' : mode;   // 카페에 앉은 것은 서버에 sit(잔과 한 모금은 각 화면이 그린다)   // 차에 탄 것은 서버에 ride로 알린다   // fish는 서버가 낚시터 안에서만 받아 준다(room.js FISHING)
 function resetMode(){
   if (prayer) endPrayer();
   if (mode === 'fish') fishing.end();
   if (mode === 'car') endRide();
+  if (mode === 'cafe') coffee.end();
   mode = 'walk'; seat = null; lighting = null; viewGoal = null;
   if (view0){ [yaw, pitch, zoom] = view0; view0 = null; }
 }
@@ -2977,7 +3113,7 @@ function openPanel(label, kids, { esc = null, cls = '', closeBtn = true } = {}){
   panelEl.replaceChildren(box); panelEl.hidden = false; box.focus({ preventScroll:true }); return box;
 }
 function closePanel(){ uiOpen = false; onEsc = null; panelEl.hidden = true; panelEl.replaceChildren(); if (focus0 && focus0.isConnected && focus0 !== document.body) focus0.focus({ preventScroll:true }); focus0 = null; if (!entered) setTimeout(() => { if (!uiOpen && !entered) openEntry(); }, 400); }   // 카드부터 본 사람은 창을 닫으면 첫 화면으로
-window.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing){ if (onEsc){ e.preventDefault(); onEsc(); } else if (mode === 'pray') showPrayBar(); else if (mode === 'photo') endPhoto(); else if (mode === 'fish') resetMode(); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing){ if (onEsc){ e.preventDefault(); onEsc(); } else if (mode === 'pray') showPrayBar(); else if (mode === 'photo') endPhoto(); else if (mode === 'fish') resetMode(); else if (mode === 'cafe') standUp(); } });
 
 /* 기도 준비 */
 const PRAY_MIN = [1, 3, 5, 0];   // 0 = 자유
@@ -3369,7 +3505,7 @@ window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (uiOpen || (bench && !bench.done)) return;
   if (mode === 'fish' && (e.code === 'Space' || e.code === 'Enter')){ e.preventDefault(); if (!e.repeat) fishing.pull(); return; }
-  const d = DIRS[e.code]; if (d){ if (mode === 'pray') showPrayBar(); if (mode === 'fish') resetMode(); keys[d] = true; e.preventDefault(); }
+  const d = DIRS[e.code]; if (d){ if (mode === 'pray') showPrayBar(); if (mode === 'fish') resetMode(); if (mode === 'cafe') standUp(); keys[d] = true; e.preventDefault(); }
 });
 window.addEventListener('keyup', e => { const d = DIRS[e.code]; if (d) keys[d] = false; });
 window.addEventListener('blur', () => Object.keys(keys).forEach(k => { keys[k] = false; }));
@@ -3416,7 +3552,7 @@ function netTick(dt){
   const p = me.holder.position, s = net.sent;
   if (dt > 0){ const far = Math.hypot(p.x - net.px, p.z - net.pz) > 1, k = 1 - Math.exp(-20*dt); net.vx = far ? 0 : net.vx + ((p.x - net.px)/dt - net.vx)*k; net.vz = far ? 0 : net.vz + ((p.z - net.pz)/dt - net.vz)*k; } net.px = p.x; net.pz = p.z;
   if (!net.id) return; net.gap += dt;
-  const want = seat ? PLACES.nave.seats.indexOf(seat) : null, pose = myPose();
+  const want = seat ? seatsAll().indexOf(seat) : null, pose = myPose();
   if (!seat && net.seat === null && net.gap >= 0.12 && mode !== 'car'){
     const sp = Math.hypot(net.vx, net.vz), kind = path && path.length && !glide.on ? 'path' + pathNo : (me.moveAmp > 0.3 || glide.on) && sp > 0.3 ? 'keys' : 'still', dir = Math.atan2(net.vx, net.vz);   // 얼음 위는 길 대신 속도로 보낸다
     if (!s || s.place !== place || s.kind !== kind || (kind === 'keys' && (net.gap > 1 || Math.abs(wrapAng(dir - s.dir)) > 0.22 || Math.abs(sp - s.sp) > 0.4)) || (kind === 'still' && (Math.hypot(p.x - s.x, p.z - s.z) > 0.03 || (net.gap > 0.3 && Math.abs(wrapAng(me.holder.rotation.y - s.ry)) > 0.1)))){
@@ -3439,7 +3575,7 @@ function netMessage(raw){
   else if (m.t === 'leave'){ if (av) dropRemote(av); }
   else if (m.t === 'move'){ if (av) remoteMove(av, m); }
   else if (m.t === 'seat'){
-    if (m.ok === false){ if (seat && PLACES.nave.seats.indexOf(seat) === m.i){ net.seat = null; net.pose = 'stand'; if (uiOpen) closePanel(); standUp(); toast(tr('seatTaken')); } }
+    if (m.ok === false){ if (seat && seatsAll().indexOf(seat) === m.i){ net.seat = null; net.pose = 'stand'; if (uiOpen) closePanel(); standUp(); toast(tr('seatTaken')); } }
     else if (av) remoteSeat(av, m.i);
   }
   else if (m.t === 'chat'){ if (m.ok === false){ hideBubble(me); if (!chatIn.value && lastSaid){ chatIn.value = lastSaid; } toast(tr('chatWhy')[m.why] || tr('chatWhy').word); } else if (av && typeof m.text === 'string') say(av, m.text); }
@@ -3461,16 +3597,16 @@ function remoteMove(av, m){
   else if (Array.isArray(m.v) && m.v.length === 2 && m.v.every(Number.isFinite) && Math.hypot(...m.v) <= 3.1) n.v = m.v;
   if (av.place !== at){ av.place = at; if (Math.hypot(av.holder.position.x - n.x, av.holder.position.z - n.z) > 3) av.holder.position.set(n.x, 0, n.z); }   // 문턱을 넘은 것은 그대로 걸어 들어가게
 }
-function remoteSeat(av, i){ av.net.seat = Number.isInteger(i) && PLACES.nave.seats[i] ? i : null; av.pose = av.net.seat === null ? 'stand' : 'sit'; if (av.net.seat !== null) av.net.path = av.net.v = null; retake(); }
+function remoteSeat(av, i){ av.net.seat = Number.isInteger(i) && seatsAll()[i] ? i : null; av.pose = av.net.seat === null ? 'stand' : seatsAll()[i].door ? 'cup' : 'sit'; if (av.net.seat !== null) av.net.path = av.net.v = null; retake(); }
 function remotePose(av, pose){
-  if (!['stand', 'sit', 'pray', 'light', 'fish'].includes(pose) || pose === av.pose) return; av.pose = pose;
+  if (!['stand', 'sit', 'pray', 'light', 'fish'].includes(pose) || pose === av.pose || (pose === 'sit' && av.pose === 'cup')) return; av.pose = pose;
   if (pose === 'light') setTimeout(() => { if (!net.id) return; litAll++; if (!lighting) showCandles(); }, 900);   // 옆 사람이 켠 초도 바로 늘어난다(합계는 다음에 서버 값으로 맞춘다)
 }
 // 지금쯤 있을 곳: 마지막으로 알려 준 자리에서 지난 시간만큼 길을 따라간다
 const _g = { x:0, z:0, ry:0, go:false };
 function remoteGoal(av){
   const n = av.net; let left = WALK*Math.max(0, real() - n.at); _g.x = n.x; _g.z = n.z; _g.ry = n.ry; _g.go = false;
-  if (n.seat !== null){ const s = PLACES.nave.seats[n.seat]; _g.x = s.x; _g.z = s.z; _g.ry = s.rot; }
+  if (n.seat !== null){ const s = seatsAll()[n.seat]; _g.x = s.x; _g.z = s.z; _g.ry = s.rot; }
   else if (n.path){
     for (const [x, z] of n.path){ const dx = x - _g.x, dz = z - _g.z, d = Math.hypot(dx, dz); if (d > 0.01) _g.ry = Math.atan2(dx, dz); if (left < d){ _g.x += dx*left/d; _g.z += dz*left/d; _g.go = true; break; } left -= d; _g.x = x; _g.z = z; }
   } else if (n.v){
@@ -3722,7 +3858,7 @@ function updateChat(){
   [me, ...others].forEach(av => {
     const nick = av === me ? net.id && net.nick : av.net && av.net.nick, b = av.bubble, t = b ? clock - av.sayAt : 99, p = av.holder.position;
     let here = !!nick && av.place === place && !fade && !lobby.on && entered && mode !== 'pray' && mode !== 'photo';
-    if (here){ _p.set(p.x, av.pose === 'sit' || av.pose === 'pray' ? 1.4 : 1.28 + p.y, p.z).project(camera); here = _p.z < 1 && Math.abs(_p.x) < 1.1 && Math.abs(_p.y) < 1.2; }
+    if (here){ _p.set(p.x, SEATED.has(av.pose) ? 1.4 : 1.28 + p.y, p.z).project(camera); here = _p.z < 1 && Math.abs(_p.x) < 1.1 && Math.abs(_p.y) < 1.2; }
     const show = here && t < SAY + 0.4 && chatShown && place === 'plaza', named = here && !show;
     // 말풍선이 없을 때는 이름만
     if (named && !av.tag){ av.tag = el('div', { className:'tag' + (av === me ? ' mine' : '') }); bubbleBox.prepend(av.tag); }
@@ -3815,7 +3951,7 @@ function enter(){
 }
 function openMenu(){
   const done = closePanel, n = others.filter(a => a.net).length + 1;
-  openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), net.id ? el('p', { text:tr('myName', nickOf(net.nick)) }) : null, el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('div', { className:'row two-btn' }, btn('bookTitle', fishing.openBook), btn('basketTitle', fishing.openBasket)), el('p', { className:'q', text:tr('langQ') }), langSeg('three', openMenu),
+  openPanel(tr('menu'), [el('h2', { text:tr('menu') }), el('p', { text:net.id ? tr('here', net.room, n) : tr('hereAlone') }), net.id ? el('p', { text:tr('myName', nickOf(net.nick)) }) : null, el('div', { className:'row two-btn' }, btn('dress', openDress), btn('rooms', openRooms)), el('div', { className:'row two-btn' }, btn('bookTitle', fishing.openBook), btn('basketTitle', fishing.openBasket)), el('div', { className:'row mid' }, btn('stampTitle', coffee.book)), el('p', { className:'q', text:tr('langQ') }), langSeg('three', openMenu),
     soundCheck('soundOn'),
     net.chat ? el('label', { className:'check' }, el('input', { type:'checkbox', checked:chatShown, onchange:e => { chatShown = e.target.checked; store.set('chat', chatShown ? '1' : '0'); } }), el('span', {}, tr('chatShow'), el('small', { text:tr('chatNote') }))) : null,
     el('p', { className:'q', text:tr('how') }), el('ul', {}, ...tr('hows').map(t => el('li', { text:t }))), el('p', { className:'q', text:tr('makers') }), el('p', {}, tr('madeBy') + ' ', dajobaLink('', tr('adGo'))), el('p', { className:'links' }, mailLink(), privacyLink())], { esc:done, cls:'menu' });
@@ -4032,7 +4168,7 @@ window.__gameDebug = {
   clear(){ others.splice(0).forEach(removeAvatar); return this.step(0.05); },
   view(y, p){ viewGoal = null; yaw = y; if (p != null) pitch = p; return this.step(0.05); },   // 끌어서 돌린 것처럼
   zoom(z){ setZoom(z); return this.step(0.05); },
-  sit(i = 0){ sitDown(PLACES.nave.seats[i]); return this.step(1.5); }, skip(ms){ timeShift += ms; },   // skip: 기도 시간을 앞당긴다
+  sit(i = 0){ sitDown(PLACES.nave.seats[i]); return this.step(1.5); }, cafe(j = 0, i = 1){ coffee.sitAt(j, i); return this.step(1.5); }, drink(){ coffee.sip(); return this.step(1); }, cafeMenu(k = 0){ coffee.open(k); }, stamps(){ coffee.book(); },   // cafe: 카페 자리 j(0~3 입구, 4~7 광장)에 음료 i로 skip(ms){ timeShift += ms; },   // skip: 기도 시간을 앞당긴다
   fw(sec){ if (sec !== undefined){ const T0 = (Date.now() + fwShift)/1000 + 9*3600; fwShift += ((Math.floor(T0/FW.every) + 1)*FW.every - T0 + sec)*1000; } return fireworks.plan((Date.now() + fwShift)/1000 + 9*3600).length; },   // fw(초): 다음 몰아치기 시작 뒤 그 초로
   ride:k => { startRide(k); return !!ride; }, rideInfo:() => ({ stops:RIDE.stops.map(s => [r2(s.x), s.z]), exit:RIDE.exit.map(e => e.map(r2)), ride:!!ride }),
   candle:() => goCandle(), slide:(vx, vz) => { glide.x = vx; glide.z = vz; return true; }, rink:v => rink.set(v), rinkInfo:() => rink.info(), fish:() => fishing.info(), fishGive:() => fishing.give(), fishBite:() => fishing.bite(), otherPose:(i, pose) => { const av = others[i]; if (av) av.pose = pose; return !!av; }, sock:i => { const k = PLACES.plaza.socks[i]; goSock(k); return k.surprise; }, tree:() => goTree(), write:() => openWriter(), art:cardArt, cardImage,

@@ -2,7 +2,7 @@
 // WebSocket Hibernation을 쓰므로 조용할 땐 잠들고(요금 없음) 메시지가 오면 깬다. 잠들면 메모리가 사라지니
 // 접속자 정보는 소켓마다 serializeAttachment(최대 2KB)에 둔다. 타이머(setTimeout)는 잠들지 못하게 하므로 쓰지 않는다.
 //
-// 받는 것: join {sid, bid, scarf, body, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i} / unseat / outfit {scarf, body} / chat {text} / bell / ride {d} / "ping"
+// 받는 것: join {sid, bid, scarf, body, p, x, z, ry} / move {p, x, z, ry, to?|v?} / state {pose} / seat {i}(0~19 장의자, 20~27 카페) / unseat / outfit {scarf, body} / chat {text} / bell / ride {d} / "ping"
 // 보내는 것: welcome {id, nick, chat, players} / join {p} / leave {id} / move / state / outfit / seat {id, i} 또는 {ok:false, i} / full
 //   chat {id, text} 또는 {ok:false, why: fast|word|link}. 광장에 있는 사람끼리만 전하고 어디에도 저장하지 않는다
 //   bell {id}: 종루에서 종을 쳤다(12-25). 방 안 모두에게, 한 사람당 2.5초에 한 번
@@ -14,7 +14,7 @@ import { visitKey, visitJoin, visitLeave } from './visits.js';
 
 const SCARF = new Set(['red', 'green', 'gold']), BODY = new Set(['girl', 'boy']), POSES = new Set(['stand', 'sit', 'pray', 'light', 'fish']);   // index.html과 같게
 // 12-22: 광장과 성당 안이 한 공간이 되어 걷는 범위가 같다(성당은 광장 북쪽 x -3.8~10.6, z -38~-13 안)
-const WALK = [{ x0:-44, x1:38.5, z0:-184, z1:410 }, { x0:-44, x1:38.5, z0:-184, z1:410 }], SEATS = 20;   // PLACES의 walk(담 안·산책로·성당을 모두 담는 네모), 장의자 자리 수
+const WALK = [{ x0:-44, x1:38.5, z0:-184, z1:410 }, { x0:-44, x1:38.5, z0:-184, z1:410 }], SEATS = 20, CAFE = 8, CAFE_Z = -100;   // PLACES의 walk(담 안·산책로·성당을 모두 담는 네모), 장의자 자리 수, 강 건너 마을 카페 창가 자리 수(장의자 뒤 번호 20~27, 12-26)와 마을이 시작되는 z
 const NICK = [20, 20];                              // 이름 낱말 수(꾸밈말, 이름말). 낱말은 index.html 문구표에
 const CHAT_LEN = 60, CHAT_GAP = 1000;
 const FISHING = { x0:-8.5, x1:2, z0:-52, z1:-42 };   // 호수 서쪽 얼음 낚시터(index.html의 P.fishIce를 넉넉히 감싼 네모). fish 자세는 여기서만
@@ -85,7 +85,8 @@ export class Room extends DurableObject {
   handle(ws, a, m){
     if (m.t === 'move'){ if (a.seat === null && putMove(a, m)) this.tell({ t:'move', id:a.id, ...where(a) }, ws); }
     else if (m.t === 'seat'){
-      if (!Number.isInteger(m.i) || m.i < 0 || m.i >= SEATS || a.p !== 1) return;
+      if (!Number.isInteger(m.i) || m.i < 0 || m.i >= SEATS + CAFE) return;
+      if (m.i < SEATS ? a.p !== 1 : a.p !== 0 || (a.to ? a.to[a.to.length - 1] : a.z) > CAFE_Z) return;   // 장의자는 성당 안에서, 카페 자리는 강 건너 마을에서만
       if (this.live(true).some(w => w !== ws && w.deserializeAttachment().seat === m.i)){ ws.send(JSON.stringify({ t:'seat', ok:false, i:m.i })); return; }   // 먼저 앉은 사람이 일어나거나 나갈 때까지 잠금
       Object.assign(a, { seat:m.i, pose:'sit', to:null, v:null }); this.tell({ t:'seat', id:a.id, i:m.i }, ws);
     }
@@ -112,7 +113,7 @@ export class Room extends DurableObject {
       const E = EXIT[k]; a.rideAt = now; Object.assign(a, { x:E.x, z:E.z, ry:E.ry, to:null, v:null, at:now }); this.tell({ t:'ride', id:a.id, d:k }, ws);
     }
     else if (m.t === 'state'){
-      if (!POSES.has(m.pose) || m.pose === a.pose || (m.pose === 'sit' || m.pose === 'pray') !== (a.seat !== null) || (m.pose === 'light' && a.p !== 1) || (m.pose === 'fish' && !nearFish(a))) return;
+      if (!POSES.has(m.pose) || m.pose === a.pose || (m.pose === 'sit' || m.pose === 'pray') !== (a.seat !== null) || (m.pose === 'pray' && a.seat >= SEATS) || (m.pose === 'light' && a.p !== 1) || (m.pose === 'fish' && !nearFish(a))) return;
       a.pose = m.pose; this.tell({ t:'state', id:a.id, pose:a.pose }, ws);
     }
   }
