@@ -14,7 +14,7 @@ import { visitKey, visitJoin, visitLeave } from './visits.js';
 
 const SCARF = new Set(['red', 'green', 'gold']), BODY = new Set(['girl', 'boy']), POSES = new Set(['stand', 'sit', 'pray', 'light', 'fish']);   // index.html과 같게
 // 12-22: 광장과 성당 안이 한 공간이 되어 걷는 범위가 같다(성당은 광장 북쪽 x -3.8~10.6, z -38~-13 안)
-const WALK = [{ x0:-44, x1:38.5, z0:-88, z1:410 }, { x0:-44, x1:38.5, z0:-88, z1:410 }], SEATS = 20;   // PLACES의 walk(담 안·산책로·성당을 모두 담는 네모), 장의자 자리 수
+const WALK = [{ x0:-44, x1:38.5, z0:-184, z1:410 }, { x0:-44, x1:38.5, z0:-184, z1:410 }], SEATS = 20;   // PLACES의 walk(담 안·산책로·성당을 모두 담는 네모), 장의자 자리 수
 const NICK = [20, 20];                              // 이름 낱말 수(꾸밈말, 이름말). 낱말은 index.html 문구표에
 const CHAT_LEN = 60, CHAT_GAP = 1000;
 const FISHING = { x0:-8.5, x1:2, z0:-52, z1:-42 };   // 호수 서쪽 얼음 낚시터(index.html의 P.fishIce를 넉넉히 감싼 네모). fish 자세는 여기서만
