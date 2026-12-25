@@ -275,7 +275,7 @@ const STR = {
     nickB:['촛불', '종소리', '별', '눈송이', '트리', '리스', '솔방울', '호랑가시', '오르간', '등불', '벽난로', '양초', '눈사람', '사슴', '별빛', '장갑', '목도리', '창문', '캐럴', '코코아'],
     chatHint:'인사를 건네 보세요', chatSend:'보내기', chatLabel:'채팅', chatShow:'채팅 보기', chatNote:'끄면 다른 사람의 말과 입력 칸이 보이지 않아요.', chatWhy:{ fast:'조금만 천천히 보내 주세요.', word:'쓸 수 없는 말이 있어서 보내지 않았어요.', link:'링크는 보낼 수 없어요.' }, myName:n => `내 이름: ${n}`,
     menu:'메뉴', dress:'옷 바꾸기', rooms:'방 바꾸기', done:'다 골랐어요', moveTo:n => `${n}번 방으로 옮기기`, inRoom:'지금 있는 방이에요', moved:n => `${n}번 방으로 옮겼어요.`, roomsOff:'방 정보를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.', here:(r, n) => `${r}번 방에 ${n}명이 함께 있어요.`, hereAlone:'지금은 혼자 둘러보고 있어요.', how:'둘러보는 방법', hows:['가고 싶은 곳을 누르면 걸어가요. PC에서는 방향키도 돼요.', '누른 채 끌면 둘러보고, 두 손가락이나 휠로 확대해요.', '트리에서는 카드를 쓰고, 성당 안에서는 기도하고 초를 켜요.'], close:'닫기',
-    rideCity:'차 타고 도시로', rideVillage:'차 타고 마을로', pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', postCard:'우체통에 카드 넣기', sockEmpty:'이 양말은 비어 있어요. 다른 양말도 살펴볼까요?', sockTitle:'축하해요!', sockFound:'숨겨진 서프라이즈 양말을 찾았어요', sockGift:'산타가 준비한 선물이 있어요',
+    fwLook:'불꽃놀이가 시작됐어요! 화면을 아래로 끌면 하늘을 올려다볼 수 있어요', rideCity:'차 타고 도시로', rideVillage:'차 타고 마을로', pickCard:'카드 쓰기', seeTree:'걸린 카드 보기', postCard:'우체통에 카드 넣기', sockEmpty:'이 양말은 비어 있어요. 다른 양말도 살펴볼까요?', sockTitle:'축하해요!', sockFound:'숨겨진 서프라이즈 양말을 찾았어요', sockGift:'산타가 준비한 선물이 있어요',
     rinkHint:'오늘은 산타의 링크 미션! 트리를 한 바퀴 돌듯 금빛 고리를 1번부터 4번까지 지나고 다시 1번으로 돌아오세요. 가로등이나 나무에 세게 부딪혀 넘어지면 처음부터예요', rinkGo:(n, all) => `링크 미션 ${n}/${all}`, rinkFall:'꽈당! 처음부터 다시 해 볼까요?', 
     rinkDoneTitle:'미션 성공!', rinkDone:'넘어지지 않고 링크를 한 바퀴 돌았어요', rinkSock:'트리 뒤쪽 양말 하나가 금빛으로 반짝이기 시작했어요. 찾아가 보세요', rinkBadge:'링크 미션까지 해낸 당신을 위해 산타가 선물을 하나 더 넣어 두었어요', sit:'앉아서 기도하기', light:'초 켜기', ringBell:'종 치기',
     bookBtn:'📖 도감', basketBtn:(k, m) => `🧺 바구니 ${k}/${m}종`, keepFish:'바구니에 담기', basketFull:'바구니가 가득 찼어요. 바구니에서 몇 마리를 살려 주면 더 담을 수 있어요', basketTitle:'물고기 바구니', basketEmpty:'아직 바구니가 비어 있어요. 낚은 물고기를 담아 보세요', basketCount:(n, m) => `${n}/${m}마리`, letGo:'살려주기', letGoAll:'모두 살려주기', letGone:'물고기가 호수로 헤엄쳐 갔어요', kept:'바구니에 담았어요', bookTitle:'얼음 낚시 도감', bookIntro:'이 호수에는 물고기 다섯 종이 살아요. 다섯 종을 모두 바구니에 모아 보세요', inBasket:'🧺 바구니에 있어요', bookBest:n => `가장 큰 ${n} cm`,
@@ -305,7 +305,7 @@ const STR = {
     nickB:['Candle', 'Bell', 'Star', 'Snowflake', 'Tree', 'Wreath', 'Pinecone', 'Holly', 'Organ', 'Lantern', 'Fireplace', 'Taper', 'Snowman', 'Reindeer', 'Starlight', 'Mitten', 'Scarf', 'Window', 'Carol', 'Cocoa'],
     chatHint:'Say hello to the square', chatSend:'Send', chatLabel:'Chat', chatShow:'Show chat', chatNote:'When off, messages and the chat box are hidden.', chatWhy:{ fast:'Please slow down a little.', word:'That message has words that cannot be used, so it was not sent.', link:'Links cannot be sent.' }, myName:n => `Your name: ${n}`,
     menu:'Menu', dress:'Change outfit', rooms:'Change room', done:'Done', moveTo:n => `Move to room ${n}`, inRoom:'You are in this room', moved:n => `You are now in room ${n}.`, roomsOff:'Room details could not be loaded. Please refresh in a moment.', here:(r, n) => n === 1 ? `You are the only one in room ${r}.` : `${n} people are in room ${r}.`, hereAlone:'You are looking around on your own.', how:'How to look around', hows:['Tap where you want to go. Arrow keys work on a computer.', 'Drag to look around. Pinch or scroll to zoom.', 'Write cards at the tree. Pray and light candles inside.'], close:'Close',
-    rideCity:'Ride to the city', rideVillage:'Ride to the village', pickCard:'Write a card', seeTree:'See the cards', postCard:'Post a card', sockEmpty:'This stocking is empty. Try another one?', sockTitle:'Congratulations!', sockFound:'You found the hidden surprise stocking', sockGift:'Santa has a gift for you',
+    fwLook:'Fireworks are starting! Drag the screen down to look up at the sky', rideCity:'Ride to the city', rideVillage:'Ride to the village', pickCard:'Write a card', seeTree:'See the cards', postCard:'Post a card', sockEmpty:'This stocking is empty. Try another one?', sockTitle:'Congratulations!', sockFound:'You found the hidden surprise stocking', sockGift:'Santa has a gift for you',
     rinkHint:"Today is Santa's rink challenge! Circle the tree through the gold rings 1 to 4, then back to ring 1. Crash hard into a lamp or tree and you start over", rinkGo:(n, all) => `Rink challenge ${n}/${all}`, rinkFall:'Whoops! Want to try again from the start?',
     rinkDoneTitle:'You did it!', rinkDone:'You skated a full lap without falling', rinkSock:'A stocking behind the tree has started to glow gold. Go and find it', rinkBadge:'For finishing the rink challenge, Santa tucked in one more gift for you', sit:'Sit and pray', light:'Light a candle', ringBell:'Ring the bell',
     bookBtn:'📖 Fish book', basketBtn:(k, m) => `🧺 Basket ${k}/${m} kinds`, keepFish:'Put in basket', basketFull:'Your basket is full. Let some fish go to make room', basketTitle:'Fish basket', basketEmpty:'Your basket is empty. Put the fish you catch in here', basketCount:(n, m) => `${n}/${m} fish`, letGo:'Let go', letGoAll:'Let them all go', letGone:'The fish swam back into the lake', kept:'Into the basket', bookTitle:'Ice fishing book', bookIntro:'Five kinds of fish live in this lake. Try to gather all five in your basket', inBasket:'🧺 In your basket', bookBest:n => `Biggest ${n} cm`,
@@ -334,7 +334,7 @@ const STR = {
     nickB:['Ngọn nến', 'Tiếng chuông', 'Ngôi sao', 'Bông tuyết', 'Cây thông', 'Vòng hoa', 'Quả thông', 'Lá nhựa ruồi', 'Đàn organ', 'Đèn lồng', 'Lò sưởi', 'Cây nến', 'Người tuyết', 'Tuần lộc', 'Ánh sao', 'Đôi găng', 'Khăn quàng', 'Ô cửa sổ', 'Khúc ca Noel', 'Ly ca cao'], nick:(a, b) => `${b} ${a}`,
     chatHint:'Hãy gửi một lời chào', chatSend:'Gửi', chatLabel:'Trò chuyện', chatShow:'Hiện trò chuyện', chatNote:'Khi tắt, bạn sẽ không thấy lời của người khác và ô nhập.', chatWhy:{ fast:'Vui lòng gửi chậm lại một chút.', word:'Tin nhắn có từ không được phép nên chưa gửi.', link:'Không thể gửi đường link.' }, myName:n => `Tên của bạn: ${n}`,
     menu:'Menu', dress:'Đổi trang phục', rooms:'Đổi phòng', done:'Xong', moveTo:n => `Chuyển sang phòng ${n}`, inRoom:'Bạn đang ở phòng này', moved:n => `Đã chuyển sang phòng ${n}.`, roomsOff:'Không tải được thông tin phòng. Vui lòng làm mới sau ít phút.', here:(r, n) => n === 1 ? `Bạn đang ở một mình trong phòng ${r}.` : `Phòng ${r} đang có ${n} người.`, hereAlone:'Bạn đang dạo một mình.', how:'Cách dạo quanh', hows:['Chạm vào nơi muốn đến để đi tới đó. Trên máy tính có thể dùng phím mũi tên.', 'Nhấn giữ rồi kéo để nhìn xung quanh. Dùng hai ngón tay hoặc con lăn để phóng to.', 'Viết thiệp ở cây thông. Vào trong nhà thờ để cầu nguyện và thắp nến.'], close:'Đóng',
-    rideCity:'Đi xe vào thành phố', rideVillage:'Đi xe về làng', pickCard:'Viết thiệp', seeTree:'Xem thiệp trên cây', postCard:'Bỏ thiệp vào hòm thư', sockEmpty:'Chiếc tất này trống. Thử xem những chiếc khác nhé?', sockTitle:'Chúc mừng!', sockFound:'Bạn đã tìm thấy chiếc tất bất ngờ được giấu kín', sockGift:'Ông già Noel đã chuẩn bị một món quà cho bạn',
+    fwLook:'Pháo hoa bắt đầu rồi! Kéo màn hình xuống để ngước nhìn bầu trời', rideCity:'Đi xe vào thành phố', rideVillage:'Đi xe về làng', pickCard:'Viết thiệp', seeTree:'Xem thiệp trên cây', postCard:'Bỏ thiệp vào hòm thư', sockEmpty:'Chiếc tất này trống. Thử xem những chiếc khác nhé?', sockTitle:'Chúc mừng!', sockFound:'Bạn đã tìm thấy chiếc tất bất ngờ được giấu kín', sockGift:'Ông già Noel đã chuẩn bị một món quà cho bạn',
     rinkHint:'Hôm nay có thử thách sân băng của Ông già Noel! Hãy đi qua các vòng vàng từ số 1 đến số 4 như vòng quanh cây thông, rồi quay lại số 1. Nếu va mạnh vào cột đèn hay cái cây mà ngã thì phải làm lại từ đầu', rinkGo:(n, all) => `Thử thách sân băng ${n}/${all}`, rinkFall:'Ối! Thử lại từ đầu nhé?',
     rinkDoneTitle:'Thành công!', rinkDone:'Bạn đã trượt hết một vòng mà không bị ngã', rinkSock:'Một chiếc tất phía sau cây thông bắt đầu lấp lánh ánh vàng. Hãy đến tìm nhé', rinkBadge:'Vì bạn đã hoàn thành cả thử thách sân băng, Ông già Noel đã để thêm một món quà nữa', sit:'Ngồi cầu nguyện', light:'Thắp nến', ringBell:'Đánh chuông',
     bookBtn:'📖 Sổ cá', basketBtn:(k, m) => `🧺 Giỏ ${k}/${m} loài`, keepFish:'Bỏ vào giỏ', basketFull:'Giỏ đã đầy. Hãy thả bớt vài con cá để có thêm chỗ', basketTitle:'Giỏ cá', basketEmpty:'Giỏ vẫn còn trống. Hãy bỏ cá bạn câu được vào đây', basketCount:(n, m) => `${n}/${m} con`, letGo:'Thả về hồ', letGoAll:'Thả hết về hồ', letGone:'Chú cá đã bơi về hồ', kept:'Đã bỏ vào giỏ', bookTitle:'Sổ cá trên băng', bookIntro:'Hồ này có năm loài cá. Hãy gom đủ cả năm loài vào giỏ nhé', inBasket:'🧺 Đã có trong giỏ', bookBest:n => `Lớn nhất ${n} cm`,
@@ -2405,14 +2405,14 @@ function updateCamera(dt){
   } else {
     const z = zoom*(narrow ? 1.12 : 1), d = C.d*z, sx = Math.sin(yaw), cz = Math.cos(yaw), cp = Math.cos(pitch), [x0, x1, z0, z1, top] = C.box;
     // 벽에 닿으면 높이는 그대로 두고 벽 안쪽에 머문다(가까워지면 자연히 더 내려다본다)
-    camera.position.set(clamp(camTarget.x + sx*cp*d, x0, x1), Math.min(top, 0.6 + Math.sin(pitch)*d + camY), clamp(camTarget.z + cz*cp*d, z0, z1));
+    camera.position.set(clamp(camTarget.x + sx*cp*d, x0, x1), Math.min(top, Math.max(0.6 + Math.sin(pitch)*d, 1.1 - pitch) + camY), clamp(camTarget.z + cz*cp*d, z0, z1));
     // 12-22 넷째(사용자 요청): 나를 쫓아 건물·나무 속으로 들어가거나 당겨 오지 않는다. 카메라 자리가 무언가의 속이면 그 위로 떠오르고, 그동안 나는 가려져도 된다
     // 12-22 다섯째: 나무 사이를 지날 때마다 오르내려 덜컹거리지 않게, 둘레 2m 중 가장 높은 것을 보고(미리 올라가 틈에서 내려앉지 않음) 오르내리는 빠르기를 제한한다
     let want = 0; if (place === 'plaza'){ const { x, y, z } = camera.position; for (const [ox, oz] of CAM_RING) want = Math.max(want, camRoof(x + ox, y, z + oz)); want = Math.max(0, want - y); }
     if (camSnap0) camLift = want; else { const up = want > camLift, v = Math.min(Math.abs(want - camLift)*(up ? 4 : 1.2), up ? 9 : 2.5)*dt; camLift += up ? Math.min(v, want - camLift) : -Math.min(v, camLift - want); }
     camera.position.y += camLift;
     const gap = Math.hypot(camera.position.x - camTarget.x, camera.position.z - camTarget.z)/(cp*d);   // 벽에 막혀 가까워진 만큼 시선도 당긴다
-    camera.lookAt(camTarget.x - sx*C.ahead*z*cp*gap, camY + 0.4 + (C.up + Math.max(0, C.pitch - pitch)*9)*z*gap + 0.5*(1 - gap), camTarget.z - cz*C.ahead*z*cp*gap);
+    camera.lookAt(camTarget.x - sx*C.ahead*z*cp*gap, camY + 0.4 + (C.up + Math.max(0, C.pitch - pitch)*9 + Math.max(0, -pitch)*20)*z*gap + 0.5*(1 - gap), camTarget.z - cz*C.ahead*z*cp*gap);
   }
   if (lobby.k > 0 || lobby.on){
     lobby.k = clamp(lobby.k + (lobby.on ? dt/0.8 : -dt/1.5), 0, 1); const k = lobby.k*lobby.k*(3 - 2*lobby.k);
@@ -2668,7 +2668,7 @@ function update(dt){
   if (fallT > 0) me.char.rotateX(-Math.min(1, fallT)*0.9);   // 꽈당: 뒤로 기울었다 일어난다
   others.forEach(av => { if (av.bot) updateBot(av, dt); else if (av.net) updateRemote(av, dt); animateAvatar(av, dt); fishing.other(av, dt); });   // 안팎이 이어져 있어 모두 그린다
   updateCamera(dt); updateCut(dt);
-  updateSpots(); updateChat(); updateMusic(); updateShow(dt); rink.update(dt); fishing.update(dt);
+  updateSpots(); updateChat(); updateMusic(); updateShow(dt); fireworks.update(); rink.update(dt); fishing.update(dt);
 }
 
 /* 안내 버튼: 할 수 있는 일 가까이 가면 그 위에 뜬다 */
@@ -3153,7 +3153,7 @@ canvas.addEventListener('pointermove', e => {
   if (pointers.size === 2){ setZoom(zoom0*pinch0/Math.max(1, pdist())); return; }
   if (!down || down.pinch) return;
   if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) down.moved = true;
-  if (down.moved){ viewGoal = null; yaw -= mx*0.006; keyYaw = yaw; pitch = clamp(pitch + my*0.004, 0.06, 1.25); }   // 누른 채 끌면 시야를 돌린다(걷는 중에도)
+  if (down.moved){ viewGoal = null; yaw -= mx*0.006; keyYaw = yaw; pitch = clamp(pitch + my*0.004, place === 'plaza' ? -0.22 : 0.06, 1.25); }   // 광장에서는 하늘(불꽃)을 올려다볼 수 있게 0 아래로(12-26)   // 누른 채 끌면 시야를 돌린다(걷는 중에도)
 });
 function endPointer(e){
   if (pointers.size === 1 && down && !down.moved && e.type === 'pointerup') tap(e.clientX, e.clientY);
@@ -3338,7 +3338,8 @@ function makeBand(ctx, dest){
   const osc = (w, f, t, end, to, det) => { const o = ctx.createOscillator(); if (typeof w === 'string') o.type = w; else o.setPeriodicWave(w); o.frequency.value = f; if (det) o.detune.value = det; o.connect(to); o.start(t); o.stop(end); };
   const ping = (t, f, v, dec, to = bus) => { const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); g.connect(to); osc('sine', f, t, t + dec + 0.03, g); };
   const hold = (w, t, f, v, len, a, rel, dets) => { const g = ctx.createGain(), e = t + Math.max(len, a); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, e); g.gain.linearRampToValueAtTime(0, e + rel); g.connect(bus); dets.forEach(d => osc(w, f, t, e + rel + 0.03, g, d)); };
-  let hiss = null;
+  let hiss = null, noiseBuf = null;
+  const noise = () => noiseBuf || (noiseBuf = (() => { const b = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; return b; })());
   const play = {
     bell(t, n, len, v){ const f = N(n); ping(t, f, 0.15*v, 1.7); ping(t, f*2, 0.026*v, 0.6); ping(t, f*3.01, 0.018*v, 0.45); },
     pluck(t, n, len, v){ ping(t, N(n), 0.045*v, 0.9); },
@@ -3367,6 +3368,9 @@ function makeBand(ctx, dest){
     },
     // 종 한 번: 큰 종의 배음(단3도가 섞여 종다워진다). 성당 안에서는 벽 너머로 들린다
     toll(v, inside, t = ctx.currentTime){ tower.frequency.setValueAtTime(inside ? 620 : 4200, t); const f = 207.65; [[0.5, 0.2, 7], [1, 0.22, 5], [1.19, 0.16, 3.8], [1.5, 0.07, 2.6], [2, 0.16, 2.8], [2.51, 0.05, 1.5], [3, 0.045, 1.1], [4.1, 0.028, 0.6]].forEach(([k, a, d]) => { ping(t, f*k, a*v, d, tower); ping(t, f*k*1.0025, a*v*0.6, d*0.9, tower); }); },
+    // 불꽃 터지는 소리(12-26): 낮게 퍼지는 쿵, 가끔 타닥거림. far는 거리(m)라 멀수록 작고 늦고 먹먹하다
+    boom(v, far, crackle){ const t = ctx.currentTime + far/340, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = noise(); f.type = 'lowpass'; f.frequency.setValueAtTime(900 - Math.min(far, 400), t); f.frequency.exponentialRampToValueAtTime(90, t + 1.2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6); src.connect(f); f.connect(g); g.connect(comp); src.start(t); src.stop(t + 1.7);
+      if (crackle) for (let i = 0; i < 14; i++){ const c = t + 0.5 + Math.random()*1.3, s2 = ctx.createBufferSource(), h = ctx.createBiquadFilter(), k = ctx.createGain(); s2.buffer = noise(); h.type = 'highpass'; h.frequency.value = 2600; k.gain.setValueAtTime(v*0.25, c); k.gain.exponentialRampToValueAtTime(0.0001, c + 0.04); s2.connect(h); h.connect(k); k.connect(comp); s2.start(c, Math.random()); s2.stop(c + 0.05); } },
     lower(v){ if (v === low) return; low = v; duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(v, ctx.currentTime, 0.4); },
     cue(id){ if (scene && song) { clearTimeout(swap); clearInterval(timer); gain(0, 0.08); const at = scene; swap = setTimeout(() => { load(at, id, ctx.currentTime + 0.15); gain(1, 0.3); timer = setInterval(() => fill(ctx.currentTime + 0.6), 120); fill(ctx.currentTime + 0.6); }, 500); } },   // 이 곡부터 새로
     render(at, id, sec){ scene = at; load(at, id, 0.05); master.gain.value = 1; fill(sec); },   // 시험용: OfflineAudioContext에 바로 그린다
@@ -3421,6 +3425,69 @@ const gold = (() => {
 })();
 const merryEl = $('merry'); let showSeen = -1, showKey = 0, cued = false, merryTill = 0, glowUp = 0, greeted = false;
 function merry(sub, sec){ merryEl.firstElementChild.textContent = tr('merry'); merryEl.lastElementChild.textContent = sub; merryTill = performance.now() + sec*1000; }
+/* ========== 도시 불꽃놀이 (12-26) ==========
+   도시 남쪽 하늘에 3.2초마다 하나씩, 서울 시각 5분마다(00, 05, 10…분) 처음 30초는 몰아서 크게.
+   벽시계로만 정하므로 같은 방 사람은 같은 순간에 같은 불꽃을 본다(서버 없음). 점 하나 묶음, draw call 하나.
+   한 칸(slot) = 불꽃 하나: 처음 1.2초는 올라가는 꼬리, 그다음 터져 퍼지며 떨어진다. 모양은 kind: 0 둥근, 1 고리, 2 버들(금빛, 길게 늘어짐), 3 두 색 */
+const FW = { slots:16, per:120, base:3.2, fin:0.42, finLen:30, every:300, rise:1.6, life:3.4, x:[-46, 36], y:[82, 108], z:[438, 478] };   // 빌딩 숲(z 428~454, 높이 ~80) 위
+let fwShift = 0;
+const fireworks = (() => {
+  const S = FW.slots, N = FW.per, pos = [], at = [];
+  for (let k = 0; k < S; k++) for (let i = 0; i < N; i++){ let x, y, z, l; do { x = rnd()*2 - 1; y = rnd()*2 - 1; z = rnd()*2 - 1; l = Math.hypot(x, y, z); } while (l > 1 || l < 0.2); pos.push(x/l, y/l, z/l); at.push(k, rnd(), i < 7 ? 1 : 0); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('a', new T.Float32BufferAttribute(at, 3));
+  const B = { value:Array.from({ length:S }, () => new T.Vector4(0, 0, 0, -9)) }, C = { value:Array.from({ length:S }, () => new T.Vector4(1, 1, 1, 0)) }, D = { value:Array.from({ length:S }, () => new T.Vector3(1, 1, 1)) };
+  const m = new T.Points(g, new T.ShaderMaterial({ uniforms:{ B, C, D, px:uPx, map:{ value:glowTex }, rise:{ value:FW.rise }, life:{ value:FW.life } }, transparent:true, depthWrite:false, blending:T.AdditiveBlending, fog:false,
+    vertexShader:`attribute vec3 a; uniform vec4 B[${S}]; uniform vec4 C[${S}]; uniform vec3 D[${S}]; uniform float px; uniform float rise; uniform float life; varying vec3 vC; varying float vA;
+      void main(){ int k = int(a.x + 0.5); vec4 b = vec4(0.0); vec4 c = vec4(0.0); vec3 d2 = vec3(0.0);
+        for (int j = 0; j < ${S}; j++){ if (j == k){ b = B[j]; c = C[j]; d2 = D[j]; } }
+        float age = b.w, kind = c.w, r = a.y; vec3 p; float al = 0.0, sz = 1.0; vC = c.rgb;
+        if (age < 0.0 || age > rise + life*1.5){ gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vA = 0.0; return; }
+        if (age < rise){   // 올라가는 꼬리: 앞의 몇 점만, 뒤로 갈수록 처짐
+          float u = age/rise, e = 1.0 - (1.0 - u)*(1.0 - u), lag = r*0.09; float h = mix(30.0, b.y, max(e - lag, 0.0));
+          p = vec3(b.x + sin(age*9.0 + r*6.0)*0.25, h, b.z); al = a.z*(1.0 - r*0.8)*0.9; sz = 0.7; vC = vec3(1.0, 0.75, 0.45);
+        } else {
+          float t = age - rise, drag = kind > 1.5 && kind < 2.5 ? 1.1 : 1.8, sp = (kind > 1.5 && kind < 2.5 ? 20.0 : 27.0)*(0.82 + 0.18*r);
+          vec3 dir = position; if (kind > 0.5 && kind < 1.5) dir = normalize(vec3(dir.x, dir.y*0.08, dir.z) + 1e-4);
+          float go = sp*(1.0 - exp(-drag*t))/drag, fall = (kind > 1.5 && kind < 2.5 ? 2.6 : 1.5)*t*t;
+          p = b.xyz + dir*go - vec3(0.0, fall, 0.0);
+          float L = kind > 1.5 && kind < 2.5 ? life*1.45 : life; al = clamp(1.0 - t/L, 0.0, 1.0); al = al*sqrt(al); al *= smoothstep(0.0, 0.08, t);
+          al *= 0.75 + 0.25*sin(t*(18.0 + r*20.0) + r*40.0)*step(1.2, t);   // 끝에서 반짝반짝
+          if (kind > 2.5 && r > 0.5) vC = d2;
+          vC = mix(vec3(1.0, 0.95, 0.85), vC, smoothstep(0.0, 0.35, t));   // 터지는 순간은 흰빛
+          sz = 1.0 + 0.6*exp(-t*6.0);
+        }
+        vec4 mv = viewMatrix*vec4(p, 1.0); gl_Position = projectionMatrix*mv; vA = al; gl_PointSize = clamp(sz*2.4*px/-mv.z, 1.5, 22.0); }`,
+    fragmentShader:'uniform sampler2D map; varying vec3 vC; varying float vA; void main(){ float g = texture2D(map, gl_PointCoord).a; gl_FragColor = vec4((vC*g*1.35 + vec3(1.0)*g*g*g*0.5)*vA, 1.0); }' }));
+  m.frustumCulled = false; m.renderOrder = 5; m.visible = false; scene.add(m);
+  const COLS = ['#ff5a5a', '#ffd25a', '#6ad7ff', '#8cff8a', '#ff8ce6', '#ffffff', '#ffb04a', '#b48cff'].map(h => new T.Color(h));
+  const hash = (i, s) => { const v = Math.sin(i*12.9898 + s*78.233)*43758.5453; return v - Math.floor(v); };
+  const heard = new Set(); let told = -1;
+  // 지금 시각에 slot마다 어떤 불꽃이 몇 초째인지. 바탕 줄은 slot 0~1, 몰아치기 줄은 2~15
+  function plan(T0){
+    const out = [], fin = T0 % FW.every;
+    for (const [gap, s0, n, on] of [[FW.base, 0, 2, true], [FW.fin, 2, S - 2, false]]){
+      const i0 = Math.floor(T0/gap); for (let i = i0; i > i0 - n; i--){ const at = i*gap, age = T0 - at; if (!on && at % FW.every >= FW.finLen) continue; out.push({ slot:s0 + ((i % n) + n) % n, id:(on ? 1 : 7)*1e6 + i, age, fin:!on }); }
+    }
+    return out;
+  }
+  return {
+    m, plan,
+    update(){
+      const z = me.holder.position.z, show = entered && z > VIL.z1 - 30 && place === 'plaza'; m.visible = show; if (!show) return;
+      const T0 = (Date.now() + fwShift)/1000 + 9*3600;   // 서울 시각 기준 초
+      B.value.forEach(v => { v.w = -9; });
+      const big = Math.floor(T0/FW.every); if (T0 % FW.every < FW.finLen && big !== told && z > CITY.z0 - 40 && mode === 'walk' && !uiOpen){ told = big; if (pitch > 0.1) toast(tr('fwLook')); }   // 몰아치기가 시작되면 도시 근처 사람에게 한 번 알림
+      for (const f of plan(T0)){
+        const h = j => hash(f.id % 100000, j), kind = f.fin ? Math.floor(h(5)*3.2) : Math.floor(h(5)*4), c = COLS[Math.floor(h(4)*COLS.length)], c2 = COLS[Math.floor(h(6)*COLS.length)];
+        B.value[f.slot].set(FW.x[0] + h(1)*(FW.x[1] - FW.x[0]), FW.y[0] + h(2)*(FW.y[1] - FW.y[0]), FW.z[0] + h(3)*(FW.z[1] - FW.z[0]), f.age);
+        if (kind === 2) C.value[f.slot].set(1, 0.72, 0.3, 2); else C.value[f.slot].set(c.r, c.g, c.b, kind); D.value[f.slot].set(c2.r, c2.g, c2.b);
+        if (f.age > FW.rise && f.age < FW.rise + 0.3 && !heard.has(f.id)){ heard.add(f.id); if (heard.size > 64) heard.delete(heard.values().next().value);
+          const b = B.value[f.slot], far = Math.hypot(b.x - me.holder.position.x, b.y, b.z - z);
+          if (band && soundOn && !bench && mode !== 'sit' && mode !== 'pray' && actx.state === 'running') band.boom(clamp(1 - far/420, 0.05, 1)*(f.fin ? 0.32 : 0.45), far, kind === 2 || h(7) > 0.6); }
+      }
+    }
+  };
+})();
 function updateShow(dt){
   const now = showNow(), q = showAt(now), hush = mode === 'pray' || mode === 'sit';
   if (q && q.at !== showKey){ showKey = q.at; showSeen = Math.floor(q.s/TOLL) - 1; cued = q.s > q.n*TOLL + 4; if (entered && q.s < 12) merry(q.big ? tr('merryNoel') : tr('merryHour', q.h), q.big ? 16 : 8); }
@@ -3773,9 +3840,10 @@ window.__gameDebug = {
   goto(x, z){ walkTo(x, z); return path && path.map(p => [+p.x.toFixed(2), +p.z.toFixed(2)]); },
   add(c, x, z, ry = 0, body){ const av = createAvatar({ scarf:c, body }); av.place = place; av.holder.position.set(x, 0, z); av.holder.rotation.y = ry; others.push(av); return this.step(0.05); },
   clear(){ others.splice(0).forEach(removeAvatar); return this.step(0.05); },
-  view(y, p){ yaw = y; if (p != null) pitch = p; return this.step(0.05); },   // 끌어서 돌린 것처럼
+  view(y, p){ viewGoal = null; yaw = y; if (p != null) pitch = p; return this.step(0.05); },   // 끌어서 돌린 것처럼
   zoom(z){ setZoom(z); return this.step(0.05); },
   sit(i = 0){ sitDown(PLACES.nave.seats[i]); return this.step(1.5); }, skip(ms){ timeShift += ms; },   // skip: 기도 시간을 앞당긴다
+  fw(sec){ if (sec !== undefined){ const T0 = (Date.now() + fwShift)/1000 + 9*3600; fwShift += ((Math.floor(T0/FW.every) + 1)*FW.every - T0 + sec)*1000; } return fireworks.plan((Date.now() + fwShift)/1000 + 9*3600).length; },   // fw(초): 다음 몰아치기 시작 뒤 그 초로
   ride:k => { startRide(k); return !!ride; }, rideInfo:() => ({ stops:RIDE.stops.map(s => [r2(s.x), s.z]), exit:RIDE.exit.map(e => e.map(r2)), ride:!!ride }),
   candle:() => goCandle(), slide:(vx, vz) => { glide.x = vx; glide.z = vz; return true; }, rink:v => rink.set(v), rinkInfo:() => rink.info(), fish:() => fishing.info(), fishGive:() => fishing.give(), fishBite:() => fishing.bite(), otherPose:(i, pose) => { const av = others[i]; if (av) av.pose = pose; return !!av; }, sock:i => { const k = PLACES.plaza.socks[i]; goSock(k); return k.surprise; }, tree:() => goTree(), write:() => openWriter(), art:cardArt, cardImage,
   bots(n, at){ setBots(n, at); return this.step(0.05); }, lite(n){ setQuality(n); return this.step(0.05); }, bench:() => (bench ? { i:bench.i, done:bench.done, out:bench.out } : startBench()),
